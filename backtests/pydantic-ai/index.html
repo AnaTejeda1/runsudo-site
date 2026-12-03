@@ -3,72 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pydantic/pydantic-ai · 18 Sep 2026 — sudo backtests</title>
-<meta name="description" content="7 of 18 tickets judged better than the merged fix on pydantic/pydantic-ai, run 18 Sep 2026.">
-<link rel="canonical" href="https://runsudo.dev/backtests/pydantic-ai/run-20260918-215936/">
+<title>18 real pydantic-ai bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 18 already-fixed pydantic/pydantic-ai issues. Blind judging preferred our patch 7 times, the maintainers’ 9, neither 0, with 2 unscored. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/pydantic-ai/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 56px;align-items:center;padding:48px 0 0}
+.cp-hero-copy{grid-column:1;grid-row:1}
+.cp-hero-grid{grid-column:2;grid-row:1}
+.cp-btn{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px 16px;color:var(--fg)}
+.cp-primary{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.cp-primary:hover{opacity:.9}
+.cp-strip{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;margin-top:28px}
+.cp-cell{display:block;padding:18px 22px;border-left:1px solid var(--line)}
+.cp-cell:first-child{border-left:0}
+.cp-num{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
+.cp-num .cp-sep{color:var(--muted);font-weight:400}
+.cp-k{font-size:13px;color:var(--muted);margin:6px 0 0}
+.cp-grid{border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;background:#0d0d0d}
+.cp-gridlbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 8px}
+.cp-squares{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}
+.sq{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:5px;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;margin:4px 0 0}
+.cp-legend span{display:inline-flex;align-items:center;gap:6px}
+.cp-legend .sq{width:16px;height:16px;font-size:10px;border-radius:3px}
+.cp-sec{padding:64px 0 0}
+.cp-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cp-steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.cp-steps li::before{content:counter(s);display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+.cp-cta{padding-bottom:24px}
+.cp-cta h2{margin-top:28px}
+@media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:960px){
+  .cp-hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .cp-hero-copy{display:contents}
+  .cp-hero .cp-eyebrow{order:1}.cp-hero h1{order:2}.cp-strip{order:3;margin:0 0 20px}.cp-hero .cp-sub{order:4}.cp-hero-grid{order:7;margin-top:24px}
+}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-strip{grid-template-columns:1.5fr 1fr 1fr}
+  .cp-cell{padding:12px 10px}
+  .cp-num{font-size:22px}
+  .cp-k{font-size:11.5px;line-height:1.35}
+  .cp-squares{grid-template-columns:repeat(8,1fr)}
+  .cp-steps{grid-template-columns:1fr;gap:8px}
+  .cp-steps li{display:flex;gap:12px;padding:10px 14px}
+  .cp-steps li::before{display:inline;margin:0}
+  .cp-sec{padding-top:48px}
+}</style>
 </head>
 <body class="bt">
-<div class="wrap">
+<div class="wrap cp">
   <nav>
     <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
     <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
   </nav>
   <main>
 
-<p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><span aria-current="page">pydantic-ai</span></p>
-<h1>pydantic/pydantic-ai</h1>
-<p class="lead">Agent framework for building production-grade applications with generative AI.</p>
-<div class="card summary">
-  <p class="k">Latest run · 18 Sep 2026 · <span class="runid">run-20260918-215936</span></p>
-  <p class="big">39%<small>judged better than the merged fix</small></p>
-  <p class="sub">7 of 18 tickets. First pydantic-ai run.</p>
-  <div class="bar" role="img" aria-label="7 better, 0 par, 9 worse, 2 error"><span class="b-better" style="width:38.88888888888889%"></span><span class="b-worse" style="width:50%"></span><span class="b-error" style="width:11.11111111111111%"></span></div>
-  <div class="counts"><span class="better"><i></i>7 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>9 worse</span><span class="error"><i></i>2 error</span></div>
-</div>
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-<details class="run" id="run-20260918-215936" open>
-  <summary>
-    <span class="date">18 Sep 2026<span class="runid">run-20260918-215936</span></span>
-    <span class="bars"><div class="bar thin" role="img" aria-label="7 better, 0 par, 9 worse, 2 error"><span class="b-better" style="width:38.88888888888889%"></span><span class="b-worse" style="width:50%"></span><span class="b-error" style="width:11.11111111111111%"></span></div><span class="counts"><span class="better">7 better</span><span class="par">0 par</span><span class="worse">9 worse</span><span class="error">2 error</span></span></span>
-    <span class="notes">First pydantic-ai run</span>
-    <span class="meta">18 tickets · <a href="/backtests/pydantic-ai/run-20260918-215936/">permalink</a></span>
-  </summary>
-  <div class="runbody">
-<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 18</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 7</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 9</button><button type="button" class="error" data-filter="error" aria-pressed="false">Error 2</button></div>
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-<tr class="link" data-verdict="error"><td class="id">#1447</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/1447/">Support for OpenAI Realtime API and equivalents (AWS Nova Sonic, etc)</a></td><td><span class="pill error">Error</span></td><td class="num">0 / 1,050</td><td class="tests"><span class="muted">Not run</span></td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#3976</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/3976/"><code>OpenAIResponsesModel</code> should use <code>developer</code> role for <code>SystemPromptPart</code>s by default</a></td><td><span class="pill worse">Worse</span></td><td class="num">55 / 17</td><td class="tests"><span class="pill worse">1 failing</span></td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#4425</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/4425/"><code>OpenAIJsonSchemaTransformer</code> doesn&#39;t detect items: {} as strict-incompatible, causing API errors with bare list type</a></td><td><span class="pill worse">Worse</span></td><td class="num">20 / 39</td><td class="tests"><span class="pill worse">1 failing</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#4448</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/4448/">Evals: SpanQuery format mismatch</a></td><td><span class="pill better">Better</span></td><td class="num">40 / 96</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#4728</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/4728/">Built-in HistoryProcessor for orphaned tool call/result repair</a></td><td><span class="pill worse">Worse</span></td><td class="num">316 / 593</td><td class="tests"><span class="pill worse">10 failing</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#4733</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/4733/"><code>AGUIEventStream</code> emits <code>TOOL_CALL_ARGS</code> after <code>TOOL_CALL_END</code> for same <code>tool_call_id</code> (stray delta), violating AG-UI protocol</a></td><td><span class="pill better">Better</span></td><td class="num">113 / 10</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#4937</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/4937/">Support configurable HTTP retry options for GoogleProvider</a></td><td><span class="pill worse">Worse</span></td><td class="num">34 / 46</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#5034</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/5034/"><code>judge_output() reason field can be polluted by visible reasoning/thinking text</code></a></td><td><span class="pill better">Better</span></td><td class="num">29 / 51</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="error"><td class="id">#5875</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/5875/"><code>TemporalMCPServer.get_tools</code> tool-definition cache breaks workflow replay determinism (TMPRL1100)</a></td><td><span class="pill error">Error</span></td><td class="num">0 / 1,275</td><td class="tests"><span class="muted">Not run</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#5895</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/5895/">UsageLimits: add a per-request input-token (context size) limit</a></td><td><span class="pill better">Better</span></td><td class="num">114 / 138</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#6305</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/6305/">ResponseReasoningTextDeltaEvent handler drops reasoning content — ThinkingPart.content stays empty for raw CoT providers (gpt-oss, vLLM, LM Studio, litellm)</a></td><td><span class="pill better">Better</span></td><td class="num">15 / 22</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#6376</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/6376/">Bug: ToolOutput accepts negative max_retries without validation</a></td><td><span class="pill better">Better</span></td><td class="num">21 / 2</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#6432</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/6432/">Reduce quadratic string assembly in streamed response parts</a></td><td><span class="pill worse">Worse</span></td><td class="num">216 / 549</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#6783</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/6783/">Durable execution: the runtime-toolset rejection error never says which toolset was rejected</a></td><td><span class="pill worse">Worse</span></td><td class="num">92 / 93</td><td class="tests"><span class="pill worse">1 failing</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#6936</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/6936/"><code>safe_download</code> can replay server-set cookies across logical hosts</a></td><td><span class="pill better">Better</span></td><td class="num">312 / 152</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#7527</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/7527/">AG-UI emits orphaned <code>TOOL_CALL_START</code> events for tool-only responses</a></td><td><span class="pill worse">Worse</span></td><td class="num">45 / 157</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#7629</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/7629/"><code>TestModel</code> generates values that violate falsy JSON Schema <code>const</code> constraints</a></td><td><span class="pill worse">Worse</span></td><td class="num">18 / 26</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#7791</td><td class="title"><a href="/backtests/pydantic-ai/run-20260918-215936/7791/"><code>BedrockConverseModel</code> ignores <code>anthropic_disallows_sampling_settings</code>, so <code>temperature</code>/<code>top_p</code>/<code>top_k</code> hard-fail on Claude Opus 5 / Sonnet 5</a></td><td><span class="pill worse">Worse</span></td><td class="num">70 / 312</td><td class="tests">No new failures</td></tr>
-    </tbody>
-  </table></div>
-  
+<header class="cp-hero" id="top">
+  <div class="cp-hero-copy">
+    <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> / pydantic/pydantic-ai</p>
+    <h1>On 7 of 18 real pydantic-ai bugs, a blind judge preferred our fix to the maintainers’.</h1>
+    <p class="cp-sub">We took bugs the pydantic-ai maintainers had already fixed, rewound the code, and had sudo, our coding agent, fix them without seeing the real fix. A judge compared both patches without knowing which was ours.</p>
   </div>
-</details>
-  </div>
+  <div class="cp-strip"><div class="cp-cell"><p class="cp-num">7<span class="cp-sep"> / </span>18</p><p class="cp-k">judged better than the maintainers’ fix</p></div><div class="cp-cell"><p class="cp-num">13</p><p class="cp-k">existing tests broken (tests ran on 16 of 18 issues)</p></div><div class="cp-cell"><p class="cp-num">15 min</p><p class="cp-k">median time per bug, no human involved</p></div></div>
+  <div class="cp-hero-grid">
+<div class="cp-grid" aria-label="Every issue, one square">
+  <p class="cp-gridlbl">18 Sep 2026 · 18 issues</p>
+  <div class="cp-squares"><a class="sq sq-dnf" href="/backtests/pydantic-ai/run-20260918-215936/1447/" title="#1447 · Support for OpenAI Realtime API and equivalents (AWS Nova Sonic, etc) · No result · 4 min" aria-label="#1447 · Support for OpenAI Realtime API and equivalents (AWS Nova Sonic, etc) · No result · 4 min"><span aria-hidden="true">!</span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/3976/" title="#3976 · `OpenAIResponsesModel` should use `developer` role for `SystemPromptPart`s by default · Preferred theirs · 3,313/3,552 tests · 9 min" aria-label="#3976 · `OpenAIResponsesModel` should use `developer` role for `SystemPromptPart`s by default · Preferred theirs · 3,313/3,552 tests · 9 min"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/4425/" title="#4425 · `OpenAIJsonSchemaTransformer` doesn't detect items: {} as strict-incompatible, causing API errors with bare list type · Preferred theirs · 3,924/4,212 tests · 10 min" aria-label="#4425 · `OpenAIJsonSchemaTransformer` doesn't detect items: {} as strict-incompatible, causing API errors with bare list type · Preferred theirs · 3,924/4,212 tests · 10 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/4448/" title="#4448 · Evals: SpanQuery format mismatch · Preferred ours · 3,998/4,278 tests · 11 min" aria-label="#4448 · Evals: SpanQuery format mismatch · Preferred ours · 3,998/4,278 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/4728/" title="#4728 · Built-in HistoryProcessor for orphaned tool call/result repair · Preferred theirs · 5,797/6,390 tests · 19 min" aria-label="#4728 · Built-in HistoryProcessor for orphaned tool call/result repair · Preferred theirs · 5,797/6,390 tests · 19 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/4733/" title="#4733 · `AGUIEventStream` emits `TOOL_CALL_ARGS` after `TOOL_CALL_END` for same `tool_call_id` (stray delta), violating AG-UI protocol · Preferred ours · 5,129/5,480 tests · 15 min" aria-label="#4733 · `AGUIEventStream` emits `TOOL_CALL_ARGS` after `TOOL_CALL_END` for same `tool_call_id` (stray delta), violating AG-UI protocol · Preferred ours · 5,129/5,480 tests · 15 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/4937/" title="#4937 · Support configurable HTTP retry options for GoogleProvider · Preferred theirs · 5,558/5,885 tests · 15 min" aria-label="#4937 · Support configurable HTTP retry options for GoogleProvider · Preferred theirs · 5,558/5,885 tests · 15 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/5034/" title="#5034 · `judge_output() reason field can be polluted by visible reasoning/thinking text` · Preferred ours · 5,805/6,409 tests · 11 min" aria-label="#5034 · `judge_output() reason field can be polluted by visible reasoning/thinking text` · Preferred ours · 5,805/6,409 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-dnf" href="/backtests/pydantic-ai/run-20260918-215936/5875/" title="#5875 · `TemporalMCPServer.get_tools` tool-definition cache breaks workflow replay determinism (TMPRL1100) · No result" aria-label="#5875 · `TemporalMCPServer.get_tools` tool-definition cache breaks workflow replay determinism (TMPRL1100) · No result"><span aria-hidden="true">!</span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/5895/" title="#5895 · UsageLimits: add a per-request input-token (context size) limit · Preferred ours · 7,839/8,403 tests · 15 min" aria-label="#5895 · UsageLimits: add a per-request input-token (context size) limit · Preferred ours · 7,839/8,403 tests · 15 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/6305/" title="#6305 · ResponseReasoningTextDeltaEvent handler drops reasoning content — ThinkingPart.content stays empty for raw CoT providers (gpt-oss, vLLM, LM Studio, litellm) · Preferred ours · 7,852/8,417 tests · 11 min" aria-label="#6305 · ResponseReasoningTextDeltaEvent handler drops reasoning content — ThinkingPart.content stays empty for raw CoT providers (gpt-oss, vLLM, LM Studio, litellm) · Preferred ours · 7,852/8,417 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/6376/" title="#6376 · Bug: ToolOutput accepts negative max_retries without validation · Preferred ours · 7,934/8,554 tests · 9 min" aria-label="#6376 · Bug: ToolOutput accepts negative max_retries without validation · Preferred ours · 7,934/8,554 tests · 9 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/6432/" title="#6432 · Reduce quadratic string assembly in streamed response parts · Preferred theirs · 5,755/8,248 tests · 51 min" aria-label="#6432 · Reduce quadratic string assembly in streamed response parts · Preferred theirs · 5,755/8,248 tests · 51 min"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/6783/" title="#6783 · Durable execution: the runtime-toolset rejection error never says which toolset was rejected · Preferred theirs · 11,852/12,604 tests · 26 min" aria-label="#6783 · Durable execution: the runtime-toolset rejection error never says which toolset was rejected · Preferred theirs · 11,852/12,604 tests · 26 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/pydantic-ai/run-20260918-215936/6936/" title="#6936 · `safe_download` can replay server-set cookies across logical hosts · Preferred ours · 11,777/12,593 tests · 32 min" aria-label="#6936 · `safe_download` can replay server-set cookies across logical hosts · Preferred ours · 11,777/12,593 tests · 32 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/7527/" title="#7527 · AG-UI emits orphaned `TOOL_CALL_START` events for tool-only responses · Preferred theirs · 11,744/12,543 tests · 35 min" aria-label="#7527 · AG-UI emits orphaned `TOOL_CALL_START` events for tool-only responses · Preferred theirs · 11,744/12,543 tests · 35 min"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/7629/" title="#7629 · `TestModel` generates values that violate falsy JSON Schema `const` constraints · Preferred theirs · 11,724/12,543 tests · 11 min" aria-label="#7629 · `TestModel` generates values that violate falsy JSON Schema `const` constraints · Preferred theirs · 11,724/12,543 tests · 11 min"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/pydantic-ai/run-20260918-215936/7791/" title="#7791 · `BedrockConverseModel` ignores `anthropic_disallows_sampling_settings`, so `temperature`/`top_p`/`top_k` hard-fail on Claude Opus 5 / Sonnet 5 · Preferred theirs · 12,141/12,845 tests · 19 min" aria-label="#7791 · `BedrockConverseModel` ignores `anthropic_disallows_sampling_settings`, so `temperature`/`top_p`/`top_k` hard-fail on Claude Opus 5 / Sonnet 5 · Preferred theirs · 12,141/12,845 tests · 19 min"><span aria-hidden="true">×</span></a></div>
+  <p class="cp-legend"><span><i class="sq sq-ours"><span aria-hidden="true"></span></i>Preferred ours 7</span><span><i class="sq sq-theirs"><span aria-hidden="true">×</span></i>Preferred theirs 9</span><span><i class="sq sq-dnf"><span aria-hidden="true">!</span></i>No result 2</span><span class="cp-muted">Each square opens that issue with both diffs.</span></p>
+</div></div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How the test works</h2>
+  <ol class="cp-steps">
+    <li>Pick real bugs from a public repo that the maintainers already fixed.</li>
+    <li>Rewind the code to before the fix. The agent gets the bug report and that code, with no internet.</li>
+    <li>Run the project’s own test suite on the agent’s patch.</li>
+    <li>An AI judge sees both patches, labelled only A and B, and picks the better one or calls them even.</li>
+  </ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 11 it didn’t win</h2>
+  <p class="cp-sub">Under each issue, one line on why: the blind judge’s written reasoning in brief, or what happened where there was no judgment. Open an issue for the full reasoning and both patches.</p>
+  <ul class="cp-losslist"><li><a href="/backtests/pydantic-ai/run-20260918-215936/3976/"><span class="pill bad">Lost</span><span class="cp-lt"><code>OpenAIResponsesModel</code> should use <code>developer</code> role for <code>SystemPromptPart</code>s by default</span><span class="cp-lr"><span class="cp-why">Why it lost:</span> Our patch broke 1 existing test.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/4425/"><span class="pill bad">Lost</span><span class="cp-lt"><code>OpenAIJsonSchemaTransformer</code> doesn't detect items: {} as strict-incompatible, causing API errors with bare list type</span><span class="cp-lr"><span class="cp-why">Why it lost:</span> Our patch broke 1 existing test.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/4728/"><span class="pill bad">Lost</span><span class="cp-lt">Built-in HistoryProcessor for orphaned tool call/result repair</span><span class="cp-lr"><span class="cp-why">Why it lost:</span> Our patch broke 10 existing tests.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/4937/"><span class="pill bad">Lost</span><span class="cp-lt">Support configurable HTTP retry options for GoogleProvider</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Both made the identical change; the maintainers’ test sits with related tests and also checks the default behaviour.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/6432/"><span class="pill bad">Lost</span><span class="cp-lt">Reduce quadratic string assembly in streamed response parts</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Ours made equal streamed results compare unequal and print stale content, both checks the issue named; the maintainers’ passes them, with far stronger tests.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/6783/"><span class="pill bad">Lost</span><span class="cp-lt">Durable execution: the runtime-toolset rejection error never says which toolset was rejected</span><span class="cp-lr"><span class="cp-why">Why it lost:</span> Our patch broke 1 existing test.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/7527/"><span class="pill bad">Lost</span><span class="cp-lt">AG-UI emits orphaned <code>TOOL_CALL_START</code> events for tool-only responses</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Ours fixed a neighbouring case but not the reported one, a response with only tool calls; the maintainers’ fix resolves it, with a test.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/7629/"><span class="pill bad">Lost</span><span class="cp-lt"><code>TestModel</code> generates values that violate falsy JSON Schema <code>const</code> constraints</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Both made the identical fix; the maintainers’ tests also run a real agent end to end, matching the symptom users actually hit.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/7791/"><span class="pill bad">Lost</span><span class="cp-lt"><code>BedrockConverseModel</code> ignores <code>anthropic_disallows_sampling_settings</code>, so <code>temperature</code>/<code>top_p</code>/<code>top_k</code> hard-fail on Claude Opus 5 / Sonnet 5</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Both made the same fix; the maintainers’ tests check the request actually sent and that unaffected models still get these settings.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/1447/"><span class="pill warn">No result</span><span class="cp-lt">Support for OpenAI Realtime API and equivalents (AWS Nova Sonic, etc)</span><span class="cp-lr"><span class="cp-why">What happened:</span> The agent produced no patch.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/5875/"><span class="pill warn">No result</span><span class="cp-lt"><code>TemporalMCPServer.get_tools</code> tool-definition cache breaks workflow replay determinism (TMPRL1100)</span><span class="cp-lr"><span class="cp-why">What happened:</span> The project’s test suite wouldn’t run on the old code, so this issue couldn’t be scored.</span></a></li></ul>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>5 of the 7 it won, and why</h2>
+  <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
+  <ul class="cp-losslist"><li><a href="/backtests/pydantic-ai/run-20260918-215936/4448/"><span class="pill good">Won</span><span class="cp-lt">Evals: SpanQuery format mismatch</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix could wrongly match text against a number; ours matches the format values are actually stored in, with an end-to-end test.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/5895/"><span class="pill good">Won</span><span class="cp-lt">UsageLimits: add a per-request input-token (context size) limit</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both work; our test actually proves the limit applies per request rather than to the running total, which the maintainers’ test doesn’t pin down.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/6305/"><span class="pill good">Won</span><span class="cp-lt">ResponseReasoningTextDeltaEvent handler drops reasoning content — ThinkingPart.content stays empty for raw CoT providers (gpt-oss, vLLM, LM Studio, litellm)</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix would send the reasoning text twice on later turns, a case the issue calls out; ours guards against that.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/6376/"><span class="pill good">Won</span><span class="cp-lt">Bug: ToolOutput accepts negative max_retries without validation</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same fix; only ours added tests, and the maintainers’ also committed a stray empty file.</span></a></li><li><a href="/backtests/pydantic-ai/run-20260918-215936/6936/"><span class="pill good">Won</span><span class="cp-lt"><code>safe_download</code> can replay server-set cookies across logical hosts</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ cookie fix likely never runs because it checks for the wrong client type; ours works with the real client and tests every case the issue lists.</span></a></li></ul>
+</section>
+<section class="cp-sec cp-cta" id="evidence">
+  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/pydantic-ai/run-20260918-215936/">all 18 issues in this run →</a></p>
+  <p class="cp-ev">Not counted above: 10 issues fixed by one maintainer, picked to share the results with them rather than at random (run of <a href="/backtests/pydantic-ai/run-20261103-034451/">3 Nov 2026</a>). 9 of 10 judged better.</p>
+  <h2>Want this run on your own repo?</h2>
+  <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>
   </main>
   <footer>
@@ -78,19 +136,6 @@
     </div>
   </footer>
 </div>
-<script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
-  });
-})();
-</script>
+
 </body>
 </html>

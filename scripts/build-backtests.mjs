@@ -4,7 +4,7 @@
 //
 // Every route gets a real index.html so GitHub Pages can serve it without routing:
 //   backtests/index.html
-//   backtests/<repo>/index.html                      (latest run)
+//   backtests/<repo>/index.html                      (brief on the latest run, see brief.mjs)
 //   backtests/<repo>/<run-id>/index.html
 //   backtests/<repo>/<run-id>/<ticket>/index.html
 //
@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderBrief } from './brief.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data', 'backtests');
@@ -249,7 +250,7 @@ function renderDiff(diff) {
 // Shared page chrome
 // ---------------------------------------------------------------------------
 
-function layout({ title, description, path, body, scripts = '', canonical, noindex = false }) {
+function layout({ title, description, path, body, scripts = '', canonical, noindex = false, head = '', wrapClass = 'wrap' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -263,9 +264,9 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<link rel=
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
-</head>
+${head}</head>
 <body class="bt">
-<div class="wrap">
+<div class="${wrapClass}">
   <nav>
     <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
     <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
@@ -333,6 +334,13 @@ for (const repo of index.repos) {
     const key = `${repo.slug}/${run.id}`;
     const file = join(DATA, repo.slug, run.id, 'tickets.json');
     run.ticketList = existsSync(file) ? readJSON(file) : null;
+    // One-line summaries of the judge's reasoning, shown on the repo page (see brief.mjs).
+    const reasonsFile = join(DATA, repo.slug, run.id, 'reasons.json');
+    run.reasons = existsSync(reasonsFile) ? readJSON(reasonsFile) : {};
+    if (run.ticketList) {
+      const numbers = new Set(run.ticketList.map((t) => String(t.number)));
+      for (const n of Object.keys(run.reasons)) if (!numbers.has(n)) warnings.push(`${key}: reasons.json has #${n}, which is not in tickets.json`);
+    }
     if (run.ticketList) {
       const c = { better: 0, par: 0, tie: 0, worse: 0, error: 0 };
       for (const t of run.ticketList) c[displayVerdict(t)]++;
@@ -645,6 +653,46 @@ ${runs}
   });
 }
 
+// The repo page: a short brief on the latest listed run (scripts/brief.mjs). The full
+// run list and every ticket table live on the run pages it links to.
+function repoPage(repo) {
+  const run = repo.latest;
+  if (!run || !(run.ticketList || []).length) return runPage(repo, run, { isRepoPage: true });
+  const b = renderBrief({
+    repo, run, reasons: run.reasons,
+    earlier: repo.runs.filter((r) => r !== run),
+    unlisted: repo.unlisted,
+    url: (r, t) => (t ? ticketUrl(repo, r, t) : runUrl(repo, r)),
+  });
+  return layout({
+    title: b.title,
+    description: b.description,
+    path: `/backtests/${repo.slug}/`,
+    body: b.body,
+    head: `<style>${b.css}</style>\n`,
+    wrapClass: 'wrap cp',
+  });
+}
+
+// Old URLs that now live elsewhere. Each gets a small page that sends the reader on.
+const REDIRECTS = [
+  ['opencode/brief', '/backtests/opencode/'], // the brief prototype, now the opencode repo page
+];
+function redirectPage(to) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved — sudo backtests</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${SITE}${esc(to)}">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+</head>
+<body><p>This page has moved to <a href="${esc(to)}">${esc(SITE + to)}</a>.</p></body>
+</html>
+`;
+}
+
 // ---------------------------------------------------------------------------
 // Page 3: ticket
 // ---------------------------------------------------------------------------
@@ -782,7 +830,7 @@ let pages = 0;
 writePage('', overviewPage()); pages++;
 
 for (const repo of index.repos) {
-  if (!repo.hidden) { writePage(repo.slug, runPage(repo, repo.latest, { isRepoPage: true })); pages++; }
+  if (!repo.hidden) { writePage(repo.slug, repoPage(repo)); pages++; }
   // An unlisted run's page lists only itself, so it never links to the public runs.
   const views = [...repo.runs.map((run) => [repo, run]), ...repo.unlisted.map((run) => [{ ...repo, runs: [run] }, run])];
   for (const [view, run] of views) {
@@ -793,6 +841,8 @@ for (const repo of index.repos) {
     });
   }
 }
+
+for (const [from, to] of REDIRECTS) { writePage(from, redirectPage(to)); pages++; }
 
 for (const w of warnings) console.warn('warning:', w);
 console.log(`Wrote ${pages} pages to ${OUT}`);

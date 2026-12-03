@@ -38,7 +38,7 @@
 Patch B instead adds native `multiple_of` support to the Rust Fraction and Timedelta validators and reroutes those two types to core. That is a larger cross-repo feature (pydantic-core Rust + schema TypedDicts + a required core release) rather than a fix of the stated root cause. The unvalidated fallback remains: `complex` (explicitly named in the issue), int/Decimal under function schemas, and the pipeline still raise ZeroDivisionError. Its tests only cover Fraction and timedelta. Both patches pass the independent tests, but those tests only probe Fraction and timedelta, so they do not expose B&#39;s remaining gap.
 
 A resolves the issue at its root with narrower, lower-risk scope and stronger tests; B masks the symptom for two types via a redesign and leaves the reported fallback problem in place for others.</pre>
-  <p class="note">The judge saw only the two patches, labelled A and B in random order, with issue links and version numbers removed. The reasoning above is shown verbatim.</p>
+  <p class="note">Four judges ruled on this ticket in parallel, and the verdict comes from counting their votes. Each saw the issue and the two patches, labelled A and B in random order (two of them saw ours as A), with issue links and version numbers removed. Where tests could check the fix, they also saw the results of tests a separate agent wrote for the issue, run on both patches. None was told which patch was ours. The reasoning above is one judge's, shown verbatim.</p>
 </div>
 
 <div class="stats">

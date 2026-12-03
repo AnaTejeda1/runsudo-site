@@ -3,84 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>anomalyco/opencode · 21 Nov 2026 — sudo backtests</title>
-<meta name="description" content="27 of 30 tickets judged better than the merged fix on anomalyco/opencode, run 21 Nov 2026.">
-<link rel="canonical" href="https://runsudo.dev/backtests/opencode/run-20261121-184931/">
+<title>30 real opencode bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed anomalyco/opencode issues. Blind judging preferred our patch 27 times, the maintainers’ 2, neither 1. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/opencode/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 56px;align-items:center;padding:48px 0 0}
+.cp-hero-copy{grid-column:1;grid-row:1}
+.cp-hero-grid{grid-column:2;grid-row:1}
+.cp-btn{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px 16px;color:var(--fg)}
+.cp-primary{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.cp-primary:hover{opacity:.9}
+.cp-strip{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;margin-top:28px}
+.cp-cell{display:block;padding:18px 22px;border-left:1px solid var(--line)}
+.cp-cell:first-child{border-left:0}
+.cp-num{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
+.cp-num .cp-sep{color:var(--muted);font-weight:400}
+.cp-k{font-size:13px;color:var(--muted);margin:6px 0 0}
+.cp-grid{border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;background:#0d0d0d}
+.cp-gridlbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 8px}
+.cp-squares{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}
+.sq{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:5px;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;margin:4px 0 0}
+.cp-legend span{display:inline-flex;align-items:center;gap:6px}
+.cp-legend .sq{width:16px;height:16px;font-size:10px;border-radius:3px}
+.cp-sec{padding:64px 0 0}
+.cp-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cp-steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.cp-steps li::before{content:counter(s);display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+.cp-cta{padding-bottom:24px}
+.cp-cta h2{margin-top:28px}
+@media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:960px){
+  .cp-hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .cp-hero-copy{display:contents}
+  .cp-hero .cp-eyebrow{order:1}.cp-hero h1{order:2}.cp-strip{order:3;margin:0 0 20px}.cp-hero .cp-sub{order:4}.cp-hero-grid{order:7;margin-top:24px}
+}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-strip{grid-template-columns:1.5fr 1fr 1fr}
+  .cp-cell{padding:12px 10px}
+  .cp-num{font-size:22px}
+  .cp-k{font-size:11.5px;line-height:1.35}
+  .cp-squares{grid-template-columns:repeat(8,1fr)}
+  .cp-steps{grid-template-columns:1fr;gap:8px}
+  .cp-steps li{display:flex;gap:12px;padding:10px 14px}
+  .cp-steps li::before{display:inline;margin:0}
+  .cp-sec{padding-top:48px}
+}</style>
 </head>
 <body class="bt">
-<div class="wrap">
+<div class="wrap cp">
   <nav>
     <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
     <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
   </nav>
   <main>
 
-<p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><span aria-current="page">opencode</span></p>
-<h1>anomalyco/opencode</h1>
-<p class="lead">Open-source AI coding agent built for the terminal.</p>
-<div class="card summary">
-  <p class="k">Latest run · 21 Nov 2026 · <span class="runid">run-20261121-184931</span></p>
-  <p class="big">90%<small>judged better than the merged fix</small></p>
-  <p class="sub">27 of 30 tickets. First opencode run; one sample split across three harness runs (two tickets re-run separately); judged by the four-judge panel.</p>
-  <div class="bar" role="img" aria-label="27 better, 0 par, 1 tie, 2 worse, 0 error"><span class="b-better" style="width:90%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:6.666666666666667%"></span></div>
-  <div class="counts"><span class="better"><i></i>27 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>2 worse</span><span class="error"><i></i>0 error</span></div>
-</div>
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-<details class="run" id="run-20261121-184931" open>
-  <summary>
-    <span class="date">21 Nov 2026<span class="runid">run-20261121-184931</span></span>
-    <span class="bars"><div class="bar thin" role="img" aria-label="27 better, 0 par, 1 tie, 2 worse, 0 error"><span class="b-better" style="width:90%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:6.666666666666667%"></span></div><span class="counts"><span class="better">27 better</span><span class="par">0 par</span><span class="tie">1 tie</span><span class="worse">2 worse</span><span class="error">0 error</span></span></span>
-    <span class="notes">First opencode run; one sample split across three harness runs (two tickets re-run separately); judged by the four-judge panel</span>
-    <span class="meta">30 tickets · <a href="/backtests/opencode/run-20261121-184931/">permalink</a></span>
-  </summary>
-  <div class="runbody">
-<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 30</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 27</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="tie" data-filter="tie" aria-pressed="false">Tie 1</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 2</button></div>
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-<tr class="link" data-verdict="better"><td class="id">#9387</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/9387/">[FEATURE]: <code>opencode session export</code> to markdown or json</a></td><td><span class="pill better">Better</span></td><td class="num">279 / 94</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#21330</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/21330/">fix(opencode): log timestamps use local datetime instead of UTC ISO string</a></td><td><span class="pill worse">Worse</span></td><td class="num">2 / 19</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#22225</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/22225/">[FEATURE]: Add skill usage tracking to CLI</a></td><td><span class="pill better">Better</span></td><td class="num">285 / 41</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#32704</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/32704/">Bug: Bash tool description references Edit/Write even when those tools are unavailable</a></td><td><span class="pill better">Better</span></td><td class="num">232 / 118</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#37675</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/37675/">Global tools globs don&#39;t exclude MCP tools from provider requests</a></td><td><span class="pill worse">Worse</span></td><td class="num">331 / 106</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#41549</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/41549/">Question tool accepts empty questions array</a></td><td><span class="pill better">Better</span></td><td class="num">67 / 71</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#49330</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/49330/">@ai-sdk/openai connector does not use mandatory status field in request</a></td><td><span class="pill better">Better</span></td><td class="num">146 / 104</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#50119</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/50119/">fix(app): Review pane stays on loading for file tree and changes</a></td><td><span class="pill better">Better</span></td><td class="num">523 / 1,003</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#50847</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/50847/">tui: all pastes hang after one clipboard read timeout (Linux/Wayland)</a></td><td><span class="pill better">Better</span></td><td class="num">396 / 290</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#51092</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/51092/">mcp: large stdio tool response (~11 MB) closes the connection with &quot;Connection closed&quot;</a></td><td><span class="pill better">Better</span></td><td class="num">533 / 208</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#51342</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/51342/">[v2] Fresh databases skip legacy auth.json credential import</a></td><td><span class="pill better">Better</span></td><td class="num">283 / 41</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#51770</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/51770/">fix(app): question options and submit controls are cut off on mobile</a></td><td><span class="pill better">Better</span></td><td class="num">502 / 364</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#51912</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/51912/">core: grep fails entirely when a matching line is not valid UTF-8</a></td><td><span class="pill better">Better</span></td><td class="num">298 / 60</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#52263</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/52263/">Desktop 2.0.20 (macOS): file diff view throws on partial diffs — &quot;loadDiffFiles is required&quot;</a></td><td><span class="pill better">Better</span></td><td class="num">327 / 2</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#53025</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/53025/">V2: tool input repair uses the live schema instead of the request snapshot</a></td><td><span class="pill better">Better</span></td><td class="num">324 / 1,486</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#53207</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/53207/">cli: opencode run --format json drops the final step_finish event</a></td><td><span class="pill better">Better</span></td><td class="num">346 / 78</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#54245</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/54245/">mcp: OAuth on *.localhost regressed after the MCP client upgrade in 2.0.4</a></td><td><span class="pill better">Better</span></td><td class="num">136 / 22</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#55256</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/55256/">tui: compact number formatter shows &quot;1000.0K&quot; instead of &quot;1.0M&quot; between 999,950 and 999,999</a></td><td><span class="pill better">Better</span></td><td class="num">17 / 9</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#55491</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/55491/">nix build fails at v2.0.28: the CLI build imports script/native-arch, which the flake&#39;s src fileset omits</a></td><td><span class="pill better">Better</span></td><td class="num">40 / 1</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="tie"><td class="id">#55529</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/55529/">codemode: &quot;Instructions updated&quot; re-injects the full tool catalog on every tool-tree change (browser attach/detach, MCP reconnect), polluting context</a></td><td><span class="pill tie">Tie</span></td><td class="num">530 / 542</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#55912</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/55912/">Right-click context menu in the prompt input is not localized on Linux</a></td><td><span class="pill better">Better</span></td><td class="num">399 / 16</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#56783</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/56783/">V2: compaction fires on first request / loops when compaction.buffer &gt;= model context limit</a></td><td><span class="pill better">Better</span></td><td class="num">827 / 14</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#57152</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/57152/">DigitalOcean provider plugin rebuilds and republishes every location&#39;s provider/model catalog every five minutes, even without a connection</a></td><td><span class="pill better">Better</span></td><td class="num">72 / 58</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#57829</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/57829/">[FEATURE]: regression test for agent files created after startup</a></td><td><span class="pill better">Better</span></td><td class="num">121 / 37</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#58364</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/58364/">tui: archived sessions still appear in the session picker (Ctrl+O)</a></td><td><span class="pill better">Better</span></td><td class="num">336 / 127</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#60681</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/60681/">TUI: each prompt keystroke re-registers keymap layers (~15 ms JS per key)</a></td><td><span class="pill better">Better</span></td><td class="num">305 / 42</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#60877</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/60877/">[FEATURE]: Expose Claude Agent plan usage (rate_limit_event) to plugins</a></td><td><span class="pill better">Better</span></td><td class="num">205 / 24</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#61187</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/61187/">[FEATURE]: Extensible Markdown code-block actions for GUI plugins</a></td><td><span class="pill better">Better</span></td><td class="num">1,249 / 972</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#61897</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/61897/">[FEATURE]: Make the active session ID easy to copy in Desktop</a></td><td><span class="pill better">Better</span></td><td class="num">447 / 784</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#63126</td><td class="title"><a href="/backtests/opencode/run-20261121-184931/63126/">patch: case-only rename deletes the file on case-insensitive filesystems</a></td><td><span class="pill better">Better</span></td><td class="num">351 / 59</td><td class="tests">No new failures</td></tr>
-    </tbody>
-  </table></div>
-  
+<header class="cp-hero" id="top">
+  <div class="cp-hero-copy">
+    <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> / anomalyco/opencode</p>
+    <h1>On 27 of 30 real opencode bugs, blind judges preferred our fix to the maintainers’.</h1>
+    <p class="cp-sub">We took bugs the opencode maintainers had already fixed, rewound the code, and had sudo, our coding agent, fix them without seeing the real fix. Judges compared both patches without knowing which was ours.</p>
   </div>
-</details>
-  </div>
+  <div class="cp-strip"><div class="cp-cell"><p class="cp-num">27<span class="cp-sep"> / </span>30</p><p class="cp-k">judged better than the maintainers’ fix</p></div><div class="cp-cell"><p class="cp-num">0</p><p class="cp-k">existing tests broken</p></div><div class="cp-cell"><p class="cp-num">16 min</p><p class="cp-k">median time per bug, no human involved</p></div></div>
+  <div class="cp-hero-grid">
+<div class="cp-grid" aria-label="Every issue, one square">
+  <p class="cp-gridlbl">21 Nov 2026 · 30 issues</p>
+  <div class="cp-squares"><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/9387/" title="#9387 · [FEATURE]: `opencode session export` to markdown or json · Preferred ours · 3,387/3,414 tests · 13 min" aria-label="#9387 · [FEATURE]: `opencode session export` to markdown or json · Preferred ours · 3,387/3,414 tests · 13 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/opencode/run-20261121-184931/21330/" title="#21330 · fix(opencode): log timestamps use local datetime instead of UTC ISO string · Preferred theirs · 1,837/1,864 tests · 2 min" aria-label="#21330 · fix(opencode): log timestamps use local datetime instead of UTC ISO string · Preferred theirs · 1,837/1,864 tests · 2 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/22225/" title="#22225 · [FEATURE]: Add skill usage tracking to CLI · Preferred ours · 2,197/2,221 tests · 5 min" aria-label="#22225 · [FEATURE]: Add skill usage tracking to CLI · Preferred ours · 2,197/2,221 tests · 5 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/32704/" title="#32704 · Bug: Bash tool description references Edit/Write even when those tools are unavailable · Preferred ours · 4,276/4,320 tests · 11 min" aria-label="#32704 · Bug: Bash tool description references Edit/Write even when those tools are unavailable · Preferred ours · 4,276/4,320 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/opencode/run-20261121-184931/37675/" title="#37675 · Global tools globs don't exclude MCP tools from provider requests · Preferred theirs · 4,367/4,411 tests · 29 min" aria-label="#37675 · Global tools globs don't exclude MCP tools from provider requests · Preferred theirs · 4,367/4,411 tests · 29 min"><span aria-hidden="true">×</span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/41549/" title="#41549 · Question tool accepts empty questions array · Preferred ours · 5,231/5,265 tests · 18 min" aria-label="#41549 · Question tool accepts empty questions array · Preferred ours · 5,231/5,265 tests · 18 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/49330/" title="#49330 · @ai-sdk/openai connector does not use mandatory status field in request · Preferred ours · 5,543/5,587 tests · 34 min" aria-label="#49330 · @ai-sdk/openai connector does not use mandatory status field in request · Preferred ours · 5,543/5,587 tests · 34 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/50119/" title="#50119 · fix(app): Review pane stays on loading for file tree and changes · Preferred ours · 622/623 tests · 14 min" aria-label="#50119 · fix(app): Review pane stays on loading for file tree and changes · Preferred ours · 622/623 tests · 14 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/50847/" title="#50847 · tui: all pastes hang after one clipboard read timeout (Linux/Wayland) · Preferred ours · 556/557 tests · 11 min" aria-label="#50847 · tui: all pastes hang after one clipboard read timeout (Linux/Wayland) · Preferred ours · 556/557 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/51092/" title="#51092 · mcp: large stdio tool response (~11 MB) closes the connection with &quot;Connection closed&quot; · Preferred ours · 562/563 tests · 30 min" aria-label="#51092 · mcp: large stdio tool response (~11 MB) closes the connection with &quot;Connection closed&quot; · Preferred ours · 562/563 tests · 30 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/51342/" title="#51342 · [v2] Fresh databases skip legacy auth.json credential import · Preferred ours · 1,101/1,102 tests · 18 min" aria-label="#51342 · [v2] Fresh databases skip legacy auth.json credential import · Preferred ours · 1,101/1,102 tests · 18 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/51770/" title="#51770 · fix(app): question options and submit controls are cut off on mobile · Preferred ours · 556/557 tests · 16 min" aria-label="#51770 · fix(app): question options and submit controls are cut off on mobile · Preferred ours · 556/557 tests · 16 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/51912/" title="#51912 · core: grep fails entirely when a matching line is not valid UTF-8 · Preferred ours · 1,149/1,150 tests · 17 min" aria-label="#51912 · core: grep fails entirely when a matching line is not valid UTF-8 · Preferred ours · 1,149/1,150 tests · 17 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/52263/" title="#52263 · Desktop 2.0.20 (macOS): file diff view throws on partial diffs — &quot;loadDiffFiles is required&quot; · Preferred ours · 1,105/1,106 tests · 29 min" aria-label="#52263 · Desktop 2.0.20 (macOS): file diff view throws on partial diffs — &quot;loadDiffFiles is required&quot; · Preferred ours · 1,105/1,106 tests · 29 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/53025/" title="#53025 · V2: tool input repair uses the live schema instead of the request snapshot · Preferred ours · 1,138/1,139 tests · 16 min" aria-label="#53025 · V2: tool input repair uses the live schema instead of the request snapshot · Preferred ours · 1,138/1,139 tests · 16 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/53207/" title="#53207 · cli: opencode run --format json drops the final step_finish event · Preferred ours · 556/557 tests · 12 min" aria-label="#53207 · cli: opencode run --format json drops the final step_finish event · Preferred ours · 556/557 tests · 12 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/54245/" title="#54245 · mcp: OAuth on *.localhost regressed after the MCP client upgrade in 2.0.4 · Preferred ours · 402/403 tests · 34 min" aria-label="#54245 · mcp: OAuth on *.localhost regressed after the MCP client upgrade in 2.0.4 · Preferred ours · 402/403 tests · 34 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/55256/" title="#55256 · tui: compact number formatter shows &quot;1000.0K&quot; instead of &quot;1.0M&quot; between 999,950 and 999,999 · Preferred ours · 402/403 tests · 5 min" aria-label="#55256 · tui: compact number formatter shows &quot;1000.0K&quot; instead of &quot;1.0M&quot; between 999,950 and 999,999 · Preferred ours · 402/403 tests · 5 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/55491/" title="#55491 · nix build fails at v2.0.28: the CLI build imports script/native-arch, which the flake's src fileset omits · Preferred ours · 402/403 tests · 6 min" aria-label="#55491 · nix build fails at v2.0.28: the CLI build imports script/native-arch, which the flake's src fileset omits · Preferred ours · 402/403 tests · 6 min"><span aria-hidden="true"></span></a><a class="sq sq-even" href="/backtests/opencode/run-20261121-184931/55529/" title="#55529 · codemode: &quot;Instructions updated&quot; re-injects the full tool catalog on every tool-tree change (browser attach/detach, MCP reconnect), polluting context · No preference · 1,101/1,102 tests · 49 min" aria-label="#55529 · codemode: &quot;Instructions updated&quot; re-injects the full tool catalog on every tool-tree change (browser attach/detach, MCP reconnect), polluting context · No preference · 1,101/1,102 tests · 49 min"><span aria-hidden="true">=</span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/55912/" title="#55912 · Right-click context menu in the prompt input is not localized on Linux · Preferred ours · 1,101/1,102 tests · 24 min" aria-label="#55912 · Right-click context menu in the prompt input is not localized on Linux · Preferred ours · 1,101/1,102 tests · 24 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/56783/" title="#56783 · V2: compaction fires on first request / loops when compaction.buffer &gt;= model context limit · Preferred ours · 404/405 tests · 11 min" aria-label="#56783 · V2: compaction fires on first request / loops when compaction.buffer &gt;= model context limit · Preferred ours · 404/405 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/57152/" title="#57152 · DigitalOcean provider plugin rebuilds and republishes every location's provider/model catalog every five minutes, even without a connection · Preferred ours · 402/403 tests · 6 min" aria-label="#57152 · DigitalOcean provider plugin rebuilds and republishes every location's provider/model catalog every five minutes, even without a connection · Preferred ours · 402/403 tests · 6 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/57829/" title="#57829 · [FEATURE]: regression test for agent files created after startup · Preferred ours · 403/404 tests · 11 min" aria-label="#57829 · [FEATURE]: regression test for agent files created after startup · Preferred ours · 403/404 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/58364/" title="#58364 · tui: archived sessions still appear in the session picker (Ctrl+O) · Preferred ours · 562/563 tests · 11 min" aria-label="#58364 · tui: archived sessions still appear in the session picker (Ctrl+O) · Preferred ours · 562/563 tests · 11 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/60681/" title="#60681 · TUI: each prompt keystroke re-registers keymap layers (~15 ms JS per key) · Preferred ours · 562/563 tests · 53 min" aria-label="#60681 · TUI: each prompt keystroke re-registers keymap layers (~15 ms JS per key) · Preferred ours · 562/563 tests · 53 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/60877/" title="#60877 · [FEATURE]: Expose Claude Agent plan usage (rate_limit_event) to plugins · Preferred ours · 562/563 tests · 12 min" aria-label="#60877 · [FEATURE]: Expose Claude Agent plan usage (rate_limit_event) to plugins · Preferred ours · 562/563 tests · 12 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/61187/" title="#61187 · [FEATURE]: Extensible Markdown code-block actions for GUI plugins · Preferred ours · 562/563 tests · 22 min" aria-label="#61187 · [FEATURE]: Extensible Markdown code-block actions for GUI plugins · Preferred ours · 562/563 tests · 22 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/61897/" title="#61897 · [FEATURE]: Make the active session ID easy to copy in Desktop · Preferred ours · 1,101/1,102 tests · 23 min" aria-label="#61897 · [FEATURE]: Make the active session ID easy to copy in Desktop · Preferred ours · 1,101/1,102 tests · 23 min"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/opencode/run-20261121-184931/63126/" title="#63126 · patch: case-only rename deletes the file on case-insensitive filesystems · Preferred ours · 1,138/1,139 tests · 28 min" aria-label="#63126 · patch: case-only rename deletes the file on case-insensitive filesystems · Preferred ours · 1,138/1,139 tests · 28 min"><span aria-hidden="true"></span></a></div>
+  <p class="cp-legend"><span><i class="sq sq-ours"><span aria-hidden="true"></span></i>Preferred ours 27</span><span><i class="sq sq-even"><span aria-hidden="true">=</span></i>No preference 1</span><span><i class="sq sq-theirs"><span aria-hidden="true">×</span></i>Preferred theirs 2</span><span class="cp-muted">Each square opens that issue with both diffs.</span></p>
+</div></div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How the test works</h2>
+  <ol class="cp-steps">
+    <li>Pick real bugs from a public repo that the maintainers already fixed. These 30: drawn as one sample from closed issues whose merged fix links back to the issue.</li>
+    <li>Rewind the code to before the fix. The agent gets the bug report and that code, with no internet.</li>
+    <li>Run the project’s own test suite on the agent’s patch.</li>
+    <li>Four AI judges see both patches labelled only A and B and vote.</li>
+  </ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 3 it didn’t win</h2>
+  <p class="cp-sub">Under each issue, the blind judge’s written reasoning in one line. Open an issue for the full reasoning and both patches.</p>
+  <ul class="cp-losslist"><li><a href="/backtests/opencode/run-20261121-184931/21330/"><span class="pill bad">Lost</span><span class="cp-lt">fix(opencode): log timestamps use local datetime instead of UTC ISO string</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Our patch only edited a lockfile and never touched the logging code the bug is in.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/37675/"><span class="pill bad">Lost</span><span class="cp-lt">Global tools globs don't exclude MCP tools from provider requests</span><span class="cp-lr"><span class="cp-why">Why the judge preferred the maintainers’ fix:</span> Ours reworked how settings combine but never touched the code that builds the tool list, so it may not fix the setup in the report.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/55529/"><span class="pill par">Even</span><span class="cp-lt">codemode: &quot;Instructions updated&quot; re-injects the full tool catalog on every tool-tree change (browser attach/detach, MCP reconnect), polluting context</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li></ul>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>5 of the 27 it won, and why</h2>
+  <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
+  <ul class="cp-losslist"><li><a href="/backtests/opencode/run-20261121-184931/50847/"><span class="pill good">Won</span><span class="cp-lt">tui: all pastes hang after one clipboard read timeout (Linux/Wayland)</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ change was a library upgrade that never touches the clipboard code; ours fixed the hang directly and tested the exact failure.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/52263/"><span class="pill good">Won</span><span class="cp-lt">Desktop 2.0.20 (macOS): file diff view throws on partial diffs — &quot;loadDiffFiles is required&quot;</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix patched one caller; ours fixed the shared viewer the crash comes from, with a test that reproduces it.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/55491/"><span class="pill good">Won</span><span class="cp-lt">nix build fails at v2.0.28: the CLI build imports script/native-arch, which the flake's src fileset omits</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same one-line fix; only ours added a test for it.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/56783/"><span class="pill good">Won</span><span class="cp-lt">V2: compaction fires on first request / loops when compaction.buffer &gt;= model context limit</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The issue asked for three fixes; the maintainers’ patch made one, partly. Ours made all three, with tests.</span></a></li><li><a href="/backtests/opencode/run-20261121-184931/63126/"><span class="pill good">Won</span><span class="cp-lt">patch: case-only rename deletes the file on case-insensitive filesystems</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Ours also handles symlinks, and only its tests reproduce the bug on a Linux machine; the maintainers’ tests pass there even without the fix.</span></a></li></ul>
+</section>
+<section class="cp-sec cp-cta" id="evidence">
+  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/opencode/run-20261121-184931/">all 30 issues in this run →</a></p>
+  <p class="cp-ev">Not counted above: 10 issues fixed by one maintainer, picked to share the results with them rather than at random (run of <a href="/backtests/opencode/run-20261123-023747/">23 Nov 2026</a>). 6 of 10 judged better.</p>
+  <h2>Want this run on your own repo?</h2>
+  <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>
   </main>
   <footer>
@@ -90,19 +136,6 @@
     </div>
   </footer>
 </div>
-<script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
-  });
-})();
-</script>
+
 </body>
 </html>

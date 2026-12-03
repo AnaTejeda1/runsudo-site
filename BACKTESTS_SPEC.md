@@ -47,6 +47,10 @@ The run is part of the URL because we rerun the same tickets, so a ticket link m
 
 Do NOT add a "Start here" or featured-tickets section.
 
+> **Update (Dec 2026):** `/backtests/<repo>/` is now a short brief on the latest listed run instead
+> of the layout below (see `scripts/brief.mjs` and `data/backtests/README.md`). The layout below
+> still describes the run pages, `/backtests/<repo>/<run-id>/`.
+
 ## Page 2: `/backtests/<repo>/[<run-id>/]` (repo / run page)
 1. Breadcrumb: Backtests / <repo>
 2. **Header.** Repo name, one-line description, languages, and short chips for the run being shown (e.g. "0 contaminated", "0 errors"). Summary card with the big % better, stacked bar and counts.
