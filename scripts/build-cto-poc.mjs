@@ -145,30 +145,26 @@ const grid = `
 const hero = `
 <header class="cp-hero" id="top">
   <div class="cp-hero-copy">
-    <p class="cp-eyebrow">Replay test · ${esc(repo.name)} (open-source terminal coding agent)</p>
-    <h1>We replayed ${N} real opencode bugs the maintainers had already fixed. Four AI judges, not told which patch was ours, preferred ours ${C.ours} times.</h1>
-    <p class="cp-sub">“Ours” is the patch written by sudo, our coding agent. It got the issue and the code from before the fix. It had no internet and never saw the real fix. Every result is below, including the ${lost} losses.</p>
-    <div class="cp-actions"><a class="cp-btn cp-primary" href="#losses">See the ${lost} losses</a><a class="cp-btn" href="#how">How we tested</a></div>
-    <p class="cp-ctaline">Want the same test on your repo? <a href="${CTA}">Request a backtest of your closed issues →</a></p>
+    <p class="cp-eyebrow">Backtest · ${esc(repo.name)}</p>
+    <h1>On ${C.ours} of ${N} real opencode bugs, blind judges preferred our fix to the maintainers’.</h1>
+    <p class="cp-sub">We took bugs the opencode team had already fixed, rewound the code, and had sudo, our coding agent, fix them without seeing the real fix. Judges compared both patches without knowing which was ours.</p>
   </div>
   <div class="cp-strip">
-    <div class="cp-cell"><p class="cp-num"><a href="#f-ours">${C.ours}</a> <span class="cp-sep">/</span> <a href="#f-even">${C.even}</a> <span class="cp-sep">/</span> <a href="#f-theirs" class="cp-bad">${lost}</a></p><p class="cp-k">preferred ours / no preference / preferred the maintainers’</p></div>
-    <a class="cp-cell" href="#f-all"><p class="cp-num">${fmt(newFailures)}</p><p class="cp-k">existing tests broken</p></a>
-    <a class="cp-cell" href="#f-all"><p class="cp-num">${medianMin} min</p><p class="cp-k">median agent time per issue, unattended</p></a>
+    <div class="cp-cell"><p class="cp-num">${C.ours}<span class="cp-sep"> / </span>${N}</p><p class="cp-k">judged better than the maintainers’ fix</p></div>
+    <div class="cp-cell"><p class="cp-num">${fmt(newFailures)}</p><p class="cp-k">existing tests broken</p></div>
+    <div class="cp-cell"><p class="cp-num">${medianMin} min</p><p class="cp-k">median time per bug, no human involved</p></div>
   </div>
   <div class="cp-hero-grid">${grid}</div>
-  <p class="cp-note">${runs.length} runs (${runs.map(r => r.n).join(' + ')} issues). The better run alone was ${bestRun.ours}/${bestRun.n}. We count both.</p>
 </header>`;
 
 const how = `
 <section class="cp-sec" id="how">
-  <h2>How we tested</h2>
+  <h2>How the test works</h2>
   <ol class="cp-steps">
-    <li>A real issue, already closed and fixed.</li>
-    <li>Code rewound to before the fix.</li>
-    <li>Agent works alone in a container with no network.</li>
-    <li>The project’s full existing test suite runs on our patch.</li>
-    <li>Four AI judges see both patches labelled only A/B; their votes are counted. A separate audit looks for signs the agent had seen the fix (${clean}/${N} clean).</li>
+    <li>Pick real bugs from a public repo that the maintainers already fixed.</li>
+    <li>Rewind the code to before the fix. The agent gets the bug report and that code, with no internet.</li>
+    <li>Run the project’s own test suite on the agent’s patch.</li>
+    <li>Four AI judges see both patches labelled only A and B and vote.</li>
   </ol>
 </section>`;
 
@@ -182,24 +178,16 @@ const used = new Set(groups.flatMap(g => g.ts));
 groups.push({ title: 'Wrong code path', copy: 'Our patch changed code the reported case never reaches.', ts: losers.filter(t => t.outcome !== 'even' && !used.has(t)) });
 groups.push({ title: 'No preference', copy: 'The judges split: neither patch came out ahead.', ts: losers.filter(t => t.outcome === 'even') });
 
-const lossCard = (t, g) => {
-  const s = keySentence(t);
-  return `<article class="cp-card">
-    <p class="cp-kicker">${esc(g.title)}</p>
-    <p class="cp-card-top"><span class="pill ${t.outcome === 'even' ? 'par' : 'bad'}">${OUTCOME_LABEL[t.outcome]}</span><span class="cp-muted">#${t.number} · ${esc(t.date)} · ${t.min}</span></p>
-    <h3>${md(t.title)}</h3>
-    <p class="cp-size">${t.lockOnly ? 'Ours: lockfile only' : `Ours ${fmt(t.ours.nonLock)} lines`} · theirs ${fmt(t.theirs.nonLock)} lines</p>
-    ${t.lockOnly && t.secs < 60 ? `<p class="cp-size">The agent stopped after ${t.secs} s without attempting a fix.</p>` : ''}
-    ${t.sharedWith.length ? `<p class="cp-size">One upstream fix, ${esc(t.prLabel)}, closes both this issue and ${t.sharedWith.map(o => `#${o.number} (${OUTCOME_LABEL[o.outcome].toLowerCase()})`).join(', ')}. Each is scored on its own.</p>` : ''}
-    ${s ? `<p class="cp-judge">“${md(s)}”</p>` : ''}
-    <p class="cp-links"><a href="${esc(t.href)}">Both diffs →</a><a href="${esc(t.pr_url)}" rel="noopener">${esc(t.prLabel)} ↗</a></p>
-  </article>`;
+const REASON = {
+  'Missed the bug: changed only a lockfile': 'Only touched a lockfile; didn’t fix the bug.',
+  'Both fixed the bug; judges preferred theirs': 'Both fixed it; the maintainers’ fix was judged tighter.',
+  'Wrong code path': 'Changed code the reported bug never reaches.',
+  'No preference': 'Judges split evenly.',
 };
 const losses = `
 <section class="cp-sec" id="losses">
-  <h2>Where we lost (${lost})${C.even ? ` or got no preference (${C.even})` : ''}</h2>
-  <ul class="cp-gsum">${groups.filter(g => g.ts.length).map(g => `<li><strong>${esc(g.title)} (${g.ts.length}).</strong> <span class="cp-muted">${esc(g.copy)}</span></li>`).join('')}</ul>
-  <div class="cp-cards">${groups.flatMap(g => g.ts.map(t => lossCard(t, g))).join('')}</div>
+  <h2>The ${lost + C.even} it didn’t win</h2>
+  <ul class="cp-losslist">${groups.flatMap(g => g.ts.map(t => `<li><a href="${esc(t.href)}"><span class="pill ${t.outcome === 'even' ? 'par' : 'bad'}">${t.outcome === 'even' ? 'Even' : 'Lost'}</span><span class="cp-lt">${md(t.title)}</span><span class="cp-lr">${esc(REASON[g.title] || '')}</span></a></li>`)).join('')}</ul>
 </section>`;
 
 // size
@@ -288,13 +276,20 @@ const table = `
 
 const cta = `
 <section class="cp-sec cp-cta">
-  <h2>Run this on your backlog</h2>
-  <p class="cp-sub">We replay your own closed issues the same way and show you every result, losses included.</p>
+  <p class="cp-sub">Every bug, both patches and the judges’ reasoning are public. <a href="../">See the full results →</a></p>
+  <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="${CTA}">Request a backtest</a>
 </section>`;
 
 // ---------- page ----------
 const css = `
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line,#222)}
+.cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line,#222);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500}
+.cp-lr{grid-column:2;color:var(--muted)}
+.cp-cta{text-align:left}
+
 body.bt{animation:none}
 .wrap.cp{--muted:#b4b4b4}
 .cp main{padding-bottom:40px}
@@ -452,12 +447,7 @@ const html = `<!doctype html>
 ${hero}
 ${how}
 ${losses}
-${size}
-${example}
-${faq}
-${table}
 ${cta}
-  <p class="cp-data">Data: ${runIds.map(esc).join(', ')} · generated from data/backtests/${SLUG}/*/tickets.json</p>
   </main>
   ${footer}
 </div>
