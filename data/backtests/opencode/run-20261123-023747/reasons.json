@@ -1,0 +1,6 @@
+{
+  "45924": "Both fixed it; ours also changed a file reader shared by other code, a wider and riskier change than the issue asked for.",
+  "64803": "Our patch only edited a lockfile and never touched the Windows process code the bug is in.",
+  "65086": "Both fixed it; the maintainers’ fix also clears requests answered while offline, and its test replays the actual reconnect.",
+  "65088": "Both fixed the reported case; the maintainers’ fix also handles collections written across several lines, with much broader tests."
+}

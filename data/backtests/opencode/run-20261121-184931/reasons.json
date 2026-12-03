@@ -1,0 +1,10 @@
+{
+  "21330": "Our patch only edited a lockfile and never touched the logging code the bug is in.",
+  "37675": "Ours reworked how settings combine but never touched the code that builds the tool list, so it may not fix the setup in the report.",
+  "55529": "The judges split evenly, so neither patch won.",
+  "50847": "The maintainers’ change was a library upgrade that never touches the clipboard code; ours fixed the hang directly and tested the exact failure.",
+  "56783": "The issue asked for three fixes; the maintainers’ patch made one, partly. Ours made all three, with tests.",
+  "52263": "The maintainers’ fix patched one caller; ours fixed the shared viewer the crash comes from, with a test that reproduces it.",
+  "63126": "Ours also handles symlinks, and only its tests reproduce the bug on a Linux machine; the maintainers’ tests pass there even without the fix.",
+  "55491": "Both made the same one-line fix; only ours added a test for it."
+}

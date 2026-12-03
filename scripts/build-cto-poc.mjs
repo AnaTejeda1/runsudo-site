@@ -52,6 +52,13 @@ function parseDiff(patch = '') {
   return out;
 }
 
+// One-line plain-language summaries of the judge's written reasoning, per ticket
+// (data/backtests/<repo>/<run-id>/reasons.json: { "<number>": "line" }). Written by hand
+// from judge.reasoning; a ticket without one gets no line rather than a guessed one.
+const reasons = Object.fromEntries(runIds.map(id => {
+  const f = join(dataDir, id, 'reasons.json');
+  return [id, existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}];
+}));
 const tickets = [];
 for (const id of runIds) {
   for (const t of JSON.parse(readFileSync(join(dataDir, id, 'tickets.json'), 'utf8'))) {
@@ -178,17 +185,35 @@ const used = new Set(groups.flatMap(g => g.ts));
 groups.push({ title: 'Wrong code path', copy: 'Our patch changed code the reported case never reaches.', ts: losers.filter(t => t.outcome !== 'even' && !used.has(t)) });
 groups.push({ title: 'No preference', copy: 'The judges split: neither patch came out ahead.', ts: losers.filter(t => t.outcome === 'even') });
 
-const REASON = {
-  'Missed the bug: changed only a lockfile': 'Only touched a lockfile; didn’t fix the bug.',
-  'Both fixed the bug; judges preferred theirs': 'Both fixed it; the maintainers’ fix was judged tighter.',
-  'Wrong code path': 'Changed code the reported bug never reaches.',
-  'No preference': 'Judges split evenly.',
+const WHY = {
+  theirs: 'Why the judge preferred the maintainers’ fix:',
+  even: 'Why neither won:',
+  ours: 'Why the judge preferred ours:',
+  dnf: 'What happened:',
+};
+const reasonFor = t => reasons[t.run]?.[t.number]
+  || (t.outcome === 'even' ? 'The judges split evenly, so neither patch won.' : '')
+  || (t.outcome === 'theirs' && t.lockOnly ? 'Our patch only edited a lockfile and didn’t fix the bug.' : '');
+const PILL = { ours: ['good', 'Won'], even: ['par', 'Even'], theirs: ['bad', 'Lost'], dnf: ['bad', 'Didn’t finish'] };
+const item = t => {
+  const r = reasonFor(t);
+  return `<li><a href="${esc(t.href)}"><span class="pill ${PILL[t.outcome][0]}">${PILL[t.outcome][1]}</span><span class="cp-lt">${md(t.title)}</span>${r ? `<span class="cp-lr"><span class="cp-why">${WHY[t.outcome]}</span> ${esc(r)}</span>` : ''}</a></li>`;
 };
 const losses = `
 <section class="cp-sec" id="losses">
   <h2>The ${lost + C.even} it didn’t win</h2>
-  <ul class="cp-losslist">${groups.flatMap(g => g.ts.map(t => `<li><a href="${esc(t.href)}"><span class="pill ${t.outcome === 'even' ? 'par' : 'bad'}">${t.outcome === 'even' ? 'Even' : 'Lost'}</span><span class="cp-lt">${md(t.title)}</span><span class="cp-lr">${esc(REASON[g.title] || '')}</span></a></li>`)).join('')}</ul>
+  <p class="cp-sub">Under each issue, the blind judge’s written reasoning in one line. Open an issue for the full reasoning and both patches.</p>
+  <ul class="cp-losslist">${groups.flatMap(g => g.ts.map(item)).join('')}</ul>
 </section>`;
+
+// wins: the ones with a written reason, so every line is grounded in the judge's text
+const shownWins = tickets.filter(t => t.outcome === 'ours' && reasons[t.run]?.[t.number]);
+const wins = shownWins.length ? `
+<section class="cp-sec" id="wins">
+  <h2>${shownWins.length} of the ${C.ours} it won, and why</h2>
+  <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
+  <ul class="cp-losslist">${shownWins.map(item).join('')}</ul>
+</section>` : '';
 
 // size
 const oursNL = sum(tickets, t => t.ours.nonLock), theirsNL = sum(tickets, t => t.theirs.nonLock);
@@ -287,7 +312,8 @@ const css = `
 .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line,#222);color:inherit;text-decoration:none}
 .cp-losslist li a:hover .cp-lt{text-decoration:underline}
 .cp-lt{font-weight:500}
-.cp-lr{grid-column:2;color:var(--muted)}
+.cp-lr{grid-column:2;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
 .cp-cta{text-align:left}
 
 body.bt{animation:none}
@@ -332,7 +358,7 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cp-legend span{display:inline-flex;align-items:center;gap:6px}
 .cp-legend .sq{width:16px;height:16px;font-size:10px;border-radius:3px}
 .cp-sec{padding:64px 0 0}
-.cp-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.cp-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .cp-steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
 .cp-steps li::before{content:counter(s);display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px}
 .cp-gsum{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 32px;font-size:14px}
@@ -385,7 +411,7 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cp-cta{text-align:left;padding-bottom:24px}
 .cp-data{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:32px 0 0;overflow-wrap:anywhere}
 @supports selector(::details-content){@media (min-width:900px){.cp-faq details::details-content{content-visibility:visible;display:contents}.cp-faq summary{pointer-events:none;list-style:none}.cp-faq summary::-webkit-details-marker{display:none}}}
-@media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr}}
 @media (max-width:960px){
   .cp-hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .cp-hero-copy{display:contents}
@@ -447,6 +473,7 @@ const html = `<!doctype html>
 ${hero}
 ${how}
 ${losses}
+${wins}
 ${cta}
   </main>
   ${footer}
