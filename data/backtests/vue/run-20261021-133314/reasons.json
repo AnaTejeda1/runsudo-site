@@ -1,0 +1,13 @@
+{
+  "9546": "Both restored the missing props; only the maintainers’ fix made their types usable, and two independent tests failed on ours.",
+  "10505": "Both fixed the bug; the maintainers’ fix handles more edge cases and keeps a speed-up that ours partly undoes, with broader tests.",
+  "12569": "Both made the cleanup hook fire; ours can make update hooks run in the wrong order for elements with children, which the maintainers’ fix avoids.",
+  "15126": "Both fixed the main bug; ours ignores the project’s custom template settings, so with custom delimiters imports are still dropped.",
+  "7506": "The judges split evenly, so neither patch won.",
+  "9239": "The judges split evenly, so neither patch won.",
+  "5081": "The maintainers’ patch only added a warning, against what the issue asked; ours made the content switch correctly, and only ours passed the issue’s tests.",
+  "14403": "The maintainers’ fix only kept typed input in plain text fields; ours also covers email fields, checkboxes, radios and dropdowns, with many tests.",
+  "12680": "The maintainers’ fix only works in development builds, so the reporter’s own reproduction stays broken; ours works in production too.",
+  "15142": "Both fixed three of the overflow spots; ours also fixed a fourth on the exact path the issue describes, and tested it through the real component.",
+  "15465": "Both made the same one-line fix; ours also removed the bogus type declaration that let the typo compile, so it can’t quietly return."
+}

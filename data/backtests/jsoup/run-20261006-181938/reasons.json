@@ -1,0 +1,15 @@
+{
+  "2503": "Both fixed it with comparable tests; the maintainers’ fix reused the existing comparison code, while ours added a second copy to maintain.",
+  "2516": "Both now share one HTTP client; the maintainers’ fix is safer under concurrent load and tests proxy isolation, while ours adds more complex pooling.",
+  "2542": "The maintainers’ fix handles snippets parsed inside SVG or MathML fully; ours only partly, so nested content there can still be misparsed.",
+  "2548": "Both fixed the crash; ours widened the change to all users and typically shows a sloppy “null” error, and the maintainers’ test is more targeted.",
+  "2573": "Both stopped dropping the attributes; ours can then output duplicate attribute names, which is still invalid XML, and the maintainers’ fix prevents that.",
+  "2588": "Both made the identical code fix; the maintainers’ tests were more systematic and they added a changelog entry.",
+  "2594": "Ours missed the parser path behind the issue’s main example, so names still get trimmed; the maintainers’ fix covers it, with broader tests.",
+  "2601": "Both fixed the core parsing bugs; ours changed what parsed snippets look like to users and had to rewrite existing tests, which the maintainers’ avoided.",
+  "2486": "The issue was about HTML cleaning, but the maintainers’ fix only changed XML parsing, so the bug likely remains; ours fixes it and tests the exact case.",
+  "2614": "On the issue’s headline example the maintainers’ fix still produces non-standard output, and its test locks that in; ours follows the spec.",
+  "2627": "The maintainers’ fix left scripts inside noscript blocks still closing early; ours fixed it in one shared helper used by both paths, with tests for each.",
+  "2621": "Both removed the obsolete tags; only ours tested that, while the maintainers’ bundled an unrelated parsing change that adds risk.",
+  "2543": "The maintainers’ fix wrongly flags relative links as external when the base address is a local file, against the issue’s rules; ours handles it, with more tests."
+}

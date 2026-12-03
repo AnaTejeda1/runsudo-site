@@ -1,0 +1,9 @@
+{
+  "15174": "Both fixed the crash and ours had stronger tests, but the maintainers’ fix was smaller, reused existing code and changed less behaviour.",
+  "15261": "The maintainers’ fix was a one-line version bump of the broken action; ours replaced it with a custom script that handles only 50 items per run.",
+  "15103": "The issue asked for a new option when copying resources; the maintainers’ fix never touched that, and all six issue tests failed on it but passed on ours.",
+  "11302": "The maintainers’ fix still names the wrong shortcode for the issue’s own example; ours fixes the root cause and tests it at several nesting depths.",
+  "15207": "Both fixed the crash the same way; only our tests check that the remaining entries are actually saved back, which is half of the fix.",
+  "15323": "The maintainers’ fix only handled mixing number types; text and nested lists still silently returned nothing. Ours merges them or raises a clear error.",
+  "15234": "Both fixed the main case; the maintainers’ fix left the bug in place for blocks inside wrapper partials, which ours handles and tests."
+}

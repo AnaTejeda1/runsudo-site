@@ -25,7 +25,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-10-27",
@@ -40,7 +41,8 @@
           "tie": 0,
           "error": 0,
           "notes": "sudo-solver 0.5.1 on the foreman lane, judged by the four-judge panel",
-          "footnote": ""
+          "footnote": "",
+          "judge": "panel"
         },
         {
           "date": "2026-10-22",
@@ -225,7 +227,8 @@
           "notes": "10 issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-09-18",
@@ -267,7 +270,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-10-24",
@@ -283,7 +287,8 @@
           "error": 1,
           "notes": "sudo-solver 0.5.1 on the foreman lane, first full hugo run with the judge panel",
           "judge": "panel",
-          "footnote": "The one error is a verdict we threw out, not a crash. Ticket 15228 (upgrading hugo to Go 1.27) was judged better, but the sandbox ran Go 1.27.3, which shipped seven weeks after the real fix. The agent copied in template security fixes that did not exist yet when the maintainer did the work. The harness now runs each ticket on the Go release that was current on the fix date. Two tickets here, 7515 and 15199, were closed by the same commit; future samples keep only one. Every ticket passed verification and audited clean."
+          "footnote": "The one error is a verdict we threw out, not a crash. Ticket 15228 (upgrading hugo to Go 1.27) was judged better, but the sandbox ran Go 1.27.3, which shipped seven weeks after the real fix. The agent copied in template security fixes that did not exist yet when the maintainer did the work. The harness now runs each ticket on the Go release that was current on the fix date. Two tickets here, 7515 and 15199, were closed by the same commit; future samples keep only one. Every ticket passed verification and audited clean.",
+          "selection": "a random sample of closed issues, drawn for the 7 Oct 2026 run and rerun since"
         },
         {
           "date": "2026-10-13",
@@ -426,7 +431,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-10-21",
@@ -635,7 +641,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-10-24",
@@ -679,7 +686,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-11-06",
@@ -783,7 +791,8 @@
           "notes": "Issues fixed by one maintainer, shared by link",
           "footnote": "",
           "judge": "panel",
-          "unlisted": true
+          "unlisted": true,
+          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
         },
         {
           "date": "2026-11-21",
@@ -801,7 +810,8 @@
           "error": 0,
           "notes": "First opencode run; one sample split across three harness runs (two tickets re-run separately); judged by the four-judge panel",
           "footnote": "",
-          "judge": "panel"
+          "judge": "panel",
+          "selection": "drawn as one sample from closed issues whose merged fix links back to the issue"
         }
       ]
     },
