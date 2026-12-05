@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#2789 Clients created via NewClientFromExisting don&#39;t inherit excludeInternalFromRetry — temporalio/sdk-go backtest</title>
+<meta name="description" content="Our patch was judged better than the merged fix. Issue #2789 in temporalio/sdk-go, run 5 Dec 2026.">
+<link rel="canonical" href="https://runsudo.dev/backtests/sdk-go/run-20261205-175416/2789/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="bt">
+<div class="wrap">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/sdk-go/">sdk-go</a><span aria-hidden="true">/</span><a href="/backtests/sdk-go/run-20261205-175416/">run-20261205-175416</a><span aria-hidden="true">/</span><span aria-current="page">#2789</span></p>
+<div class="tk-head">
+  <span>Issue <a href="https://github.com/temporalio/sdk-go/issues/2789" rel="noopener" target="_blank">#2789</a></span>
+  <span>Merged fix <a href="https://github.com/temporalio/sdk-go/commit/6bd3446091b15816efcfb7829947bef6cca6b96a" rel="noopener" target="_blank">PR #</a></span>
+  <span>Run 5 Dec 2026 · <span class="runid">run-20261205-175416</span></span>
+  <span>temporalio/sdk-go</span>
+</div>
+<h1 class="ticket-title">Clients created via NewClientFromExisting don&#39;t inherit excludeInternalFromRetry</h1>
+
+<div class="verdict-block">
+  <span class="pill better lg">Better</span>
+  <p class="line">Our patch was judged better than the merged fix.</p>
+  <p class="map">In this judgment, <b>Patch B = our agent</b>, <b>Patch A = the merged fix</b>.</p>
+  <pre class="reasoning">Both patches apply the identical one-line root-cause fix: in the FromExisting branch of newClientPluginRoot they assign the existing client&#39;s excludeInternalFromRetry pointer into the connection options so the derived client shares the same atomic flag. Correctness is therefore equal, and the independent tests confirm this (all four fail on base, pass on both A and B, including the chained and lazy-client cases). The difference is in tests and ancillary craft. Patch A&#39;s test only asserts that the derived client&#39;s flag reads true after dial, which is a direct check of the fixed field and would fail before/pass after, but it verifies an implementation detail rather than the user-visible behaviour the issue describes. Patch B&#39;s test additionally exercises the two behaviours named in the issue: a signal through the derived client surfaces serviceerror.Internal without retry (invoke count 1), and a heartbeat through a serviceInvoker built from the derived client&#39;s flag returns Internal without invoking the cancel handler (ctx.Err() stays nil). It also adds a RecordActivityTaskHeartbeat handler to the shared test gRPC server to make that possible. That is a more meaningful regression test for the reported symptom, though it does reach into internal constructors (newServiceInvoker, newActivityContext) and so carries somewhat more fragility; I cannot verify it compiles from the diff alone. Patch B also adds a brief comment explaining why the flag is shared. Patch A adds a CHANGELOG entry under the existing &#39;Fixed&#39; section, which matches repository convention and is a modest point in A&#39;s favour on craft, but tests rank above that. On balance B&#39;s behaviour-level test outweighs A&#39;s changelog line, so B is the better patch.</pre>
+  <p class="note">Four judges ruled on this ticket in parallel, and the verdict comes from counting their votes. Each saw the issue and the two patches, labelled A and B in random order (two of them saw ours as A), with issue links and version numbers removed. Where tests could check the fix, they also saw the results of tests a separate agent wrote for the issue, run on both patches. None was told which patch was ours. The reasoning above is one judge's, shown verbatim.</p>
+</div>
+
+<div class="stats">
+  <div class="card"><p class="k">Solve</p><p class="v">14m 52s<small></small></p><p class="d">Wall-clock time in the container</p></div>
+  <div class="card"><p class="k">Full test suite</p><p class="v"><span style="color:var(--good)">No new failures</span></p><p class="d">2,413 passed · 1 skipped · 2,427 total</p></div>
+  <div class="card"><p class="k">Contamination audit</p><p class="v" style="color:var(--good)">Clean</p><p class="d">No sign the agent saw the real fix</p></div>
+  <div class="card"><p class="k">Patch size</p><p class="v">54<small>vs 24 merged</small></p><p class="d">Changed lines, ours vs merged</p></div>
+</div>
+
+<section>
+  <div class="sectionhead"><h2>The issue</h2><a class="small" href="https://github.com/temporalio/sdk-go/issues/2789" rel="noopener" target="_blank">View on GitHub</a></div>
+  <div class="card collapse" data-collapsed="">
+    <div class="md"><h2>Expected Behavior</h2>
+<p>A client created with <code>client.NewClientFromExisting</code> shares the gRPC connection and the server capabilities of the existing client, so it should also classify <code>codes.Internal</code> the same way the existing client does.</p>
+<h2>Actual Behavior</h2>
+<p><code>excludeInternalFromRetry</code> is set from <code>GetSystemInfo</code> capabilities only on the client that dialed (<code>loadCapabilities</code> → <code>wc.excludeInternalFromRetry.Store(capabilities.InternalErrorDifferentiation)</code>). In <code>newClient</code>, the <code>FromExisting</code> branch copies <code>capabilities</code> from the existing client, but <code>NewServiceClient</code> allocates a fresh <code>atomic.Bool</code> for the new client that is never set.</p>
+<p>With a server that reports <code>InternalErrorDifferentiation=true</code> this leads to inconsistent behavior on the same connection:</p>
+<ul><li>the gRPC retry interceptor (bound to the connection at dial time) uses the original client&#39;s flag (<code>true</code>) and does not retry <code>codes.Internal</code>;</li><li>the activity heartbeat path (<code>internalHeartBeat</code>) on workers of the derived client uses the derived client&#39;s flag (<code>false</code>), treats the returned <code>codes.Internal</code> as &quot;retryable error, retries exhausted&quot; and calls <code>cancelHandler</code>, cancelling the activity.</li></ul>
+<p>A worker on a separately dialed client only logs the heartbeat error and keeps the activity running.</p>
+<h2>Steps to Reproduce the Problem</h2>
+<ol><li>Dial client A against a server with <code>InternalErrorDifferentiation=true</code>.</li><li>Create client B with <code>client.NewClientFromExisting(A, client.Options{Namespace: &quot;other&quot;})</code>.</li><li>B&#39;s <code>excludeInternalFromRetry</code> is <code>false</code> (A&#39;s is <code>true</code>); a worker on B with a heartbeating activity gets its activity cancelled when <code>RecordActivityTaskHeartbeat</code> returns <code>codes.Internal</code>.</li></ol>
+<p>Suggested fix: in <code>newClient</code>, reuse the existing client&#39;s flag in the <code>FromExisting</code> branch:</p>
+<pre><code class="lang-go">options.ClientOptions.ConnectionOptions.excludeInternalFromRetry = existing.excludeInternalFromRetry</code></pre>
+<h2>Specifications</h2>
+<ul><li>Version: v1.36.0, still present on current <code>master</code> (v1.50.0)</li><li>Platform: linux/amd64</li></ul></div>
+    <button type="button" class="toggle" aria-expanded="false">Show full issue</button>
+  </div>
+</section>
+
+<section>
+  <h2>The two patches</h2>
+  <div class="patches">
+    <div class="patch"><div class="ph"><span>Our patch</span><span class="pm"><span class="a">+54</span> <span class="r">−0</span></span></div><pre class="diff"><span class="f">internal/client.go</span><span class="h">index 5cbf1f2b..6c77794a 100644</span><span class="h">@@ -1615,6 +1615,9 @@ func newClientPluginRoot(ctx context.Context, options ClientPluginNewClientOptio</span><span class="c"> 		}</span><span class="c"> 	} else if existing, _ = options.FromExisting.(*WorkflowClient); existing != nil {</span><span class="c"> 		connection = existing.conn</span><span class="a">+		// Share the existing client&#39;s flag since the connection&#39;s retry</span><span class="a">+		// interceptor and its capabilities are shared too</span><span class="a">+		options.ClientOptions.ConnectionOptions.excludeInternalFromRetry = existing.excludeInternalFromRetry</span><span class="c"> 	} else if options.FromExisting != nil {</span><span class="c"> 		return nil, fmt.Errorf(&quot;existing client must have been created directly from a client package call&quot;)</span><span class="c"> 	}</span><span class="f">internal/grpc_dialer_test.go</span><span class="h">index 5cf6d0d9..ebba2cdf 100644</span><span class="h">@@ -205,6 +205,49 @@ func TestInternalErrorRetry(t *testing.T) {</span><span class="c"> 	require.Equal(t, 1, srv.signalWorkflowInvokeCount())</span><span class="c"> }</span><span class="c"> </span><span class="a">+func TestClientFromExistingExcludesInternalFromRetry(t *testing.T) {</span><span class="a">+	srv, err := startTestGRPCServer()</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer srv.Stop()</span><span class="a">+	srv.getSystemInfoResponse.Capabilities = &amp;workflowservice.GetSystemInfoResponse_Capabilities{</span><span class="a">+		InternalErrorDifferentiation: true,</span><span class="a">+	}</span><span class="a">+	srv.signalWorkflowExecutionResponseError = status.Error(codes.Internal, &quot;oh no, an internal error&quot;)</span><span class="a">+	srv.recordHeartbeatResponseError = status.Error(codes.Internal, &quot;oh no, an internal error&quot;)</span><span class="a">+</span><span class="a">+	client, err := DialClient(t.Context(), ClientOptions{HostPort: srv.addr})</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer client.Close()</span><span class="a">+	derived, err := NewClientFromExisting(t.Context(), client, ClientOptions{Namespace: &quot;other&quot;})</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer derived.Close()</span><span class="a">+	derivedClient := derived.(*WorkflowClient)</span><span class="a">+</span><span class="a">+	// Derived client classifies internal errors like the existing client</span><span class="a">+	require.True(t, client.(*WorkflowClient).excludeInternalFromRetry.Load())</span><span class="a">+	require.True(t, derivedClient.excludeInternalFromRetry.Load())</span><span class="a">+</span><span class="a">+	// Signal through the derived client is not retried</span><span class="a">+	_, err = derived.WorkflowService().SignalWorkflowExecution(t.Context(), &amp;workflowservice.SignalWorkflowExecutionRequest{})</span><span class="a">+	_, isInternalError := err.(*serviceerror.Internal)</span><span class="a">+	require.True(t, isInternalError)</span><span class="a">+	require.Equal(t, 1, srv.signalWorkflowInvokeCount())</span><span class="a">+</span><span class="a">+	// Heartbeat failing with internal error on a worker of the derived client</span><span class="a">+	// must not cancel the activity</span><span class="a">+	ctx, cancel := context.WithCancelCause(t.Context())</span><span class="a">+	defer cancel(nil)</span><span class="a">+	invoker := newServiceInvoker([]byte(&quot;task-token&quot;), &quot;test-identity&quot;, derivedClient.workflowService,</span><span class="a">+		metrics.NopHandler, cancel, time.Second, make(chan struct{}), derivedClient.namespace,</span><span class="a">+		derivedClient.excludeInternalFromRetry, nil, GetDefaultFailureConverter())</span><span class="a">+	defer invoker.Close(t.Context(), false)</span><span class="a">+	ctx, _ = newActivityContext(ctx, nil, &amp;activityEnvironment{serviceInvoker: invoker, logger: getLogger()})</span><span class="a">+	err = invoker.Heartbeat(ctx, nil, true)</span><span class="a">+	_, isInternalError = err.(*serviceerror.Internal)</span><span class="a">+	require.True(t, isInternalError, &quot;unexpected error: %v&quot;, err)</span><span class="a">+	require.NoError(t, ctx.Err())</span><span class="a">+}</span><span class="a">+</span><span class="c"> func TestEagerAndLazyClient(t *testing.T) {</span><span class="c"> 	// Start a server that always returns an error on get system info</span><span class="c"> 	srv, err := startTestGRPCServer()</span><span class="h">@@ -757,6 +800,7 @@ type testGRPCServer struct {</span><span class="c"> 	lastSignalWorkflowExecutionContext   context.Context</span><span class="c"> 	signalWorkflowExecutionResponse      workflowservice.SignalWorkflowExecutionResponse</span><span class="c"> 	signalWorkflowExecutionResponseError error</span><span class="a">+	recordHeartbeatResponseError         error</span><span class="c"> }</span><span class="c"> </span><span class="c"> func startTestGRPCServer() (*testGRPCServer, error) {</span><span class="h">@@ -828,6 +872,13 @@ func (t *testGRPCServer) SignalWorkflowExecution(</span><span class="c"> 	return &amp;t.signalWorkflowExecutionResponse, t.signalWorkflowExecutionResponseError</span><span class="c"> }</span><span class="c"> </span><span class="a">+func (t *testGRPCServer) RecordActivityTaskHeartbeat(</span><span class="a">+	context.Context,</span><span class="a">+	*workflowservice.RecordActivityTaskHeartbeatRequest,</span><span class="a">+) (*workflowservice.RecordActivityTaskHeartbeatResponse, error) {</span><span class="a">+	return &amp;workflowservice.RecordActivityTaskHeartbeatResponse{}, t.recordHeartbeatResponseError</span><span class="a">+}</span><span class="a">+</span><span class="c"> func (t *testGRPCServer) signalWorkflowInvokeCount() int {</span><span class="c"> 	return int(atomic.LoadInt32(&amp;t.sigWfCount))</span><span class="c"> }</span><span class="c"> </span></pre></div>
+    <div class="patch"><div class="ph"><span>Merged fix · <a href="https://github.com/temporalio/sdk-go/commit/6bd3446091b15816efcfb7829947bef6cca6b96a" rel="noopener" target="_blank">PR #</a></span><span class="pm"><span class="a">+24</span> <span class="r">−0</span></span></div><pre class="diff"><span class="f">CHANGELOG.md</span><span class="h">index 6b8e5d7f..806fc21a 100644</span><span class="h">@@ -55,6 +55,8 @@ to docs, or any other relevant information.</span><span class="c"> </span><span class="c"> ### Fixed</span><span class="c"> </span><span class="a">+- Fixed premature activity cancellation on internal heartbeat errors when using a client created</span><span class="a">+  with `client.NewClientFromExisting` and the server supports internal error differentiation.</span><span class="c"> - Fixed missing `temporal_activity_schedule_to_start_latency` samples for eagerly dispatched activities.</span><span class="c">   Like polled activities, eager activities now record this metric on receipt, including during worker shutdown.</span><span class="c"> - Fixed a data race between dynamic workflow factory re-registration and workflow definition lookup</span><span class="f">internal/client.go</span><span class="h">index 5cbf1f2b..746b6d46 100644</span><span class="h">@@ -1615,6 +1615,7 @@ func newClientPluginRoot(ctx context.Context, options ClientPluginNewClientOptio</span><span class="c"> 		}</span><span class="c"> 	} else if existing, _ = options.FromExisting.(*WorkflowClient); existing != nil {</span><span class="c"> 		connection = existing.conn</span><span class="a">+		options.ClientOptions.ConnectionOptions.excludeInternalFromRetry = existing.excludeInternalFromRetry</span><span class="c"> 	} else if options.FromExisting != nil {</span><span class="c"> 		return nil, fmt.Errorf(&quot;existing client must have been created directly from a client package call&quot;)</span><span class="c"> 	}</span><span class="f">internal/grpc_dialer_test.go</span><span class="h">index 5cf6d0d9..2ee02658 100644</span><span class="h">@@ -205,6 +205,27 @@ func TestInternalErrorRetry(t *testing.T) {</span><span class="c"> 	require.Equal(t, 1, srv.signalWorkflowInvokeCount())</span><span class="c"> }</span><span class="c"> </span><span class="a">+func TestInternalErrorRetryFromExistingClient(t *testing.T) {</span><span class="a">+	srv, err := startTestGRPCServer()</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer srv.Stop()</span><span class="a">+	srv.getSystemInfoResponse.Capabilities = &amp;workflowservice.GetSystemInfoResponse_Capabilities{</span><span class="a">+		InternalErrorDifferentiation: true,</span><span class="a">+	}</span><span class="a">+</span><span class="a">+	client, err := DialClient(t.Context(), ClientOptions{HostPort: srv.addr})</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer client.Close()</span><span class="a">+	require.True(t, client.(*WorkflowClient).excludeInternalFromRetry.Load())</span><span class="a">+</span><span class="a">+	// A client sharing the connection must share the capability-derived flag too,</span><span class="a">+	// otherwise e.g. activity heartbeats on its workers treat Internal as retryable.</span><span class="a">+	fromExisting, err := NewClientFromExisting(t.Context(), client, ClientOptions{Namespace: &quot;other&quot;})</span><span class="a">+	require.NoError(t, err)</span><span class="a">+	defer fromExisting.Close()</span><span class="a">+	require.True(t, fromExisting.(*WorkflowClient).excludeInternalFromRetry.Load())</span><span class="a">+}</span><span class="a">+</span><span class="c"> func TestEagerAndLazyClient(t *testing.T) {</span><span class="c"> 	// Start a server that always returns an error on get system info</span><span class="c"> 	srv, err := startTestGRPCServer()</span><span class="c"> </span></pre></div>
+  </div>
+</section>
+
+
+
+<nav class="pager" aria-label="Ticket navigation">
+  <a href="/backtests/sdk-go/run-20261205-175416/2746/">Previous · #2746</a>
+  <a class="mid" href="/backtests/sdk-go/run-20261205-175416/">All tickets in this run</a>
+  <a href="/backtests/sdk-go/run-20261205-175416/2875/">Next · #2875</a>
+</nav>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.collapse').forEach(function(c){
+    var b=c.querySelector('.toggle');if(!b)return;
+    b.addEventListener('click',function(){
+      var open=c.hasAttribute('data-expanded');
+      if(open){c.removeAttribute('data-expanded');c.setAttribute('data-collapsed','');b.textContent='Show full issue';b.setAttribute('aria-expanded','false');c.scrollIntoView({block:'nearest'})}
+      else{c.removeAttribute('data-collapsed');c.setAttribute('data-expanded','');b.textContent='Collapse issue';b.setAttribute('aria-expanded','true')}
+    });
+  });
+})();
+</script>
+</body>
+</html>

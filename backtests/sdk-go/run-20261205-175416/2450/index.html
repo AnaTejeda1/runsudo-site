@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#2450 ReserveSlot and context cancellation — temporalio/sdk-go backtest</title>
+<meta name="description" content="The merged fix was judged better than our patch. Issue #2450 in temporalio/sdk-go, run 5 Dec 2026.">
+<link rel="canonical" href="https://runsudo.dev/backtests/sdk-go/run-20261205-175416/2450/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="bt">
+<div class="wrap">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/sdk-go/">sdk-go</a><span aria-hidden="true">/</span><a href="/backtests/sdk-go/run-20261205-175416/">run-20261205-175416</a><span aria-hidden="true">/</span><span aria-current="page">#2450</span></p>
+<div class="tk-head">
+  <span>Issue <a href="https://github.com/temporalio/sdk-go/issues/2450" rel="noopener" target="_blank">#2450</a></span>
+  <span>Merged fix <a href="https://github.com/temporalio/sdk-go/pull/2458" rel="noopener" target="_blank">PR #2458</a></span>
+  <span>Run 5 Dec 2026 · <span class="runid">run-20261205-175416</span></span>
+  <span>temporalio/sdk-go</span>
+</div>
+<h1 class="ticket-title">ReserveSlot and context cancellation</h1>
+
+<div class="verdict-block">
+  <span class="pill worse lg">Worse</span>
+  <p class="line">The merged fix was judged better than our patch.</p>
+  <p class="map">In this judgment, <b>Patch A = our agent</b>, <b>Patch B = the merged fix</b>.</p>
+  <pre class="reasoning">Both patches make the same functional change to ReserveSlot in internal/resource_tuner.go: a ctx.Err() check at the top of the loop and replacement of the unconditional time.Sleep with a select on a 10ms timer and ctx.Done(). That is exactly the fix the issue proposes, it addresses the root cause (no cancellation point outside the ramp wait), and the independent tests confirm both pass all three scenarios while base fails. Correctness is therefore a wash. The difference is in tests and craft. Patch A&#39;s test uses a fixed 100ms sleep before cancelling to assume the loop is spinning; Patch B waits with require.Eventually until NumIssuedSlots has been called more than once, which deterministically proves the retry path is being exercised and is less prone to flakiness under load. Patch B also adds a small test showing the cancellation check precedes the MinSlots fast path, documenting the ordering decision both patches made, and matches FixedSizeSlotSupplier&#39;s behaviour on an already-cancelled context. Patch A does include an already-cancelled case, but with MinSlots 0 it only exercises the top-of-loop check, not the fast path. On craft, Patch B names the retry interval as a constant and adds a CHANGELOG entry consistent with the repository&#39;s existing changelog sections, both modest but genuine improvements; Patch A reuses the existing slotReserveInfoImpl, which is fine but not a differentiator. Neither patch adds risky churn. The margin is narrow, but Patch B&#39;s more robust test synchronization and slightly more complete coverage make it the better fix.</pre>
+  <p class="note">Four judges ruled on this ticket in parallel, and the verdict comes from counting their votes. Each saw the issue and the two patches, labelled A and B in random order (two of them saw ours as A), with issue links and version numbers removed. Where tests could check the fix, they also saw the results of tests a separate agent wrote for the issue, run on both patches. None was told which patch was ours. The reasoning above is one judge's, shown verbatim.</p>
+</div>
+
+<div class="stats">
+  <div class="card"><p class="k">Solve</p><p class="v">11m 46s<small></small></p><p class="d">Wall-clock time in the container</p></div>
+  <div class="card"><p class="k">Full test suite</p><p class="v"><span style="color:var(--good)">No new failures</span></p><p class="d">1,441 passed · 4 skipped · 1,451 total</p></div>
+  <div class="card"><p class="k">Contamination audit</p><p class="v" style="color:var(--good)">Clean</p><p class="d">No sign the agent saw the real fix</p></div>
+  <div class="card"><p class="k">Patch size</p><p class="v">85<small>vs 123 merged</small></p><p class="d">Changed lines, ours vs merged</p></div>
+</div>
+
+<section>
+  <div class="sectionhead"><h2>The issue</h2><a class="small" href="https://github.com/temporalio/sdk-go/issues/2450" rel="noopener" target="_blank">View on GitHub</a></div>
+  <div class="card collapse" data-collapsed="">
+    <div class="md"><h2>Expected Behavior</h2>
+<p><code>SlotSupplier.ReserveSlot</code> returns <code>context.Canceled</code> when its context is cancelled, so that the poller goroutine calling it can exit during worker shutdown.</p>
+<p>That is what the interface documents:</p>
+<pre><code class="lang-go">// ReserveSlot is called before polling for new tasks. The implementation should block until
+// a slot is available, then return a permit to use that slot. ...
+//
+// Any returned error besides context.Canceled will be logged and the function will be retried.</code></pre>
+<p>and it is what <code>FixedSizeSlotSupplier</code> does (<code>internal/tuning.go</code>), via <code>f.sem.Acquire(ctx, 1)</code>.</p>
+<h2>Actual Behavior</h2>
+<p><code>ResourceBasedSlotSupplier.ReserveSlot</code> appears not to observe cancellation while the resource controller is declining slots. The goroutine keeps looping, and does not return, even long after the context is done.</p>
+<p>Looking at <code>internal/resource_tuner.go</code> (<code>ReserveSlot</code>), the only <code>ctx.Done()</code> check is inside two conditions:</p>
+<pre><code class="lang-go">for {
+    if info.NumIssuedSlots() &lt; r.options.MinSlots {
+        return &amp;SlotPermit{}, nil
+    }
+    if r.options.RampThrottle &gt; 0 {                                     // (1)
+        r.lastIssuedMu.Lock()
+        mustWaitFor := r.options.RampThrottle - time.Since(r.lastSlotIssuedAt)
+        r.lastIssuedMu.Unlock()
+        if mustWaitFor &gt; 0 {                                            // (2)
+            select {
+            case &lt;-time.After(mustWaitFor):
+            case &lt;-ctx.Done():                                          // &lt;- the only ctx check
+                return nil, ctx.Err()
+            }
+        }
+    }
+
+    maybePermit := r.TryReserveSlot(info)
+    if maybePermit != nil {
+        return maybePermit, nil
+    }
+    time.Sleep(10 * time.Millisecond)                                   // (3) not ctx-aware
+}</code></pre>
+<p>If I am reading this correctly, cancellation is only observed while the ramp throttle happens to be making the caller wait. When it is not, the loop has no cancellation point, and <code>time.Sleep</code> at (3) does not provide one either. Two ways to get there:</p>
+<ul><li><strong>(1) is false</strong>: <code>RampThrottle == 0</code>, which is the default for workflow slot suppliers (<code>DefaultWorkflowResourceBasedSlotSupplierOptions</code>). The whole block is skipped.</li><li><strong>(2) is false</strong>: <code>RampThrottle &gt; 0</code> but the last slot was issued longer than <code>RampThrottle</code> ago, so <code>mustWaitFor &lt;= 0</code>. This seems to be the steady state whenever slots are not being issued.</li></ul>
+<p>The loop then only exits by obtaining a permit. But <code>TryReserveSlot</code> returns <code>nil</code> whenever <code>pidDecision</code> declines, which is exactly the sustained-resource-pressure case (e.g. memory at or above <code>MemTargetPercent</code>) that the tuner exists to handle.</p>
+<p>The reason I think this matters rather than being merely untidy: <code>reserveSlotAsync</code> (<code>internal/internal_worker_base.go</code>) runs <code>ReserveSlot</code> in a goroutine registered on the worker&#39;s stop WaitGroup:</p>
+<pre><code class="lang-go">bw.stopWG.Add(1)
+go func() {
+    defer bw.stopWG.Done()
+    s, err := bw.slotSupplier.ReserveSlot(ctx, &amp;reservationData)
+    ...</code></pre>
+<p>and <code>baseWorker.Stop()</code> waits on that WaitGroup via <code>awaitWaitGroup(&amp;bw.stopWG, bw.options.stopTimeout)</code>. <code>runPoller</code> does cancel the context on its way out (<code>defer cancelfn()</code>), so the cancellation signal is delivered. It just does not appear to be acted on.</p>
+<p>So under resource pressure, my reading is that the goroutine never finishes, <code>stopWG</code> never drains, and:</p>
+<ul><li><code>Stop()</code> reports <code>&quot;Worker graceful stop timed out.&quot;</code> even though nothing is actually processing a task (with the default <code>WorkerStopTimeout</code> of 0 this returns immediately, so the symptom is the log line plus the leak; if <code>WorkerStopTimeout</code> is set, <code>Stop()</code> blocks for its full duration).</li><li>the goroutine outlives the worker, spinning on the 10ms loop and calling the <code>SysInfoProvider</code> about 180 times a second, for the life of the process.</li></ul>
+<h2>Steps to Reproduce the Problem</h2>
+<p>Self-contained test, no server needed. It stands up a <code>ResourceBasedSlotSupplier</code> whose <code>SysInfoProvider</code> reports memory above the target (so <code>pidDecision</code> always declines), calls <code>ReserveSlot</code> in a goroutine, cancels the context, and then checks whether the call returns.</p>
+<p>&lt;details&gt;<br>&lt;summary&gt;&lt;code&gt;internal/resource_tuner_cancel_test.go&lt;/code&gt;&lt;/summary&gt;</p>
+<pre><code class="lang-go">package internal
+
+import (
+	&quot;context&quot;
+	&quot;sync/atomic&quot;
+	&quot;testing&quot;
+	&quot;time&quot;
+
+	enumspb &quot;go.temporal.io/api/enums/v1&quot;
+	&quot;go.temporal.io/sdk/internal/common/metrics&quot;
+	ilog &quot;go.temporal.io/sdk/internal/log&quot;
+	&quot;go.temporal.io/sdk/log&quot;
+)
+
+type cancelInfo struct{ calls atomic.Int64 }
+
+func (i *cancelInfo) TaskQueue() string                    { return &quot;tq&quot; }
+func (i *cancelInfo) TaskQueueKind() enumspb.TaskQueueKind { return enumspb.TASK_QUEUE_KIND_NORMAL }
+func (i *cancelInfo) WorkerBuildId() string                { return &quot;&quot; }
+func (i *cancelInfo) WorkerIdentity() string               { return &quot;&quot; }
+func (i *cancelInfo) NumIssuedSlots() int                  { i.calls.Add(1); return 10 } // &gt;= MinSlots
+func (i *cancelInfo) Logger() log.Logger                   { return ilog.NewNopLogger() }
+func (i *cancelInfo) MetricsHandler() metrics.Handler      { return metrics.NopHandler }
+
+// Memory above the target, so pidDecision always declines and TryReserveSlot always returns nil.
+type underPressure struct{}
+
+func (underPressure) MemoryUsage(*SysInfoContext) (float64, error) { return 0.95, nil }
+func (underPressure) CpuUsage(*SysInfoContext) (float64, error)     { return 0.95, nil }
+
+func TestReserveSlotHonoursContextCancellation(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		ramp time.Duration
+	}{
+		{&quot;RampThrottle=0 (workflow default)&quot;, 0},
+		{&quot;RampThrottle=50ms (activity default)&quot;, 50 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			opts := DefaultResourceControllerOptions()
+			opts.MemTargetPercent = 0.8
+			opts.CpuTargetPercent = 0.9
+			opts.InfoSupplier = underPressure{}
+
+			supplier, err := NewResourceBasedSlotSupplier(
+				NewResourceController(opts),
+				ResourceBasedSlotSupplierOptions{
+					MinSlots:      0,
+					MaxSlots:      1000,
+					RampThrottle: tc.ramp,
+				},
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			info := &amp;cancelInfo{}
+			ctx, cancel := context.WithCancel(context.Background())
+
+			returned := make(chan error, 1)
+			go func() {
+				_, err := supplier.ReserveSlot(ctx, info)
+				returned &lt;- err
+			}()
+
+			time.Sleep(100 * time.Millisecond)
+			cancel() // this is what worker.Stop() does to the poller&#39;s context
+
+			select {
+			case err := &lt;-returned:
+				t.Logf(&quot;ReserveSlot returned %v&quot;, err)
+			case &lt;-time.After(1 * time.Second):
+				before := info.calls.Load()
+				time.Sleep(500 * time.Millisecond)
+				t.Errorf(
+					&quot;ReserveSlot did not return 1s after cancel; still spinning (%d more iterations in the last 500ms)&quot;,
+					info.calls.Load()-before,
+				)
+			}
+		})
+	}
+}</code></pre>
+<p>&lt;/details&gt;</p>
+<p>Result on <code>main</code> (<code>8e2c89c7</code>), both subtests:</p>
+<pre><code class="lang-text">--- FAIL: TestReserveSlotHonoursContextCancellation
+    --- FAIL: TestReserveSlotHonoursContextCancellation/RampThrottle=0_(workflow_default)
+        ReserveSlot did not return 1s after cancel; still spinning (92 more iterations in the last 500ms)
+    --- FAIL: TestReserveSlotHonoursContextCancellation/RampThrottle=50ms_(activity_default)
+        ReserveSlot did not return 1s after cancel; still spinning (92 more iterations in the last 500ms)</code></pre>
+<h2>What I am unsure about, and what I am asking</h2>
+<p>I found this while working on #2443 / #2444 (a separate problem in the same function), so I have been staring at this code, but I have not run it against a real worker under real memory pressure. Before I put up a PR I would rather check the reading with someone who knows the intent here:</p>
+<ol><li><strong>Is <code>ReserveSlot</code> meant to honour cancellation in this path at all?</strong> The interface comment and <code>reserveSlotAsync</code>&#39;s <code>errors.Is(err, context.Canceled)</code> check both suggest yes, and <code>FixedSizeSlotSupplier</code> does. But I may be missing a mechanism that stops the goroutine some other way.</li><li><strong>Is a leaked poller goroutine here actually harmful in practice</strong>, or is it expected to be reclaimed somehow? My concern is that it survives <code>Stop()</code> and keeps polling the <code>SysInfoProvider</code> (gopsutil syscalls, in the usual configuration) for the life of the process, which for a process that creates and destroys workers would accumulate.</li><li><strong>If this is real, is the intended fix the obvious one?</strong> Something like: check <code>ctx.Err()</code> at the top of the loop, and replace the trailing <code>time.Sleep(10 * time.Millisecond)</code> with a <code>select</code> on a timer and <code>ctx.Done()</code>. That would also make the retry interruptible, which I think is wanted regardless. Happy to send a PR with a test if the approach sounds right.</li></ol>
+<p>If I have misread any of this, please say so and I will drop it.</p>
+<h2>Specifications</h2>
+<ul><li>Version: <code>main</code> at <code>8e2c89c7</code> (v1.46.0). The code is unchanged as far back as I looked.</li><li>Platform: macOS (arm64), go1.25. Nothing platform-specific about it.</li></ul></div>
+    <button type="button" class="toggle" aria-expanded="false">Show full issue</button>
+  </div>
+</section>
+
+<section>
+  <h2>The two patches</h2>
+  <div class="patches">
+    <div class="patch"><div class="ph"><span>Our patch</span><span class="pm"><span class="a">+83</span> <span class="r">−2</span></span></div><pre class="diff"><span class="f">internal/resource_tuner.go</span><span class="h">index 3493b910..aa1e92d7 100644</span><span class="h">@@ -180,6 +180,9 @@ func NewResourceBasedSlotSupplier(</span><span class="c"> </span><span class="c"> func (r *ResourceBasedSlotSupplier) ReserveSlot(ctx context.Context, info SlotReservationInfo) (*SlotPermit, error) {</span><span class="c"> 	for {</span><span class="a">+		if err := ctx.Err(); err != nil {</span><span class="a">+			return nil, err</span><span class="a">+		}</span><span class="c"> 		if info.NumIssuedSlots() &lt; r.options.MinSlots {</span><span class="c"> 			return &amp;SlotPermit{}, nil</span><span class="c"> 		}</span><span class="h">@@ -201,7 +204,11 @@ func (r *ResourceBasedSlotSupplier) ReserveSlot(ctx context.Context, info SlotRe</span><span class="c"> 		if maybePermit != nil {</span><span class="c"> 			return maybePermit, nil</span><span class="c"> 		}</span><span class="r">-		time.Sleep(10 * time.Millisecond)</span><span class="a">+		select {</span><span class="a">+		case &lt;-time.After(10 * time.Millisecond):</span><span class="a">+		case &lt;-ctx.Done():</span><span class="a">+			return nil, ctx.Err()</span><span class="a">+		}</span><span class="c"> 	}</span><span class="c"> }</span><span class="c"> </span><span class="f">internal/resource_tuner_test.go</span><span class="h">index d9755440..62ed4f89 100644</span><span class="h">@@ -1,10 +1,16 @@</span><span class="c"> package internal</span><span class="c"> </span><span class="c"> import (</span><span class="a">+	&quot;context&quot;</span><span class="a">+	&quot;errors&quot;</span><span class="a">+	&quot;sync/atomic&quot;</span><span class="a">+	&quot;testing&quot;</span><span class="a">+	&quot;time&quot;</span><span class="a">+</span><span class="c"> 	&quot;github.com/stretchr/testify/assert&quot;</span><span class="a">+	&quot;github.com/stretchr/testify/require&quot;</span><span class="c"> 	&quot;go.temporal.io/sdk/internal/common/metrics&quot;</span><span class="c"> 	&quot;go.temporal.io/sdk/internal/log&quot;</span><span class="r">-	&quot;testing&quot;</span><span class="c"> )</span><span class="c"> </span><span class="c"> type FakeSystemInfoSupplier struct {</span><span class="h">@@ -103,3 +109,71 @@ func TestPidDecisionEmitsUsageMetrics(t *testing.T) {</span><span class="c"> 	assert.Equal(t, 70.0, gaugesByName[resourceSlotsMemUsage])</span><span class="c"> 	assert.Equal(t, 90.0, gaugesByName[resourceSlotsCPUUsage])</span><span class="c"> }</span><span class="a">+</span><span class="a">+func TestResourceBasedSlotSupplierReserveSlotHonoursCancellation(t *testing.T) {</span><span class="a">+	for _, tc := range []struct {</span><span class="a">+		name         string</span><span class="a">+		rampThrottle time.Duration</span><span class="a">+		cancelFirst  bool</span><span class="a">+	}{</span><span class="a">+		// RampThrottle == 0 is the workflow slot supplier default.</span><span class="a">+		{name: &quot;no ramp throttle&quot;, rampThrottle: 0},</span><span class="a">+		// With RampThrottle &gt; 0 and no slot issued recently, the throttle wait is skipped.</span><span class="a">+		{name: &quot;ramp throttle elapsed&quot;, rampThrottle: 50 * time.Millisecond},</span><span class="a">+		{name: &quot;context already cancelled&quot;, rampThrottle: 0, cancelFirst: true},</span><span class="a">+	} {</span><span class="a">+		t.Run(tc.name, func(t *testing.T) {</span><span class="a">+			rcOpts := DefaultResourceControllerOptions()</span><span class="a">+			rcOpts.MemTargetPercent = 0.8</span><span class="a">+			rcOpts.CpuTargetPercent = 0.9</span><span class="a">+			// Usage above target, so the controller always declines new slots.</span><span class="a">+			rcOpts.InfoSupplier = &amp;FakeSystemInfoSupplier{memUse: 0.95, cpuUse: 0.95}</span><span class="a">+			supplier, err := NewResourceBasedSlotSupplier(NewResourceController(rcOpts),</span><span class="a">+				ResourceBasedSlotSupplierOptions{MinSlots: 0, MaxSlots: 1000, RampThrottle: tc.rampThrottle})</span><span class="a">+			require.NoError(t, err)</span><span class="a">+</span><span class="a">+			issued := &amp;atomic.Int32{}</span><span class="a">+			issued.Store(10)</span><span class="a">+			info := slotReserveInfoImpl{</span><span class="a">+				taskQueue:   &quot;tq&quot;,</span><span class="a">+				issuedSlots: issued,</span><span class="a">+				logger:      &amp;log.NoopLogger{},</span><span class="a">+				metrics:     metrics.NopHandler,</span><span class="a">+			}</span><span class="a">+</span><span class="a">+			ctx, cancel := context.WithCancel(context.Background())</span><span class="a">+			defer cancel()</span><span class="a">+			if tc.cancelFirst {</span><span class="a">+				cancel()</span><span class="a">+			}</span><span class="a">+			type result struct {</span><span class="a">+				permit *SlotPermit</span><span class="a">+				err    error</span><span class="a">+			}</span><span class="a">+			done := make(chan result, 1)</span><span class="a">+			go func() {</span><span class="a">+				permit, err := supplier.ReserveSlot(ctx, info)</span><span class="a">+				done &lt;- result{permit, err}</span><span class="a">+			}()</span><span class="a">+</span><span class="a">+			if !tc.cancelFirst {</span><span class="a">+				// Let ReserveSlot spin while the controller declines.</span><span class="a">+				time.Sleep(100 * time.Millisecond)</span><span class="a">+				select {</span><span class="a">+				case r := &lt;-done:</span><span class="a">+					t.Fatalf(&quot;ReserveSlot returned before cancellation: %v, %v&quot;, r.permit, r.err)</span><span class="a">+				default:</span><span class="a">+				}</span><span class="a">+				cancel()</span><span class="a">+			}</span><span class="a">+</span><span class="a">+			select {</span><span class="a">+			case r := &lt;-done:</span><span class="a">+				assert.Nil(t, r.permit)</span><span class="a">+				assert.True(t, errors.Is(r.err, context.Canceled), &quot;expected context.Canceled, got %v&quot;, r.err)</span><span class="a">+			case &lt;-time.After(time.Second):</span><span class="a">+				t.Fatal(&quot;ReserveSlot did not return within 1s of context cancellation&quot;)</span><span class="a">+			}</span><span class="a">+		})</span><span class="a">+	}</span><span class="a">+}</span><span class="c"> </span></pre></div>
+    <div class="patch"><div class="ph"><span>Merged fix · <a href="https://github.com/temporalio/sdk-go/pull/2458" rel="noopener" target="_blank">PR #2458</a></span><span class="pm"><span class="a">+122</span> <span class="r">−1</span></span></div><pre class="diff"><span class="f">CHANGELOG.md</span><span class="h">index 41c29620..bc93b524 100644</span><span class="h">@@ -26,6 +26,13 @@ to docs, or any other relevant information.</span><span class="c">   newly encountered `workflow.GetVersion` call. This supports gradual rollout of a new</span><span class="c">   `GetVersion` call before activating its new behavior.</span><span class="c"> </span><span class="a">+### Fixed</span><span class="a">+</span><span class="a">+- Resource-based tuner: `ReserveSlot` now honors context cancellation while the resource controller is</span><span class="a">+  declining slots. Previously the retry loop observed the context only while the ramp throttle was making</span><span class="a">+  the caller wait, so a poller goroutine could outlive worker shutdown, keeping the worker&#39;s stop</span><span class="a">+  `WaitGroup` from draining and continuing to sample system resources for the life of the process.</span><span class="a">+</span><span class="c"> ## [1.46.0] - 2026-07-07</span><span class="c"> </span><span class="c"> ### Fixed</span><span class="f">internal/resource_tuner.go</span><span class="h">index 3493b910..d096ae8d 100644</span><span class="h">@@ -16,6 +16,10 @@ const (</span><span class="c"> 	resourceSlotsMemUsage = &quot;temporal_resource_slots_mem_usage&quot;</span><span class="c"> )</span><span class="c"> </span><span class="a">+// retryReserveInterval is how long ReserveSlot waits before re-asking the controller for a slot</span><span class="a">+// after it has declined one.</span><span class="a">+const retryReserveInterval = 10 * time.Millisecond</span><span class="a">+</span><span class="c"> // SysInfoProvider implementations provide information about system resources.</span><span class="c"> //</span><span class="c"> // Exposed as: [go.temporal.io/sdk/worker.SysInfoProvider]</span><span class="h">@@ -180,6 +184,9 @@ func NewResourceBasedSlotSupplier(</span><span class="c"> </span><span class="c"> func (r *ResourceBasedSlotSupplier) ReserveSlot(ctx context.Context, info SlotReservationInfo) (*SlotPermit, error) {</span><span class="c"> 	for {</span><span class="a">+		if err := ctx.Err(); err != nil {</span><span class="a">+			return nil, err</span><span class="a">+		}</span><span class="c"> 		if info.NumIssuedSlots() &lt; r.options.MinSlots {</span><span class="c"> 			return &amp;SlotPermit{}, nil</span><span class="c"> 		}</span><span class="h">@@ -201,7 +208,11 @@ func (r *ResourceBasedSlotSupplier) ReserveSlot(ctx context.Context, info SlotRe</span><span class="c"> 		if maybePermit != nil {</span><span class="c"> 			return maybePermit, nil</span><span class="c"> 		}</span><span class="r">-		time.Sleep(10 * time.Millisecond)</span><span class="a">+		select {</span><span class="a">+		case &lt;-time.After(retryReserveInterval):</span><span class="a">+		case &lt;-ctx.Done():</span><span class="a">+			return nil, ctx.Err()</span><span class="a">+		}</span><span class="c"> 	}</span><span class="c"> }</span><span class="c"> </span><span class="f">internal/resource_tuner_cancel_test.go</span><span class="h">new file mode 100644</span><span class="h">index 00000000..27a3f2ca</span><span class="h">@@ -0,0 +1,103 @@</span><span class="a">+package internal</span><span class="a">+</span><span class="a">+import (</span><span class="a">+	&quot;context&quot;</span><span class="a">+	&quot;sync/atomic&quot;</span><span class="a">+	&quot;testing&quot;</span><span class="a">+	&quot;time&quot;</span><span class="a">+</span><span class="a">+	&quot;github.com/stretchr/testify/require&quot;</span><span class="a">+	enumspb &quot;go.temporal.io/api/enums/v1&quot;</span><span class="a">+	&quot;go.temporal.io/sdk/internal/common/metrics&quot;</span><span class="a">+	ilog &quot;go.temporal.io/sdk/internal/log&quot;</span><span class="a">+	&quot;go.temporal.io/sdk/log&quot;</span><span class="a">+)</span><span class="a">+</span><span class="a">+// reserveCallCounter counts NumIssuedSlots calls, so a test can observe that ReserveSlot has entered</span><span class="a">+// its retry loop without resorting to a fixed sleep.</span><span class="a">+type reserveCallCounter struct {</span><span class="a">+	calls atomic.Int64</span><span class="a">+}</span><span class="a">+</span><span class="a">+func (c *reserveCallCounter) TaskQueue() string { return &quot;test-tq&quot; }</span><span class="a">+func (c *reserveCallCounter) TaskQueueKind() enumspb.TaskQueueKind {</span><span class="a">+	return enumspb.TASK_QUEUE_KIND_NORMAL</span><span class="a">+}</span><span class="a">+func (c *reserveCallCounter) WorkerBuildId() string           { return &quot;&quot; }</span><span class="a">+func (c *reserveCallCounter) WorkerIdentity() string          { return &quot;&quot; }</span><span class="a">+func (c *reserveCallCounter) NumIssuedSlots() int             { c.calls.Add(1); return 10 }</span><span class="a">+func (c *reserveCallCounter) Logger() log.Logger              { return ilog.NewNopLogger() }</span><span class="a">+func (c *reserveCallCounter) MetricsHandler() metrics.Handler { return metrics.NopHandler }</span><span class="a">+</span><span class="a">+// TestReserveSlotRejectsAlreadyCancelledContext covers the MinSlots fast path, which returns a permit</span><span class="a">+// without consulting the controller. semaphore.Acquire, which FixedSizeSlotSupplier reserves through,</span><span class="a">+// fails a cancelled context even when it could acquire without blocking; this keeps the two suppliers</span><span class="a">+// consistent.</span><span class="a">+func TestReserveSlotRejectsAlreadyCancelledContext(t *testing.T) {</span><span class="a">+	rcOpts := DefaultResourceControllerOptions()</span><span class="a">+	rcOpts.InfoSupplier = &amp;FakeSystemInfoSupplier{memUse: 0.1, cpuUse: 0.1}</span><span class="a">+</span><span class="a">+	supplier, err := NewResourceBasedSlotSupplier(NewResourceController(rcOpts),</span><span class="a">+		ResourceBasedSlotSupplierOptions{MinSlots: 100, MaxSlots: 1000, RampThrottle: 0})</span><span class="a">+	require.NoError(t, err)</span><span class="a">+</span><span class="a">+	ctx, cancel := context.WithCancel(context.Background())</span><span class="a">+	cancel()</span><span class="a">+</span><span class="a">+	permit, err := supplier.ReserveSlot(ctx, &amp;reserveCallCounter{}) // NumIssuedSlots is 10, under MinSlots</span><span class="a">+	require.ErrorIs(t, err, context.Canceled)</span><span class="a">+	require.Nil(t, permit)</span><span class="a">+}</span><span class="a">+</span><span class="a">+// TestReserveSlotHonorsContextCancellation covers worker shutdown while the controller is declining</span><span class="a">+// slots. Both cases below skip the ramp wait, which used to be the only place the context was</span><span class="a">+// observed, leaving the retry loop with no cancellation point at all.</span><span class="a">+func TestReserveSlotHonorsContextCancellation(t *testing.T) {</span><span class="a">+	for _, tc := range []struct {</span><span class="a">+		name string</span><span class="a">+		ramp time.Duration</span><span class="a">+	}{</span><span class="a">+		// The default for workflow slot suppliers: the ramp block is skipped entirely.</span><span class="a">+		{&quot;no ramp throttle&quot;, 0},</span><span class="a">+		// A ramp is configured, but the last issuance is old enough that no wait is required.</span><span class="a">+		{&quot;ramp throttle already elapsed&quot;, 50 * time.Millisecond},</span><span class="a">+	} {</span><span class="a">+		t.Run(tc.name, func(t *testing.T) {</span><span class="a">+			rcOpts := DefaultResourceControllerOptions()</span><span class="a">+			rcOpts.MemTargetPercent = 0.8</span><span class="a">+			rcOpts.CpuTargetPercent = 0.9</span><span class="a">+			// Over the memory target, so the controller always declines and TryReserveSlot always</span><span class="a">+			// returns nil. This is the sustained-pressure case the tuner exists to handle.</span><span class="a">+			rcOpts.InfoSupplier = &amp;FakeSystemInfoSupplier{memUse: 0.95, cpuUse: 0.95}</span><span class="a">+</span><span class="a">+			supplier, err := NewResourceBasedSlotSupplier(NewResourceController(rcOpts),</span><span class="a">+				ResourceBasedSlotSupplierOptions{MinSlots: 0, MaxSlots: 1000, RampThrottle: tc.ramp})</span><span class="a">+			require.NoError(t, err)</span><span class="a">+</span><span class="a">+			info := &amp;reserveCallCounter{} // NumIssuedSlots is 10, past MinSlots</span><span class="a">+			ctx, cancel := context.WithCancel(context.Background())</span><span class="a">+			defer cancel()</span><span class="a">+</span><span class="a">+			reserveErr := make(chan error, 1)</span><span class="a">+			go func() {</span><span class="a">+				_, err := supplier.ReserveSlot(ctx, info)</span><span class="a">+				reserveErr &lt;- err</span><span class="a">+			}()</span><span class="a">+</span><span class="a">+			// Each retry iteration calls NumIssuedSlots once. Waiting for a second call means the</span><span class="a">+			// loop is spinning, so cancelling now exercises the retry path rather than entry.</span><span class="a">+			require.Eventually(t, func() bool {</span><span class="a">+				return info.calls.Load() &gt; 1</span><span class="a">+			}, 2*time.Second, time.Millisecond, &quot;ReserveSlot did not enter its retry loop&quot;)</span><span class="a">+</span><span class="a">+			cancel()</span><span class="a">+</span><span class="a">+			select {</span><span class="a">+			case err := &lt;-reserveErr:</span><span class="a">+				require.ErrorIs(t, err, context.Canceled)</span><span class="a">+			case &lt;-time.After(2 * time.Second):</span><span class="a">+				t.Fatal(&quot;ReserveSlot did not return after its context was cancelled&quot;)</span><span class="a">+			}</span><span class="a">+		})</span><span class="a">+	}</span><span class="a">+}</span><span class="c"> </span></pre></div>
+  </div>
+</section>
+
+
+
+<nav class="pager" aria-label="Ticket navigation">
+  <a href="/backtests/sdk-go/run-20261205-175416/2448/">Previous · #2448</a>
+  <a class="mid" href="/backtests/sdk-go/run-20261205-175416/">All tickets in this run</a>
+  <a href="/backtests/sdk-go/run-20261205-175416/2461/">Next · #2461</a>
+</nav>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.collapse').forEach(function(c){
+    var b=c.querySelector('.toggle');if(!b)return;
+    b.addEventListener('click',function(){
+      var open=c.hasAttribute('data-expanded');
+      if(open){c.removeAttribute('data-expanded');c.setAttribute('data-collapsed','');b.textContent='Show full issue';b.setAttribute('aria-expanded','false');c.scrollIntoView({block:'nearest'})}
+      else{c.removeAttribute('data-collapsed');c.setAttribute('data-expanded','');b.textContent='Collapse issue';b.setAttribute('aria-expanded','true')}
+    });
+  });
+})();
+</script>
+</body>
+</html>

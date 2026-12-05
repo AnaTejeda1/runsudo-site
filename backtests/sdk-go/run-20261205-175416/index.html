@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>temporalio/sdk-go · 5 Dec 2026 — sudo backtests</title>
+<meta name="description" content="22 of 30 tickets judged better than the merged fix on temporalio/sdk-go, run 5 Dec 2026.">
+<link rel="canonical" href="https://runsudo.dev/backtests/sdk-go/run-20261205-175416/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="bt">
+<div class="wrap">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/sdk-go/">sdk-go</a><span aria-hidden="true">/</span><span aria-current="page">run-20261205-175416</span></p>
+<h1>temporalio/sdk-go</h1>
+<p class="lead">Temporal Go SDK</p>
+<div class="card summary">
+  <p class="k">This run · 5 Dec 2026 · <span class="runid">run-20261205-175416</span></p>
+  <p class="big">73%<small>judged better than the merged fix</small></p>
+  <p class="sub">22 of 30 tickets. Issues the team closed in the last 90 days; judged by the four-judge panel.</p>
+  <div class="bar" role="img" aria-label="22 better, 0 par, 3 tie, 5 worse, 0 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-tie" style="width:10%"></span><span class="b-worse" style="width:16.666666666666664%"></span></div>
+  <div class="counts"><span class="better"><i></i>22 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>3 tie</span><span class="worse"><i></i>5 worse</span><span class="error"><i></i>0 error</span></div>
+</div>
+<section>
+  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
+  <div class="runs">
+<details class="run" id="run-20261205-175416" open>
+  <summary>
+    <span class="date">5 Dec 2026<span class="runid">run-20261205-175416</span></span>
+    <span class="bars"><div class="bar thin" role="img" aria-label="22 better, 0 par, 3 tie, 5 worse, 0 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-tie" style="width:10%"></span><span class="b-worse" style="width:16.666666666666664%"></span></div><span class="counts"><span class="better">22 better</span><span class="par">0 par</span><span class="tie">3 tie</span><span class="worse">5 worse</span><span class="error">0 error</span></span></span>
+    <span class="notes">Issues the team closed in the last 90 days; judged by the four-judge panel</span>
+    <span class="meta">30 tickets · <a href="/backtests/sdk-go/run-20261205-175416/">permalink</a></span>
+  </summary>
+  <div class="runbody">
+<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 30</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 22</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="tie" data-filter="tie" aria-pressed="false">Tie 3</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 5</button></div>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
+    <tbody>
+<tr class="link" data-verdict="better"><td class="id">#1208</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/1208/">Canceling a context with multiple child contexts can be non deterministic</a></td><td><span class="pill better">Better</span></td><td class="num">157 / 815</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#1760</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/1760/">Provide &quot;workflow local&quot;</a></td><td><span class="pill better">Better</span></td><td class="num">272 / 819</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#1817</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/1817/">Expose Workflow cancel cause/reason</a></td><td><span class="pill better">Better</span></td><td class="num">253 / 1,218</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2065</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2065/">NewTestActivityEnvironment no longer implements worker.ActivityRegistry</a></td><td><span class="pill better">Better</span></td><td class="num">65 / 26</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="tie"><td class="id">#2109</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2109/">MutableSideEffect in test framework ignores cmp function</a></td><td><span class="pill tie">Tie</span></td><td class="num">122 / 93</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2140</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2140/">OpenTelemetry incorrect metric type for Counter</a></td><td><span class="pill better">Better</span></td><td class="num">15 / 79</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2177</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2177/">Ensure all internal structs that are exposed publically are fully documented</a></td><td><span class="pill better">Better</span></td><td class="num">657 / 269</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2203</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2203/">Expose raw Failure and Payload protos on SDK error and result types</a></td><td><span class="pill better">Better</span></td><td class="num">225 / 432</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2326</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2326/">isPanicking() uses 14% CPU and 10% allocations due to runtime.Callers() on every coroutine yield</a></td><td><span class="pill better">Better</span></td><td class="num">209 / 51</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2345</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2345/">fix: schedule describe does not populate Priority on ScheduleWorkflowAction</a></td><td><span class="pill better">Better</span></td><td class="num">72 / 36</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2370</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2370/">Add optional retry policy for PayloadCodec failures</a></td><td><span class="pill better">Better</span></td><td class="num">451 / 520</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="tie"><td class="id">#2378</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2378/">[Bug] External storage transfer stats reports summation of durations instead of wall-clock duration</a></td><td><span class="pill tie">Tie</span></td><td class="num">290 / 97</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="worse"><td class="id">#2443</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2443/"><code>ResourceBasedSlotSupplier</code>: eager <code>TryReserveSlot</code> can block for up to <code>RampThrottle</code></a></td><td><span class="pill worse">Worse</span></td><td class="num">84 / 173</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2448</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2448/">RegisterDynamicWorkflow accepts a WorkflowDefinitionFactory but panics on execution</a></td><td><span class="pill better">Better</span></td><td class="num">186 / 198</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="worse"><td class="id">#2450</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2450/">ReserveSlot and context cancellation</a></td><td><span class="pill worse">Worse</span></td><td class="num">85 / 123</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2461</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2461/">session worker Stop() hangs + leaks poller when at max session capacity</a></td><td><span class="pill better">Better</span></td><td class="num">142 / 115</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2472</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2472/">Ambiguous import when using contrib/opentelemetry 0.8.0</a></td><td><span class="pill better">Better</span></td><td class="num">143 / 17</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="worse"><td class="id">#2480</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2480/">testsuite: run worker plugins in the test environments</a></td><td><span class="pill worse">Worse</span></td><td class="num">411 / 907</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="worse"><td class="id">#2512</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2512/">Pending Activity cancellation is not removed after completion when using a custom Activity ID</a></td><td><span class="pill worse">Worse</span></td><td class="num">54 / 244</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2547</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2547/">WorkflowRandomStream: define stable Read/Uint64 interleaving semantics</a></td><td><span class="pill better">Better</span></td><td class="num">191 / 71</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="worse"><td class="id">#2564</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2564/">Add test-focused linters to the canonical SDK checks</a></td><td><span class="pill worse">Worse</span></td><td class="num">1,302 / 505</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2582</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2582/">[performance] Stopped workers retain sticky workflow cache state until explicitly purged</a></td><td><span class="pill better">Better</span></td><td class="num">457 / 846</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="tie"><td class="id">#2605</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2605/">Add failure_reason label to activity task failure metrics - Go</a></td><td><span class="pill tie">Tie</span></td><td class="num">321 / 63</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2648</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2648/">Set causes on failed legacy query responses</a></td><td><span class="pill better">Better</span></td><td class="num">212 / 155</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2676</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2676/">ContinueAsNewError spans marked status:error in contrib/opentelemetry-v2 interceptor</a></td><td><span class="pill better">Better</span></td><td class="num">141 / 32</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2745</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2745/">workflowcheck intermittently misses non-determinism in same-package call cycles</a></td><td><span class="pill better">Better</span></td><td class="num">165 / 111</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2746</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2746/">Avoid mutating caller-owned TLS configs and schedule actions</a></td><td><span class="pill better">Better</span></td><td class="num">124 / 65</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2789</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2789/">Clients created via NewClientFromExisting don&#39;t inherit excludeInternalFromRetry</a></td><td><span class="pill better">Better</span></td><td class="num">54 / 24</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2875</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2875/">Session workers overwrite activity slot gauges with identical labels</a></td><td><span class="pill better">Better</span></td><td class="num">245 / 78</td><td class="tests">No new failures</td></tr>
+<tr class="link" data-verdict="better"><td class="id">#2891</td><td class="title"><a href="/backtests/sdk-go/run-20261205-175416/2891/">NewZlibCodec allocates a new zlib writer, about 1 MB, for every payload</a></td><td><span class="pill better">Better</span></td><td class="num">179 / 220</td><td class="tests">No new failures</td></tr>
+    </tbody>
+  </table></div>
+  
+  </div>
+</details>
+  </div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.runbody').forEach(function(panel){
+    var f=panel.querySelector('.filters');if(!f)return;
+    var rows=panel.querySelectorAll('tr[data-verdict]');
+    f.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-filter]');if(!b)return;
+      var v=b.getAttribute('data-filter');
+      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
+    });
+  });
+})();
+</script>
+</body>
+</html>

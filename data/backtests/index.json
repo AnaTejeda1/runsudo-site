@@ -841,6 +841,34 @@
           "judge": "panel"
         }
       ]
+    },
+    {
+      "slug": "sdk-go",
+      "name": "temporalio/sdk-go",
+      "description": "Temporal Go SDK",
+      "languages": [
+        "Go"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "date": "2026-12-05",
+          "id": "run-20261205-175416",
+          "source_runs": [
+            "run-20261205-023147",
+            "run-20261205-175416"
+          ],
+          "tickets": 30,
+          "better": 22,
+          "par": 0,
+          "worse": 5,
+          "tie": 3,
+          "error": 0,
+          "notes": "Issues the team closed in the last 90 days; judged by the four-judge panel",
+          "footnote": "",
+          "judge": "panel"
+        }
+      ]
     }
   ],
   "events": []
