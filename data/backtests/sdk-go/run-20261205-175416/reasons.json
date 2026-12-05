@@ -1,0 +1,12 @@
+{
+  "1208": "The maintainers' fix put ordered cancellation behind an SDK flag that is off by default; ours cancels children in creation order on every run, with the issue's reproduction as a test.",
+  "2140": "Ours made Counter a monotonic counter; the maintainers' fix added an opt-in flag that defaults to off, so the reported setup still exports gauges.",
+  "2326": "Both removed the allocations; ours also skips symbol lookup on every yield by resolving the panic call site once, with a regression test that fails before the fix.",
+  "2345": "Both made the same one-line fix; ours also tests the missing-priority case and the Describe-then-Update round trip.",
+  "2443": "Both made the same change; the maintainers' tests check every gap between permits without a fixed sleep, and they added a CHANGELOG entry.",
+  "2450": "Both made the same change; the maintainers' test waits until the retry loop is actually running instead of sleeping a fixed 100ms, and also covers the MinSlots fast path.",
+  "2480": "Ours starts plugins lazily and only stops them through a new StopPlugins() call, failing one independent test; the maintainers' fix runs the start and stop hooks around each execution.",
+  "2512": "Both made the same fix; the maintainers' also added a replay test from a real history that reproduces the bug end to end.",
+  "2564": "Ours reimplemented both linters from scratch (about 450 lines); the maintainers' fix used the upstream tools with a narrow, correctness-focused set of checks.",
+  "2789": "Both made the same one-line fix; ours tests the behaviour the issue describes (internal errors not retried), not just the flag."
+}
