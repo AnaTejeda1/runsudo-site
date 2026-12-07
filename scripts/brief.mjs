@@ -163,17 +163,13 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
 </section>` : '';
 
   // ---- every run on this repo, newest first (table rendered by build-backtests.mjs)
-  const evidence = `${runsTable ? `
+  const runs = runsTable ? `
 <section class="cp-sec" id="runs">
   <h2>Runs</h2>
   ${runsTable}
-</section>` : ''}
-<section class="cp-sec cp-cta" id="evidence">
-  <h2>Want this run on your own repo?</h2>
-  <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
-</section>`;
+</section>` : '';
 
-  const body = `${hero}${how}${losses}${wins}${evidence}`;
+  const body = `${hero}${how}${losses}${wins}${runs}`;
   return {
     body,
     css: CSS,
@@ -199,9 +195,6 @@ body.bt{animation:none}
 .cp-hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 56px;align-items:center;padding:48px 0 0}
 .cp-hero-copy{grid-column:1;grid-row:1}
 .cp-hero-grid{grid-column:2;grid-row:1}
-.cp-btn{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px 16px;color:var(--fg)}
-.cp-primary{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
-.cp-primary:hover{opacity:.9}
 .cp-strip{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;margin-top:28px}
 .cp-cell{display:block;padding:18px 22px;border-left:1px solid var(--line)}
 .cp-cell:first-child{border-left:0}
@@ -232,8 +225,6 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cp-why{color:var(--muted);font-size:13.5px}
 .pill.warn{background:var(--warn-bg);color:var(--warn)}
 .cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
-.cp-cta{padding-bottom:24px}
-.cp-cta h2{margin-top:28px}
 @media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr}}
 @media (max-width:960px){
   .cp-hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
