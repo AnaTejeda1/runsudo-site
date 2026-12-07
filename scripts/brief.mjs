@@ -1,7 +1,7 @@
 // The repo page of /backtests/<repo>/: a lean brief for a cold reader (a CTO or an investor).
-// Five parts: headline and one square per issue, three numbers, how the test works,
-// the issues it didn't win and some it did (each with the judge's reason in one line),
-// then a table of every run. Rendered by scripts/build-backtests.mjs.
+// Five parts: the headline with one square per issue (wins first) and the counts under it,
+// a flow chart of how the backtest worked, the issues it didn't win and some it did (each
+// with the judge's reason in one line), then a table of every run. Rendered by scripts/build-backtests.mjs.
 //
 // It shows the repo's latest listed run only, then a table of every listed run (date,
 // better · par · worse, % better). Earlier runs were older versions of the agent and are
@@ -78,50 +78,45 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
   const panel = run.judge === 'panel';
   const judges = panel ? 'blind judges' : 'a blind judge';
 
-  // ---- numbers
+  // ---- hero: the headline, one square per issue (wins first), and the counts under it
   const tested = tickets.filter((t) => t.tests);
   const newFailures = tested.reduce((s, t) => s + (t.tests.new_failures || 0), 0);
   const med = median(tickets.map((t) => t.solve?.duration_s));
-  const cells = [
-    `<div class="cp-cell"><p class="cp-num">${C.ours}<span class="cp-sep"> / </span>${N}</p><p class="cp-k">judged better than the maintainers’ fix</p></div>`,
-    tested.length
-      ? `<div class="cp-cell"><p class="cp-num">${fmt(newFailures)}</p><p class="cp-k">existing tests broken${tested.length < N ? ` (tests ran on ${tested.length} of ${N} issues)` : ''}</p></div>`
-      : '<div class="cp-cell"><p class="cp-num">—</p><p class="cp-k">existing tests broken: not recorded for this run</p></div>',
-    med != null
-      ? `<div class="cp-cell"><p class="cp-num">${minutes(med)}</p><p class="cp-k">median time per bug, no human involved</p></div>`
-      : '<div class="cp-cell"><p class="cp-num">—</p><p class="cp-k">time per bug: not recorded for this run</p></div>',
-  ];
-
-  // ---- squares
-  const squareTitle = (t) => `#${t.number} · ${t.title} · ${LABEL[t.outcome]}${t.tests ? ` · ${fmt(t.tests.passed || 0)}/${fmt(t.tests.total || 0)} tests` : ''}${Number.isFinite(t.solve?.duration_s) ? ` · ${minutes(t.solve.duration_s)}` : ''}`;
-  const grid = `
-<div class="cp-grid" aria-label="Every issue, one square">
-  <p class="cp-gridlbl">${esc(dayMonthYear(run.date))} · ${N} issues</p>
-  <div class="cp-squares">${tickets.map((t) => `<a class="sq sq-${t.outcome}" href="${esc(t.href)}" title="${esc(squareTitle(t))}" aria-label="${esc(squareTitle(t))}"><span aria-hidden="true">${GLYPH[t.outcome]}</span></a>`).join('')}</div>
-  <p class="cp-legend">${['ours', 'even', 'theirs', 'dnf'].filter((o) => C[o]).map((o) => `<span><i class="sq sq-${o}"><span aria-hidden="true">${GLYPH[o]}</span></i>${LABEL[o]} ${C[o]}</span>`).join('')}<span class="cp-muted">Each square opens that issue with both diffs.</span></p>
-</div>`;
+  const rank = { ours: 0, even: 1, theirs: 2, dnf: 3 };
+  const sorted = [...tickets].sort((p, q) => rank[p.outcome] - rank[q.outcome] || p.number - q.number);
+  const squareTitle = (t) => `#${t.number} · ${t.title} · ${LABEL[t.outcome]}`;
+  const squares = sorted.map((t) => `<a class="sq sq-${t.outcome}" href="${esc(t.href)}" title="${esc(squareTitle(t))}" aria-label="${esc(squareTitle(t))}"><span aria-hidden="true">${GLYPH[t.outcome]}</span></a>`).join('');
+  const NUM = { ours: ['g', 'Sudo preferred'], even: ['p', 'no preference'], theirs: ['r', 'maintainers preferred'], dnf: ['w', 'no result'] };
+  const nums = ['ours', 'even', 'theirs', 'dnf'].filter((o) => C[o] || o !== 'dnf')
+    .map((o) => `<span><b class="${NUM[o][0]}">${C[o]}</b> ${NUM[o][1]}</span>`).join('')
+    + '<span class="cp-nsep"></span>'
+    + (tested.length ? `<span><b>${fmt(newFailures)}</b> new test failures</span>` : '')
+    + (med != null ? `<span><b>${minutes(med)}</b> median per issue</span>` : '');
+  const langs = (repo.languages || []).join(', ');
 
   const hero = `
 <header class="cp-hero" id="top">
-  <div class="cp-hero-copy">
-    <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> / ${esc(repo.name)}</p>
-    <h1>On ${C.ours} of ${N} real ${esc(short)} bugs, ${judges} preferred our fix to the maintainers’.</h1>
-    <p class="cp-sub">We took bugs the ${esc(short)} maintainers had already fixed, rewound the code, and had sudo, our coding agent, fix them without seeing the real fix. ${panel ? 'Judges' : 'A judge'} compared both patches without knowing which was ours.</p>
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/${esc(repo.name)}" rel="noopener" target="_blank">${esc(repo.name)}</a>${langs ? ` · ${esc(langs)}` : ''} · ${esc(dayMonthYear(run.date))}</p>
+  <h1>We replayed ${N} closed ${esc(short)} issues. ${panel ? 'Blind judges' : 'A blind judge'} preferred Sudo’s patch to the one the maintainers merged on <em>${C.ours}</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="${C.ours} preferred Sudo, ${C.even} no preference, ${C.theirs} preferred the maintainers${C.dnf ? `, ${C.dnf} no result` : ''}">${squares}</div>
+    <div class="cp-nums">${nums}</div>
   </div>
-  <div class="cp-strip">${cells.join('')}</div>
-  <div class="cp-hero-grid">${grid}</div>
 </header>`;
 
-  // ---- how
+  // ---- how: the run as a flow, start to verdict
+  const judged = N - C.dnf;
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const flow = [
+    [`${N} issues`, run.selection ? `${cap(run.selection)}.` : 'Real issues the maintainers had already fixed.'],
+    ['Sudo fixes blind', 'Repo rewound to before the fix. Sudo sees only the issue.'],
+    ['Tests written and run', 'A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.'],
+    [`${judged} judged`, panel ? '4 AI judges compare both fixes without knowing whose is whose.' : 'An AI judge compares both fixes without knowing whose is whose.', 'end'],
+  ];
   const how = `
 <section class="cp-sec" id="how">
-  <h2>How the test works</h2>
-  <ol class="cp-steps">
-    <li>Pick real bugs from a public repo that the maintainers already fixed.${run.selection ? ` These ${N}: ${esc(run.selection)}.` : ''}</li>
-    <li>Rewind the code to before the fix. The agent gets the bug report and that code, with no internet.</li>
-    <li>Run the project’s own test suite on the agent’s patch.</li>
-    <li>${panel ? 'Four AI judges see both patches labelled only A and B and vote.' : 'An AI judge sees both patches, labelled only A and B, and picks the better one or calls them even.'}</li>
-  </ol>
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow">${flow.map(([h, d, c]) => `<li${c ? ` class="${c}"` : ''}><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
 </section>`;
 
   // ---- one line per issue
@@ -192,31 +187,29 @@ body.bt{animation:none}
 .cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
 .cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
 .cp-sub a,.cp-ev a{color:var(--fg)}
-.cp-hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 56px;align-items:center;padding:48px 0 0}
-.cp-hero-copy{grid-column:1;grid-row:1}
-.cp-hero-grid{grid-column:2;grid-row:1}
-.cp-strip{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;margin-top:28px}
-.cp-cell{display:block;padding:18px 22px;border-left:1px solid var(--line)}
-.cp-cell:first-child{border-left:0}
-.cp-num{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.1}
-.cp-num .cp-sep{color:var(--muted);font-weight:400}
-.cp-k{font-size:13px;color:var(--muted);margin:6px 0 0}
-.cp-grid{border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;background:#0d0d0d}
-.cp-gridlbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 8px}
-.cp-squares{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}
-.sq{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:5px;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;line-height:1}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
 .sq-ours{background:var(--good)}
 .sq-even{background:var(--tie);color:#14102a}
 .sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
 .sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
 a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.cp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;margin:4px 0 0}
-.cp-legend span{display:inline-flex;align-items:center;gap:6px}
-.cp-legend .sq{width:16px;height:16px;font-size:10px;border-radius:3px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
 .cp-sec{padding:64px 0 0}
-.cp-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.cp-steps li{counter-increment:s;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
-.cp-steps li::before{content:counter(s);display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px}
 .cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
 .bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
 .cp-losslist li a:hover .cp-lt{text-decoration:underline}
@@ -225,22 +218,12 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cp-why{color:var(--muted);font-size:13.5px}
 .pill.warn{background:var(--warn-bg);color:var(--warn)}
 .cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
-@media (max-width:1100px){.cp-steps{grid-template-columns:1fr 1fr}}
-@media (max-width:960px){
-  .cp-hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
-  .cp-hero-copy{display:contents}
-  .cp-hero .cp-eyebrow{order:1}.cp-hero h1{order:2}.cp-strip{order:3;margin:0 0 20px}.cp-hero .cp-sub{order:4}.cp-hero-grid{order:7;margin-top:24px}
-}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
 @media (max-width:700px){
   .cp h1{font-size:28px}
   .cp-hero{padding-top:28px}
-  .cp-strip{grid-template-columns:1.5fr 1fr 1fr}
-  .cp-cell{padding:12px 10px}
-  .cp-num{font-size:22px}
-  .cp-k{font-size:11.5px;line-height:1.35}
-  .cp-squares{grid-template-columns:repeat(8,1fr)}
-  .cp-steps{grid-template-columns:1fr;gap:8px}
-  .cp-steps li{display:flex;gap:12px;padding:10px 14px}
-  .cp-steps li::before{display:inline;margin:0}
+  .cp-score{padding:14px}
   .cp-sec{padding-top:48px}
 }`;

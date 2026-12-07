@@ -854,6 +854,7 @@
         {
           "date": "2026-12-05",
           "id": "run-20261205-175416",
+          "selection": "issues the team closed in the last 90 days",
           "source_runs": [
             "run-20261205-023147",
             "run-20261205-175416"
