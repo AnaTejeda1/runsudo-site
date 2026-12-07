@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderBrief } from './brief.mjs';
+import { renderRunGrid } from './run-grid.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data', 'backtests');
@@ -337,9 +338,13 @@ for (const repo of index.repos) {
     // One-line summaries of the judge's reasoning, shown on the repo page (see brief.mjs).
     const reasonsFile = join(DATA, repo.slug, run.id, 'reasons.json');
     run.reasons = existsSync(reasonsFile) ? readJSON(reasonsFile) : {};
+    // Every judge seat's vote and reasoning, and the judge tests (scripts/import-votes.mjs).
+    const votesFile = join(DATA, repo.slug, run.id, 'votes.json');
+    run.votes = existsSync(votesFile) ? readJSON(votesFile) : null;
     if (run.ticketList) {
       const numbers = new Set(run.ticketList.map((t) => String(t.number)));
       for (const n of Object.keys(run.reasons)) if (!numbers.has(n)) warnings.push(`${key}: reasons.json has #${n}, which is not in tickets.json`);
+      for (const n of Object.keys(run.votes || {})) if (!numbers.has(n)) warnings.push(`${key}: votes.json has #${n}, which is not in tickets.json`);
     }
     if (run.ticketList) {
       const c = { better: 0, par: 0, tie: 0, worse: 0, error: 0 };
@@ -551,48 +556,8 @@ ${rows}
 // Page 2: repo / run
 // ---------------------------------------------------------------------------
 
-const FILTER_JS = `<script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
-  });
-})();
-</script>`;
-
-function ticketsTable(repo, run) {
-  const tickets = run.ticketList || [];
-  if (!tickets.length) {
-    return `<div class="pending">Ticket details for this run are not published yet.</div>${run.footnote ? `<p class="footnote">${esc(run.footnote)}</p>` : ''}`;
-  }
-  const counts = { all: tickets.length, better: run.better, par: run.par, tie: run.tie, worse: run.worse, error: run.error };
-  const filters = '<div class="filters" role="group" aria-label="Filter tickets by verdict">'
-    + `<button type="button" data-filter="all" aria-pressed="true">All ${counts.all}</button>`
-    + VERDICTS.filter((v) => (v !== 'tie' && v !== 'error') || counts[v] > 0).map((v) => `<button type="button" class="${v}" data-filter="${v}" aria-pressed="false">${VERDICT_LABEL[v]} ${counts[v]}</button>`).join('')
-    + '</div>';
-  const rows = tickets.map((t) => {
-    const v = displayVerdict(t);
-    const tests = v === 'error' || !t.tests ? '<span class="muted">Not run</span>'
-      : t.tests.new_failures ? `<span class="pill worse">${plural(t.tests.new_failures, 'failing', 'failing')}</span>` : 'No new failures';
-    const lines = `${t.lines ? fmtInt(t.lines.ours) : '—'} / ${t.lines ? fmtInt(t.lines.merged) : '—'}`;
-    return `<tr class="link" data-verdict="${v}"><td class="id">#${esc(t.number)}</td><td class="title"><a href="${ticketUrl(repo, run, t)}">${inline(t.title || '')}</a></td><td>${pill(v)}</td><td class="num">${lines}</td><td class="tests">${tests}</td></tr>`;
-  }).join('\n');
-  return `${filters}
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-${rows}
-    </tbody>
-  </table></div>
-  ${run.footnote ? `<p class="footnote">${esc(run.footnote)}</p>` : ''}`;
-}
-
+// The run page: breadcrumbs, the repo name, then one tile per ticket. A tile opens a side panel
+// with every judge's vote, both patches and the judge tests (scripts/run-grid.mjs).
 function runPage(repo, run, { isRepoPage }) {
   const crumbItems = [{ label: 'Backtests', href: '/backtests/' }];
   if (isRepoPage || !run) crumbItems.push({ label: repo.slug });
@@ -600,8 +565,7 @@ function runPage(repo, run, { isRepoPage }) {
 
   const header = `
 ${crumbs(crumbItems)}
-<h1>${esc(repo.name)}</h1>
-<p class="lead">${esc(repo.description || '')}</p>`;
+<h1>${esc(repo.name)}</h1>`;
 
   if (!run) {
     const body = `${header}
@@ -609,46 +573,23 @@ ${crumbs(crumbItems)}
     return layout({ title: `${repo.name} backtests — sudo`, description: `Backtest results for ${repo.name}.`, path: `/backtests/${repo.slug}/`, body });
   }
 
-  const summary = `<div class="card summary">
-  <p class="k">${isRepoPage ? 'Latest run' : 'This run'} · ${fmtDate(run.date)} · <span class="runid">${esc(run.id)}</span></p>
-  <p class="big">${run.pct}%<small>judged better than the merged fix</small></p>
-  <p class="sub">${run.better} of ${run.tickets} tickets. ${run.notes ? esc(run.notes) + '.' : ''}</p>
-  ${stackedBar(run)}
-  ${countsRow(run)}
-</div>`;
-
-  const runs = repo.runs.map((r) => {
-    const open = r === run;
-    const tickets = r.ticketList || [];
-    return `<details class="run" id="${esc(r.id)}"${open ? ' open' : ''}>
-  <summary>
-    <span class="date">${fmtDate(r.date)}<span class="runid">${esc(r.id)}</span></span>
-    <span class="bars">${stackedBar(r, true)}<span class="counts"><span class="better">${r.better} better</span><span class="par">${r.par} par</span>${r.tie ? `<span class="tie">${r.tie} tie</span>` : ''}<span class="worse">${r.worse} worse</span><span class="error">${r.error} error</span></span></span>
-    <span class="notes">${esc(r.notes || '')}</span>
-    <span class="meta">${plural(tickets.length || r.tickets, 'ticket')} · <a href="${runUrl(repo, r)}">permalink</a></span>
-  </summary>
-  <div class="runbody">
-${ticketsTable(repo, r)}
-  </div>
-</details>`;
-  }).join('\n');
-
-  const body = `${header}
-${summary}
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-${runs}
-  </div>
-</section>`;
+  let grid = '<section><div class="pending">Ticket details for this run are not published yet.</div></section>';
+  let head = '', scripts = '';
+  if ((run.ticketList || []).length) {
+    const g = renderRunGrid({ run, ticketHref: (t) => ticketUrl(repo, run, t) });
+    grid = g.html;
+    head = `<style>${g.css}</style>\n`;
+    scripts = g.js;
+  }
 
   return layout({
     title: `${repo.name} · ${fmtDate(run.date)} — sudo backtests`,
     description: `${run.better} of ${run.tickets} tickets judged better than the merged fix on ${repo.name}, run ${fmtDate(run.date)}.`,
     path: isRepoPage ? `/backtests/${repo.slug}/` : runUrl(repo, run),
     canonical: runUrl(repo, run),
-    body,
-    scripts: FILTER_JS,
+    body: `${header}${grid}`,
+    head,
+    scripts,
     noindex: !!run.unlisted,
   });
 }
@@ -838,6 +779,9 @@ for (const repo of index.repos) {
     const tickets = run.ticketList || [];
     tickets.forEach((t, k) => {
       writePage(`${repo.slug}/${run.id}/${t.number}`, ticketPage(view, run, t, tickets[k - 1], tickets[k + 1])); pages++;
+      // Both patches for the run page's side panel, fetched when a ticket is opened.
+      writeFileSync(join(OUT, repo.slug, run.id, String(t.number), 'patches.json'),
+        JSON.stringify({ ours: t.patches?.ours ?? '', merged: t.patches?.merged ?? '' }));
     });
   }
 }

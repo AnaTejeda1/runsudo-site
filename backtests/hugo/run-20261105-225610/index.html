@@ -12,6 +12,132 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<style>
+body.rp-locked{overflow:hidden}
+.rp-sec{padding:28px 0 0}
+.bt section.rp-sec{padding:28px 0 0}
+.rp-sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 16px;margin:0 0 16px}
+.bt .rp-sechead h2{font-size:clamp(22px,2.3vw,28px);letter-spacing:-.02em;font-weight:600;line-height:1.2;margin:0}
+.rp-secnote{color:var(--muted);font-size:14px;margin:6px 0 0}
+.rp-filters{display:flex;flex-wrap:wrap;gap:6px}
+html:not(.js) .rp-filters{display:none}
+.rp-filters button{background:#0d0d0d;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.rp-filters button[aria-pressed="true"]{color:var(--fg);border-color:#555}
+
+.rp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+@media (max-width:420px){.rp-tiles{grid-template-columns:1fr 1fr;gap:8px}}
+.bt a.rp-tile{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;border:0;border-radius:10px;padding:12px 12px 11px;cursor:pointer;min-height:118px;transition:transform .12s,opacity .2s,box-shadow .12s;text-decoration:none}
+.bt a.rp-tile:hover{transform:translateY(-2px)}
+.rp-tile[hidden]{display:none!important}
+.bt a.rp-tile.won{background:var(--good);color:#0b1a11}
+.bt a.rp-tile.tied{background:var(--tie);color:#14102a}
+.bt a.rp-tile.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.bt a.rp-tile.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555;color:var(--par)}
+.rp-tile .tk{font-family:var(--mono);font-size:12px;font-weight:600;opacity:.85;display:flex;justify-content:space-between;gap:6px}
+.rp-tile .tt{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;overflow-wrap:anywhere}
+.rp-tile .tt code{font-family:var(--mono);font-size:.92em}
+.rp-tile.lost .tt{color:#f6d0cc}
+.rp-tile.nj .tt{color:#d6d6d6}
+.rp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:420px){.bt a.rp-tile{min-height:104px;padding:10px}.rp-tile .tt{font-size:13px}}
+.rp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.rp-legend span{display:inline-flex;align-items:center;gap:7px}
+.rp-legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.rp-legend .sw.won{background:var(--good)} .rp-legend .sw.tied{background:var(--tie)} .rp-legend .sw.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad)} .rp-legend .sw.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555}
+
+.rp-dots{display:inline-flex;gap:3px}
+.rp-dots i{width:12px;height:12px;border-radius:50%;display:block}
+.rp-dots i.c-ours{background:var(--good)} .rp-dots i.c-theirs{background:var(--bad)} .rp-dots i.c-tie{background:var(--tie)}
+
+.rp-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.rp-scrim.on{opacity:1;pointer-events:auto}
+.rp-drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,92vw);background:#0c0c0c;border-left:1px solid #2e2e2e;z-index:41;transform:translateX(102%);visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .24s;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.5);font-size:16px;line-height:1.55}
+.rp-drawer.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+@media (max-width:700px){.rp-drawer{width:100vw;border-left:0}}
+@media (prefers-reduced-motion:reduce){.rp-drawer,.rp-scrim,.bt a.rp-tile{transition:none}}
+.rp-drawer:focus{outline:none}
+.rp-dbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.rp-dbar .pos{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:auto}
+.rp-dbar .kbdhint{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rp-dbar .kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid #2e2e2e;border-radius:4px;padding:0 5px;margin-left:4px}
+@media (max-width:560px){.rp-dbar .kbdhint{display:none}}
+.rp-ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2e2e2e;background:#0d0d0d;border-radius:8px;cursor:pointer;color:var(--fg);padding:0}
+.rp-ibtn:hover{border-color:#4a4a4a}
+.rp-ibtn:disabled{opacity:.35;cursor:default}
+.rp-ibtn svg{width:16px;height:16px}
+.rp-dbody{overflow-y:auto;overflow-x:hidden;padding:22px 24px 40px;flex:1;overscroll-behavior:contain}
+@media (max-width:560px){.rp-dbody{padding:18px 16px 40px}}
+.rp-dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.rp-dmeta a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-dmeta a:hover{text-decoration-color:var(--fg)}
+.bt .rp-dtitle{font-size:clamp(21px,2.6vw,26px);line-height:1.22;letter-spacing:-.02em;font-weight:600;margin:10px 0 0;overflow-wrap:anywhere;max-width:none}
+.rp-dtitle code{font-family:var(--mono);font-size:.88em}
+.rp-consensus{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0d0d0d;border-top:3px solid var(--line)}
+.rp-consensus.won{border-top-color:var(--good)} .rp-consensus.tied{border-top-color:var(--tie)} .rp-consensus.lost{border-top-color:var(--bad)} .rp-consensus.nj{border-top-color:#777}
+.rp-consensus .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rp-consensus .big{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.rp-consensus .big.won{color:var(--good)} .rp-consensus .big.tied{color:var(--tie)} .rp-consensus .big.lost{color:var(--bad)} .rp-consensus .big.nj{color:var(--par)}
+.rp-consensus .tally{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rp-consensus p{margin:10px 0 0;font-size:15px;color:#dcdcdc}
+.rp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:nowrap}
+.rp-pill.ours{background:var(--good-bg);color:var(--good)} .rp-pill.theirs{background:var(--bad-bg);color:var(--bad)} .rp-pill.tie{background:var(--tie-bg);color:var(--tie)}
+.rp-pill.PASS{background:var(--good-bg);color:var(--good)} .rp-pill.FAIL{background:var(--bad-bg);color:var(--bad)} .rp-pill.NONE{background:var(--par-bg);color:var(--par)}
+
+.rp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.rp-stats>div{background:#0d0d0d;padding:12px 14px;min-width:0}
+.rp-stats .sk{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rp-stats .sv{font-size:17px;font-weight:600;margin-top:3px;letter-spacing:-.01em}
+.rp-stats .sd{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-top:2px;overflow-wrap:anywhere}
+.rp-stats .sd a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .a{color:var(--add)} .rp-drawer .r{color:var(--del)}
+.rp-stats .sv.okc{color:var(--good)} .rp-stats .sv.badc{color:var(--bad)}
+@media (max-width:640px){.rp-stats{grid-template-columns:1fr 1fr}}
+
+.rp-dsec{margin-top:30px}
+.rp-dsec h3{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rp-dsec h3 button{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
+.rp-dsec h3 button:hover{color:var(--fg)}
+.rp-judges{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rp-judge{min-width:0;border:1px solid var(--line);border-radius:10px;background:#0d0d0d;border-left:3px solid var(--line)}
+.rp-judge.ours{border-left-color:var(--good)} .rp-judge.theirs{border-left-color:var(--bad)} .rp-judge.tie{border-left-color:var(--tie)}
+.rp-judge summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:11px 14px}
+.rp-judge summary::-webkit-details-marker{display:none}
+.rp-judge summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.rp-judge[open] summary::before{transform:rotate(45deg)}
+.rp-judge .jn{font-weight:600;font-size:14.5px}
+.rp-judge .jx{margin-left:auto;font-size:13px;color:var(--muted);flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.rp-judge[open] .jx{display:none}
+@media (max-width:560px){.rp-judge .jx{display:none}}
+.rp-judge .jb{padding:0 16px 14px 34px;font-size:15px;line-height:1.62;color:#e4e4e4}
+.rp-judge .jb p{margin:0 0 10px}
+.rp-judge .jb p:last-child{margin:0}
+.rp-judge .map{font-size:12.5px;color:var(--muted);margin:0 0 10px;font-family:var(--mono)}
+@media (max-width:560px){.rp-judge .jb{padding:0 14px 14px 14px}}
+
+.rp-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.rp-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.rp-tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.rp-tabs button small{font-family:var(--mono);font-size:11.5px;margin-left:6px}
+.rp-tabpanel{padding-top:14px}
+.rp-ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.rp-ph a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .diff{border:1px solid var(--line);border-radius:10px;background:#0d0d0d;max-height:520px}
+.rp-drawer .diff .a{color:var(--add);background:var(--add-bg)} .rp-drawer .diff .r{color:var(--del);background:var(--del-bg)}
+.rp-jt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rp-jt th{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rp-jt td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rp-jt td.n{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.rp-jt td.c,.rp-jt th.c{text-align:center;white-space:nowrap}
+@media (max-width:560px){
+  .rp-jt thead{display:none}
+  .rp-jt tr{display:grid;grid-template-columns:repeat(3,auto);gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);justify-content:start}
+  .rp-jt td{border:0;padding:0}
+  .rp-jt td.n{grid-column:1/-1}
+  .rp-jt td.c::before{content:attr(data-l) " ";font-family:var(--mono);font-size:11px;color:var(--muted)}
+}
+.rp-explain{font-size:13px;color:var(--muted);margin:12px 0 0}
+.rp-njbox{margin-top:20px;font-size:15px;color:var(--muted)}
+</style>
 </head>
 <body class="bt">
 <div class="wrap">
@@ -23,46 +149,31 @@
 
 <p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/hugo/">hugo</a><span aria-hidden="true">/</span><span aria-current="page">run-20261105-225610</span></p>
 <h1>gohugoio/hugo</h1>
-<p class="lead">Static site generator written in Go.</p>
-<div class="card summary">
-  <p class="k">This run · 5 Nov 2026 · <span class="runid">run-20261105-225610</span></p>
-  <p class="big">70%<small>judged better than the merged fix</small></p>
-  <p class="sub">7 of 10 tickets. Issues fixed by one maintainer, shared by link.</p>
-  <div class="bar" role="img" aria-label="7 better, 0 par, 1 tie, 1 worse, 1 error"><span class="b-better" style="width:70%"></span><span class="b-tie" style="width:10%"></span><span class="b-worse" style="width:10%"></span><span class="b-error" style="width:10%"></span></div>
-  <div class="counts"><span class="better"><i></i>7 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>1 worse</span><span class="error"><i></i>1 error</span></div>
-</div>
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-<details class="run" id="run-20261105-225610" open>
-  <summary>
-    <span class="date">5 Nov 2026<span class="runid">run-20261105-225610</span></span>
-    <span class="bars"><div class="bar thin" role="img" aria-label="7 better, 0 par, 1 tie, 1 worse, 1 error"><span class="b-better" style="width:70%"></span><span class="b-tie" style="width:10%"></span><span class="b-worse" style="width:10%"></span><span class="b-error" style="width:10%"></span></div><span class="counts"><span class="better">7 better</span><span class="par">0 par</span><span class="tie">1 tie</span><span class="worse">1 worse</span><span class="error">1 error</span></span></span>
-    <span class="notes">Issues fixed by one maintainer, shared by link</span>
-    <span class="meta">10 tickets · <a href="/backtests/hugo/run-20261105-225610/">permalink</a></span>
-  </summary>
-  <div class="runbody">
-<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 10</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 7</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="tie" data-filter="tie" aria-pressed="false">Tie 1</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 1</button><button type="button" class="error" data-filter="error" aria-pressed="false">Error 1</button></div>
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-<tr class="link" data-verdict="better"><td class="id">#14044</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/14044/">Automatic summary may generate invalid HTML with blockquotes and lists</a></td><td><span class="pill better">Better</span></td><td class="num">148 / 226</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15330</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15330/">hugo server: page cut at its previous length when another content file changes in the same batch</a></td><td><span class="pill better">Better</span></td><td class="num">227 / 52</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15358</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15358/">tpl/collections: intersect/union/uniq collapse or drop distinct big integers beyond the float64 exact range</a></td><td><span class="pill better">Better</span></td><td class="num">134 / 292</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="error"><td class="id">#15420</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15420/">Check deprecated PAGE.IsNode vs jsonify</a></td><td><span class="pill error">Error</span></td><td class="num">0 / 141</td><td class="tests"><span class="muted">Not run</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15449</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15449/">Build hangs forever after 10 page render errors: <code>renderPages</code> blocks on <code>pages &lt;- p</code> after <code>errorCollator</code> calls <code>Stop</code></a></td><td><span class="pill better">Better</span></td><td class="num">62 / 62</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15452</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15452/">Make emojify return a string</a></td><td><span class="pill better">Better</span></td><td class="num">34 / 11</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="tie"><td class="id">#15462</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15462/">Fix some Plainify issues</a></td><td><span class="pill tie">Tie</span></td><td class="num">123 / 581</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15467</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15467/">images.Overlay and images.Mask output name changes depending on whether the overlaid image came from the file cache</a></td><td><span class="pill better">Better</span></td><td class="num">77 / 28</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15481</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15481/">js.Build: browser:false modules with extensionless require fail with lstat in v0.168.0</a></td><td><span class="pill better">Better</span></td><td class="num">65 / 45</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#15484</td><td class="title"><a href="/backtests/hugo/run-20261105-225610/15484/">Possible issue with baseof.html renames on macos</a></td><td><span class="pill worse">Worse</span></td><td class="num">74 / 35</td><td class="tests">No new failures</td></tr>
-    </tbody>
-  </table></div>
-  
+<section class="rp-sec" aria-labelledby="rp-grid-h">
+  <div class="rp-sechead">
+    <div style="flex:1 1 100%"><h2 id="rp-grid-h">Every judged ticket</h2><p class="rp-secnote">One tile per ticket. Click any tile for the judges’ verdict, both patches and the tests.</p></div>
+    <div class="rp-filters" id="rp-filters" role="group" aria-label="Filter tiles"><button type="button" data-f="all" aria-pressed="true">All 10</button><button type="button" data-f="won" aria-pressed="false">Sudo 7</button><button type="button" data-f="tied" aria-pressed="false">Tie 1</button><button type="button" data-f="lost" aria-pressed="false">Engineer 1</button><button type="button" data-f="nj" aria-pressed="false">Not judged 1</button></div>
   </div>
-</details>
+  <div class="rp-tiles" id="rp-tiles"><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/14044/" data-n="14044" aria-label="#14044: Automatic summary may generate invalid HTML with blockquotes and lists. Sudo preferred"><span class="tk"><span>#14044</span></span><span class="tt">Automatic summary may generate invalid HTML with blockquotes and lists</span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15330/" data-n="15330" aria-label="#15330: hugo server: page cut at its previous length when another content file changes in the same batch. Sudo preferred"><span class="tk"><span>#15330</span></span><span class="tt">hugo server: page cut at its previous length when another content file changes in the same batch</span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15358/" data-n="15358" aria-label="#15358: tpl/collections: intersect/union/uniq collapse or drop distinct big integers beyond the float64 exact range. Sudo preferred"><span class="tk"><span>#15358</span></span><span class="tt">tpl/collections: intersect/union/uniq collapse or drop distinct big integers beyond the float64 exact range</span></a><a class="rp-tile nj" href="/backtests/hugo/run-20261105-225610/15420/" data-n="15420" aria-label="#15420: Check deprecated PAGE.IsNode vs jsonify. Not judged"><span class="tk"><span>#15420</span></span><span class="tt">Check deprecated PAGE.IsNode vs jsonify</span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15449/" data-n="15449" aria-label="#15449: Build hangs forever after 10 page render errors: `renderPages` blocks on `pages &lt;- p` after `errorCollator` calls `Stop`. Sudo preferred"><span class="tk"><span>#15449</span></span><span class="tt">Build hangs forever after 10 page render errors: <code>renderPages</code> blocks on <code>pages &lt;- p</code> after <code>errorCollator</code> calls <code>Stop</code></span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15452/" data-n="15452" aria-label="#15452: Make emojify return a string. Sudo preferred"><span class="tk"><span>#15452</span></span><span class="tt">Make emojify return a string</span></a><a class="rp-tile tied" href="/backtests/hugo/run-20261105-225610/15462/" data-n="15462" aria-label="#15462: Fix some Plainify issues. Tie or split vote"><span class="tk"><span>#15462</span></span><span class="tt">Fix some Plainify issues</span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15467/" data-n="15467" aria-label="#15467: images.Overlay and images.Mask output name changes depending on whether the overlaid image came from the file cache. Sudo preferred"><span class="tk"><span>#15467</span></span><span class="tt">images.Overlay and images.Mask output name changes depending on whether the overlaid image came from the file cache</span></a><a class="rp-tile won" href="/backtests/hugo/run-20261105-225610/15481/" data-n="15481" aria-label="#15481: js.Build: browser:false modules with extensionless require fail with lstat in v0.168.0. Sudo preferred"><span class="tk"><span>#15481</span></span><span class="tt">js.Build: browser:false modules with extensionless require fail with lstat in v0.168.0</span></a><a class="rp-tile lost" href="/backtests/hugo/run-20261105-225610/15484/" data-n="15484" aria-label="#15484: Possible issue with baseof.html renames on macos. Your engineer’s fix preferred"><span class="tk"><span>#15484</span></span><span class="tt">Possible issue with baseof.html renames on macos</span></a></div>
+  <div class="rp-legend">
+    <span><i class="sw won"></i>Sudo preferred</span>
+    <span><i class="sw tied"></i>Tie or split vote</span>
+    <span><i class="sw lost"></i>Your engineer's fix preferred</span>
+    <span><i class="sw nj"></i>Not judged</span>
   </div>
 </section>
+<div class="rp-scrim" id="rp-scrim"></div>
+<aside class="rp-drawer" id="rp-drawer" role="dialog" aria-modal="true" aria-labelledby="rp-d-title" aria-hidden="true" tabindex="-1">
+  <div class="rp-dbar">
+    <span class="pos" id="rp-d-pos"></span>
+    <span class="kbdhint">← → <span class="kbd">esc</span></span>
+    <button class="rp-ibtn" id="rp-d-prev" type="button" aria-label="Previous ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-next" type="button" aria-label="Next ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 3.5l9 9m0-9-9 9"/></svg></button>
+  </div>
+  <div class="rp-dbody" id="rp-d-body"></div>
+</aside>
+<script type="application/json" id="rp-data">{"tickets":[{"n":"14044","outcome":"won","href":"/backtests/hugo/run-20261105-225610/14044/","title":"Automatic summary may generate invalid HTML with blockquotes and lists","titleHtml":"Automatic summary may generate invalid HTML with blockquotes and lists","issue_url":"https://github.com/gohugoio/hugo/issues/14044","pr":15353,"pr_url":"https://github.com/gohugoio/hugo/pull/15353","one_line":"","solve_min":137,"tests":{"passed":2359,"skipped":5,"total":2407,"new_failures":0},"ours":{"a":147,"d":1},"merged":{"a":210,"d":16},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches fix the reported markdown cases the same way: after the word-count cutoff they scan forward from the wrapper start and extend the summary end until the elements opened before the cutoff are closed. All five independent tests pass on both, and both add unit and integration tests that fail on base.\n\nThe decisive difference is what happens for the non-markdown formats that go through the same function. For AsciiDoc, reStructuredText and Org, the base code already cuts after the first `\u003c/div>` unit, leaving section wrappers like `\u003cdiv class=\"sect1\">\u003cdiv class=\"sectionbody\">` or `\u003cdiv class=\"section\">` open. Patch A balances every tag unconditionally, so with those formats the summary would expand to the end of the whole first section, and for a single-section document to the entire content (its scanner returns `sc.pos` when the stack empties exactly at `maxHigh`). That is a real regression in summary length for three supported formats, and Patch A has no test covering it. Patch B explicitly treats div/section/article as containers that do not force expansion, while still including end tags that directly follow the cut (so a markdown blockquote wrapped in a raw `\u003cdiv>` is still fully closed). It documents this choice in code and pins it with AsciiDoc, RST and Org section tests plus a quoteblock test.\n\nPatch B also reuses the existing golang.org/x/net/html tokenizer, which handles comments, quoted attributes, raw-text elements and case folding for free, and adds simple implied-end handling for repeated `\u003cp>`/`\u003cli>`. Patch A ships about 120 lines of bespoke tag scanning to cover the same ground; it is reasonably careful (and its fallback to the original cutoff on unbalanced input is arguably safer than B's include-the-rest fallback), but that is a narrow edge case compared with the section regression. Patch A also rewrote the existing benchmark and dropped its correctness assertions, which is unrelated churn.\n\nTests: B's coverage is broader on the issue's scenarios (nested blockquotes, ol, void `\u003cbr>`, ContentWithoutSummary and Truncated in the integration test) and on the format-specific tradeoff; A's unit tests focus on scanner edge cases. On correctness under realistic inputs, scope discipline and craft, B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15330","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15330/","title":"hugo server: page cut at its previous length when another content file changes in the same batch","titleHtml":"hugo server: page cut at its previous length when another content file changes in the same batch","issue_url":"https://github.com/gohugoio/hugo/issues/15330","pr":15331,"pr_url":"https://github.com/gohugoio/hugo/pull/15331","one_line":"","solve_min":116,"tests":{"passed":2299,"skipped":5,"total":2347,"new_failures":0},"ours":{"a":183,"d":44},"merged":{"a":46,"d":6},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Root cause: collectDir dedupes on the walked directory via seenDirs, so when two changed files share a directory the second collectDir call returns early and its file-specific filter never runs; that file is never re-collected and is later rendered with stale metadata against new bytes (hence the old-length cut, U+FFFD, and slice-bounds panic). Both patches address this and both pass all five independent tests, so the decision rests on completeness and robustness.\n\nPatch A changes the dedupe key from directory to path (dirPath.Path()). This is minimal and fixes the reported scenario, but it does so by discarding what the dedupe was for: a batch with N changed files in one directory now walks that directory N times, and overlapping filters (e.g. a structural directory change plus a file change inside it, keyed differently as dir path vs file path) can hand the same file to the rungroup twice. It also leaves a direct variant of the issue broken: fileEventsContentPaths still drops regular files below a leaf bundle, so editing index.md and p1.md of the same bundle in one batch never re-collects p1.md, producing the exact stale-length symptom the issue title describes. A's single test covers grow and shrink only.\n\nPatch B keeps one walk per directory but groups the per-id filters and ORs them, which preserves the dedupe's intent while guaranteeing every changed path's filter is applied. The helper collectDirPath makes the grouping key identical to collectDir's seenDirs key, so nothing can be lost. It also removes the leaf-bundle drop in fileEventsContentPaths, with an accurate comment explaining why (the leaf bundle filter only matches the bundle file in the non-structural case), fixing the index+resource same-batch variant. The closure deferral relies on Go per-iteration loop variables, which modern Hugo requires. B's five tests cover grow (exact match), shrink, edit+add in a batch, two bundle resources, and bundle index+resource, each of which fails on base and passes with the fix. The site.go change is extra scope, but it is the same bug class and is reasoned, not churn.\n\nB is the more complete root-cause fix with stronger tests; A is correct for the headline case but degrades the collector's dedupe and leaves the bundle variant unfixed."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15358","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15358/","title":"tpl/collections: intersect/union/uniq collapse or drop distinct big integers beyond the float64 exact range","titleHtml":"tpl/collections: intersect/union/uniq collapse or drop distinct big integers beyond the float64 exact range","issue_url":"https://github.com/gohugoio/hugo/issues/15358","pr":15363,"pr_url":"https://github.com/gohugoio/hugo/pull/15363","one_line":"","solve_min":16,"tests":{"passed":244,"skipped":0,"total":244,"new_failures":0},"ours":{"a":123,"d":11},"merged":{"a":198,"d":94},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches fix the root cause the same way: `normalize` now keys integers exactly (int64/uint64) and only falls back to float for non-integral floats, and `intersector.handleValuePair` uses `hreflect.CompareNumbers` instead of float64 coercion. All independent tests pass on both, so correctness on the issue's own scenarios is equal.\n\nThe difference is in what else each patch changes and the risk it carries.\n\nPatch A is tightly scoped. Its only non-number change is a narrow Union tweak that keeps an unconvertible big integer when the result slice is `[]any`. It also uses distinct named key types (`intKey`, `uintKey`, `floatKey`) so normalized numbers cannot collide with the raw `uint64` hashes that `normalize` already emits for uncomparable values; Patch B's `numericKey` returns bare `int64`/`uint64`/`float64`, which reintroduces a (rare) collision path between a big uint and a hashed map/slice that base did not have. A's tests cover in/intersect/union/uniq/complement/symdiff at unit and integration level, including mixed int/uint/float and the exact template from the issue.\n\nPatch B rewrites `handleValuePair` to `hreflect.Indirect` both sides before the switch. That dereferences pointers, so the Pointer/Struct branch now compares `types.Unwrapv(v1.Interface()) == types.Unwrapv(v2.Interface())` on the pointee structs rather than on pointer identity. For Hugo's most common intersect use (`intersect site.RegularPages ...`), the pointees are `*pageState`, which contains slice fields and is not comparable, so this comparison would panic at runtime; even for comparable pointees it silently changes semantics from identity to value equality. The string branch also drops the `ToStringE` coercion, changing cross-type string/number intersect behaviour. B further rewrites Union's conversion logic (changing existing test expectations, e.g. `[]any{1,2} ∪ []int8{2,3}` now yields `int8(3)`) and makes a sizeable rewrite of `where.go`'s `in`/`not in` handling, dropping the float path and the type-mismatch guard. Some of that is arguably an improvement, but it is well beyond the issue's ask and each piece carries regression risk that the issue did not require.\n\nB's tests are good (a thorough exact-number table across all ops plus where tests), roughly on par with A's. But on scope and craft, A delivers the fix with far less risk, and B's intersect change plausibly breaks a core use case. A wins."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15420","outcome":"nj","href":"/backtests/hugo/run-20261105-225610/15420/","title":"Check deprecated PAGE.IsNode vs jsonify","titleHtml":"Check deprecated PAGE.IsNode vs jsonify","issue_url":"https://github.com/gohugoio/hugo/issues/15420","pr":15421,"pr_url":"https://github.com/gohugoio/hugo/pull/15421","one_line":"","solve_min":151,"tests":null,"ours":{"a":0,"d":0},"merged":{"a":86,"d":55},"has_patch":false,"votes":[],"counted":false,"panel":true,"judge_tests":null,"error":"The solver hit its turn or time cap."},{"n":"15449","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15449/","title":"Build hangs forever after 10 page render errors: `renderPages` blocks on `pages \u003c- p` after `errorCollator` calls `Stop`","titleHtml":"Build hangs forever after 10 page render errors: \u003ccode>renderPages\u003c/code> blocks on \u003ccode>pages &lt;- p\u003c/code> after \u003ccode>errorCollator\u003c/code> calls \u003ccode>Stop\u003c/code>","issue_url":"https://github.com/gohugoio/hugo/issues/15449","pr":15450,"pr_url":"https://github.com/gohugoio/hugo/pull/15450","one_line":"","solve_min":123,"tests":{"passed":2389,"skipped":5,"total":2437,"new_failures":0},"ours":{"a":56,"d":6},"merged":{"a":60,"d":2},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches apply the identical root-cause fix: the walker's send becomes `case pages \u003c- p:` inside the select on `s.h.Done()`, so the walk can always exit after `errorCollator` calls `Stop`, and `renderPages` reaches `close(pages)`, `wg.Wait()` and `\u003c-errs`. Independent tests confirm both resolve the hang (both FAIL-ASSERT on base, PASS on A and B), so correctness on the reported scenario is equal.\n\nPatch B goes slightly further in ways the issue itself points at and that reduce risk rather than add it. It buffers `errs` (the issue's own suggestion) so the collator can never block on its final send. More importantly, it fixes the existing early return on `w.Walk` error: on base and on Patch A, a walk error returns before `close(pages)`/`wg.Wait()`, leaving the `pageRenderer` goroutines parked on `\u003c-pages` and the collator parked on `errs` forever. The issue explicitly warns about exactly this class of early return. Patch B's restructuring (capture `walkErr`, always close/wait/drain, then return `walkErr` first) is small, easy to reason about, and preserves the error precedence. This is the kind of edge-case error handling the craft criterion asks for, not unrelated churn.\n\nTests are near-equivalent: same reproducer (50 pages, GOMAXPROCS=1, NUMWORKERMULTIPLIER=2, 10 iterations with a timeout), both would fail before and pass after. Patch B additionally asserts the collated error mentions the layout path, slightly strengthening the check that errors are actually reported, and lives in the existing build-errors test file next to related tests, with a comment explaining the regression. Patch A creates a new file and uses a tighter 10s timeout, which is marginally more prone to false failures on slow CI. Both share the same minor hazard of mutating process-global GOMAXPROCS in a package with parallel tests, so that is a wash.\n\nPatch B also adds an explanatory comment at the select explaining why the send must select on Done, which helps future readers. Net: equal on the core fix, B better on edge handling and craft with no added risk."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15452","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15452/","title":"Make emojify return a string","titleHtml":"Make emojify return a string","issue_url":"https://github.com/gohugoio/hugo/issues/15452","pr":15454,"pr_url":"https://github.com/gohugoio/hugo/pull/15454","one_line":"","solve_min":9,"tests":{"passed":42,"skipped":0,"total":42,"new_failures":0},"ours":{"a":29,"d":5},"merged":{"a":6,"d":5},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches make the identical core change in tpl/transform/transform.go: Emojify now returns string instead of template.HTML, so output flows through html/template's contextual escaping, and both update the existing unit-test expectations accordingly. The independent tests confirm both resolve the issue (both failing base tests pass under A and B). The differences are in tests, docs, and scope. Patch A adds an integration test (TestEmojifyEscapesUntrustedInput) that exercises the exact scenario in the issue — an untrusted title with a script tag piped through transform.Emojify and the emojify alias — asserting it is escaped while emoji replacement still works, and that explicit safeHTML still produces raw markup. That test would fail before the change and pass after, which is exactly what criterion 2 asks for. Patch B adds no new behavioral test; its only test change beyond the type update is a cosmetic reformatting of an unrelated Markdownify assertion, which is pure churn. Patch A also updates the documented returnType in the Emojify docs page from template.HTML to string; the issue explicitly notes the return type is 'clearly documented', so leaving the docs stale (as B does) would leave documentation contradicting the new behavior. On scope, A's extras are directly tied to the ask, while B's extra is unrelated noise. A is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15462","outcome":"tied","href":"/backtests/hugo/run-20261105-225610/15462/","title":"Fix some Plainify issues","titleHtml":"Fix some Plainify issues","issue_url":"https://github.com/gohugoio/hugo/issues/15462","pr":15464,"pr_url":"https://github.com/gohugoio/hugo/pull/15464","one_line":"","solve_min":38,"tests":{"passed":1779,"skipped":3,"total":1789,"new_failures":0},"ours":{"a":100,"d":23},"merged":{"a":427,"d":154},"has_patch":true,"votes":[{"seat":null,"vote":"tie","patch_a":"theirs","reasoning":"Both patches fix the reported `\u003ctextarea>\u003cb>x\u003c/b>\u003c/textarea>` -> `x` case and pass all five independent tests, so the decision rests on robustness, scope, and risk.\n\nPatch B replaces the simplistic stripTags with golang.org/x/net/html's spec-compliant tokenizer, clearing the raw-text flag for everything except script/style so tags inside textarea/title/noscript are tokenized and stripped while script/style bodies are dropped. This directly addresses the issue's ask to make stripping 'more robust' by delegating tokenization (quoted attributes containing '>', comments, bogus comments, doctype, CDATA, case-insensitive names, '\u003c' that isn't a tag) to a well-exercised library rather than hand-written code. The change is confined to StripHTML, keeps the existing '\\n'->space and `\u003cbr>`/`\u003c/p>`->newline semantics and whitespace collapsing, and adds targeted tests in both template_test.go and the Plainify tests. Its only notable gap is a self-closing `\u003cscript/>` leaving the tokenizer in raw-text mode, which degrades gracefully (the following text is still emitted).\n\nPatch A hand-rolls a new hhtml scanner, which is well tested and allocation-free, but it goes well beyond the ask: it refactors the unrelated summary-balancing scanner in page_markup.go to use the new package, deletes htmltemplate.StripTags, and introduces a new, unrequested output change (inserting a space between adjacent block elements, so `\u003ch2>Title\u003c/h2>\u003cdiv>Text\u003c/div>` now yields 'Title Text' instead of 'TitleText'). That last change alters Plainify output for existing sites and is not something the issue asked for. The custom scanner also carries the usual hand-parser edge risks (e.g. `\u003c!-->` is treated as an unterminated comment and swallows content until the next `-->`). A's benchmark and performance focus are nice but the issue explicitly trades 'simple/fast' for 'more robust'.\n\nOn correctness both resolve the root cause; on tests both are adequate (A's are broader, B's cover Plainify directly); on scope B is tightly focused while A's broader redesign and behavior change add risk; on craft both are clean. B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15467","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15467/","title":"images.Overlay and images.Mask output name changes depending on whether the overlaid image came from the file cache","titleHtml":"images.Overlay and images.Mask output name changes depending on whether the overlaid image came from the file cache","issue_url":"https://github.com/gohugoio/hugo/issues/15467","pr":15468,"pr_url":"https://github.com/gohugoio/hugo/pull/15468","one_line":"","solve_min":103,"tests":{"passed":1119,"skipped":2,"total":1155,"new_failures":0},"ours":{"a":77,"d":0},"merged":{"a":28,"d":0},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches apply the identical root-cause fix: setting sourceFilenameIsHash(true) on the create path of ImageCache.getOrCreate so a processed image's Key() is the same whether it was built fresh or read from the file cache. Both pass all four independent stability tests (overlay, mask, not-processed-twice, cold vs warm cache). The difference is the side effect the issue explicitly warned about: sourceFilenameIsHash also gates Publish(), which skips writing when the target already exists. With Patch A, a resources.Copy of a processed image clones that flag into a resource whose target path is user-chosen and not a content hash, so after the source changes the copy is never republished. The independent test TestBtJudgeCopyOfProcessedImageRepublished passes on base and on B but fails on A, confirming A introduces a real regression in production behaviour. Patch B anticipates this by resetting the flag in genericResource.cloneTo with a clear comment, and adds a dedicated test for it alongside a 3-build stability test that also asserts the resource cache file count. B's tests are more thorough (exercise overlay, mask, key format, file count, and the copy regression); A's single test is adequate but narrower. Scope-wise B's extra cloneTo change is a necessary companion to the fix rather than unrelated churn. B is the better patch on correctness and tests."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15481","outcome":"won","href":"/backtests/hugo/run-20261105-225610/15481/","title":"js.Build: browser:false modules with extensionless require fail with lstat in v0.168.0","titleHtml":"js.Build: browser:false modules with extensionless require fail with lstat in v0.168.0","issue_url":"https://github.com/gohugoio/hugo/issues/15481","pr":15483,"pr_url":"https://github.com/gohugoio/hugo/pull/15483","one_line":"","solve_min":24,"tests":{"passed":1480,"skipped":1,"total":1518,"new_failures":0},"ours":{"a":65,"d":0},"merged":{"a":44,"d":1},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches fix the reported failure and pass all three independent tests, so the decision rests on where the fix lives and on test quality.\n\nPatch A keeps the fix local to the esbuild OnLoad hook that introduced the regression: it Lstats the path first, and when the path does not exist it returns an empty OnLoadResult so esbuild falls through to its own handling (the disabled-module stub, or its normal 'Could not resolve' error for genuinely missing files). CheckReadPath keeps its strict contract, so any other in-process caller still gets a hard error for nonexistent or dangling paths. Its test is also stronger: it covers the extensionless case, the explicit-extension control, asserts the excluded content is absent, and adds a negative case confirming a truly missing require still fails. Minor nit: the extra Lstat per loaded file is a small cost, and an import of strings is assumed present.\n\nPatch B instead relaxes the shared security primitive CheckReadPath so any nonexistent path passes, flipping an existing hexec unit-test expectation to do so. The sentinel-error trick to avoid caching is correct but adds subtlety, and it widens the behavioural change beyond the esbuild hook (e.g. a dangling symlink now passes the boundary check rather than erroring). Its integration test covers only the extensionless case with no negative or control case. The semantics B chooses are defensible, but A resolves the issue with less change to a security-relevant contract and with more thorough tests, so A is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15484","outcome":"lost","href":"/backtests/hugo/run-20261105-225610/15484/","title":"Possible issue with baseof.html renames on macos","titleHtml":"Possible issue with baseof.html renames on macos","issue_url":"https://github.com/gohugoio/hugo/issues/15484","pr":15494,"pr_url":"https://github.com/gohugoio/hugo/pull/15494","one_line":"","solve_min":135,"tests":{"passed":2403,"skipped":5,"total":2451,"new_failures":0},"ours":{"a":70,"d":4},"merged":{"a":30,"d":5},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches identify the same root cause: `tmplAdded` was declared once outside the per-file loop, so the temp file (`baseof.html.tmp.*`, absent from the template store) flipped it to true and the flag leaked into the subsequent `baseof.html` entry, which was then treated as a newly added template instead of a changed one. Both make the decision per file, and the independent tests confirm all three scenarios go from FAIL-ASSERT on base to PASS on both patches, so correctness on the reported issue is equal. Patch B is the cleaner expression of that fix: it simply collapses the two ifs into one per-file condition, with no other behavioural change. Patch A additionally ANDs in a second lookup, `HasTemplate(pathInfo.Path())`, justified by a comment about language-suffixed templates. That addition is not asked for by the issue, and its two operands are in different forms (one is `Unnormalized().TrimLeadingSlash().PathNoLang()`, the other is the normalized path with its leading slash), so it is unclear from the diff whether the second lookup ever matches; its accompanying `TestRebuildEditBaseofWithLang` would very likely pass on base too, since a template wrongly flagged as 'added' still triggers a coarse rebuild that renders the edit. The extra condition therefore obscures the actual fix without demonstrated benefit. On tests, A's `TestRebuildAddTemplateAndEditBaseofSameBuild` is a genuinely good regression test of the flag-leak root cause independent of temp files, and its atomic-save test models the macOS create-then-remove sequence; B's single test more directly reproduces the editor behaviour the issue describes (write temp, rename into place) and would fail on base. A has somewhat stronger test coverage, but B's tighter scope and clearer, risk-free change outweigh that for an issue whose fix is a one-variable scoping error. B wins narrowly."}],"counted":false,"panel":true,"judge_tests":null,"error":""}]}</script>
   </main>
   <footer>
     <div class="row">
@@ -72,17 +183,235 @@
   </footer>
 </div>
 <script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('rp-data').textContent);
+  var T = D.tickets, byN = {};
+  T.forEach(function (t) { byN[t.n] = t; });
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+
+  function count(t) {
+    var v = { ours: 0, theirs: 0, tie: 0 };
+    t.votes.forEach(function (j) { v[j.vote]++; });
+    return v;
+  }
+  function consensus(t) {
+    if (t.outcome === 'nj') return { long: 'Not judged', cls: 'nj' };
+    var v = count(t), N = t.votes.length;
+    if (!t.counted) return { long: { won: 'The judges preferred Sudo', lost: 'The judges preferred your engineer’s fix', tied: 'The judges split evenly' }[t.outcome], cls: t.outcome };
+    if (N === 1) return { long: { won: 'The judge preferred Sudo', lost: 'The judge preferred your engineer’s fix', tied: 'The judge rated both fixes equally good' }[t.outcome], cls: t.outcome };
+    if (t.outcome === 'won') return { long: v.ours + '/' + N + ' judges preferred Sudo', cls: 'won' };
+    if (t.outcome === 'lost') return { long: v.theirs + '/' + N + ' judges preferred your engineer’s fix', cls: 'lost' };
+    if (v.ours === v.theirs && v.tie === 0) return { long: 'Split ' + v.ours + '–' + v.theirs + ': judges disagreed', cls: 'tied' };
+    return { long: v.tie + '/' + N + ' judges called it a tie', cls: 'tied' };
+  }
+  function tally(v) {
+    var p = [];
+    if (v.ours) p.push(v.ours + ' Sudo');
+    if (v.tie) p.push(v.tie + ' tie');
+    if (v.theirs) p.push(v.theirs + ' engineer');
+    return p.join(' · ');
+  }
+  function dots(t) {
+    var v = count(t), h = '', i;
+    for (i = 0; i < v.ours; i++) h += '<i class="c-ours"></i>';
+    for (i = 0; i < v.tie; i++) h += '<i class="c-tie"></i>';
+    for (i = 0; i < v.theirs; i++) h += '<i class="c-theirs"></i>';
+    return '<span class="rp-dots" aria-label="' + esc(tally(v)) + '">' + h + '</span>';
+  }
+
+  // ---------- filters ----------
+  var tilesEl = $('rp-tiles'), filtersEl = $('rp-filters');
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var f = b.getAttribute('data-f');
+    Array.prototype.forEach.call(filtersEl.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    Array.prototype.forEach.call(tilesEl.children, function (tile) { tile.hidden = f !== 'all' && !tile.classList.contains(f); });
   });
+  tilesEl.addEventListener('click', function (e) {
+    var a = e.target.closest('.rp-tile');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(a.getAttribute('data-n'), a);
+  });
+
+  // ---------- drawer ----------
+  var navOrder = T.map(function (t) { return t.n; });
+  var cur = null, lastFocus = null, tab = 'ours', patchCache = {};
+  var drawer = $('rp-drawer'), scrim = $('rp-scrim');
+
+  function diffHtml(src) {
+    if (!src || !String(src).trim()) return '<pre class="diff"><span class="empty">No patch was produced.</span></pre>';
+    var out = [], shown = false;
+    String(src).replace(/\r\n?/g, '\n').split('\n').forEach(function (l) {
+      if (l.indexOf('diff --git') === 0) { var m = l.match(/ b\/(.+)$/); out.push('<span class="f">' + esc(m ? m[1] : l) + '</span>'); shown = true; return; }
+      if (l.indexOf('+++') === 0) { if (!shown) out.push('<span class="f">' + esc(l.replace(/^\+\+\+\s+(b\/)?/, '')) + '</span>'); shown = false; return; }
+      if (l.indexOf('---') === 0) return;
+      if (l.indexOf('index ') === 0 || /^(new|deleted) file mode/.test(l) || /^(similarity|rename|copy) /.test(l) || /^(old|new) mode/.test(l)) { out.push('<span class="h">' + esc(l) + '</span>'); return; }
+      var c = l.indexOf('@@') === 0 || l.charAt(0) === '\\' ? 'h' : l.charAt(0) === '+' ? 'a' : l.charAt(0) === '-' ? 'r' : 'c';
+      if (!l && !out.length) return;
+      out.push('<span class="' + c + '">' + esc(l || ' ') + '</span>');
+    });
+    return '<pre class="diff">' + out.join('') + '</pre>';
+  }
+  function solveCell(t) {
+    return '<div><div class="sk">Solve time</div><div class="sv">' + (t.solve_min != null ? t.solve_min + ' min' : '—') + '</div><div class="sd">no human involved</div></div>';
+  }
+  function testsCell(t) {
+    var x = t.tests;
+    if (!x) return '<div><div class="sk">Test suite</div><div class="sv">Not run</div><div class="sd">the harness didn’t reach the tests</div></div>';
+    var nf = x.new_failures;
+    return '<div><div class="sk">Test suite</div><div class="sv ' + (nf ? 'badc' : 'okc') + '">' + (nf ? nf + ' new failure' + (nf > 1 ? 's' : '') : 'No new failures') + '</div>' +
+      '<div class="sd">' + fmt(x.passed) + ' passed · ' + fmt(x.skipped) + ' skipped · ' + fmt(x.total) + ' total</div></div>';
+  }
+  function paras(text) {
+    return String(text).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join('');
+  }
+  var VOTE = { ours: 'Preferred Sudo', theirs: 'Preferred engineer', tie: 'Tie' };
+  function judgeCard(j, i, t) {
+    var first = String(j.reasoning).split(/(?<=\.)\s/)[0];
+    var who = j.seat != null ? 'Judge ' + j.seat : 'Judge';
+    var map = 'Saw Sudo’s fix as Patch ' + (j.patch_a === 'ours' ? 'A' : 'B') + ' and your engineer’s as Patch ' + (j.patch_a === 'ours' ? 'B' : 'A') + '.';
+    return '<details class="rp-judge ' + j.vote + '"' + (i === 0 ? ' open' : '') + '><summary>' +
+      '<span class="jn">' + who + '</span><span class="rp-pill ' + j.vote + '">' + VOTE[j.vote] + '</span>' +
+      '<span class="jx">' + esc(first) + '</span></summary>' +
+      '<div class="jb"><p class="map">' + esc(map) + '</p>' + paras(j.reasoning) + '</div></details>';
+  }
+  function judgesHead(t) {
+    var N = t.votes.length;
+    if (!t.counted) return 'One judge’s reasoning';
+    if (N === 1) return 'The judge';
+    if (N === 4) return 'The four judges';
+    return 'The ' + N + ' judges';
+  }
+  function judgesNote(t) {
+    if (!t.counted) return 'Four judges ruled on this ticket and the verdict is their vote. The seat-by-seat votes for this run were not kept, so only the reasoning published with the verdict is shown. Patches were labelled A and B in random order; reasoning is shown verbatim.';
+    if (t.votes.length === 1) return 'The judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+    return 'Each judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+  }
+  function render() {
+    var t = byN[cur], c = consensus(t), idx = navOrder.indexOf(cur);
+    $('rp-d-pos').textContent = (idx + 1) + ' of ' + navOrder.length;
+    $('rp-d-prev').disabled = idx <= 0; $('rp-d-next').disabled = idx >= navOrder.length - 1;
+    var h = '<div class="rp-dmeta">' +
+      (t.issue_url ? '<a href="' + esc(t.issue_url) + '" target="_blank" rel="noopener">#' + esc(t.n) + ' on GitHub ↗</a>' : '') +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Merged PR #' + esc(t.pr) + ' ↗</a>' : '') +
+      '<a href="' + esc(t.href) + '">Ticket page</a></div>' +
+      '<h2 class="rp-dtitle" id="rp-d-title">' + t.titleHtml + '</h2>';
+    if (t.outcome === 'nj') {
+      h += '<div class="rp-consensus nj"><div class="row"><span class="big nj">Not judged</span></div><p>' + esc(t.error) + '</p></div>' +
+        '<p class="rp-njbox">Tickets the harness couldn’t finish are counted as errors in the run total, not as losses.</p>';
+      $('rp-d-body').innerHTML = h; return;
+    }
+    var v = count(t);
+    h += '<div class="rp-consensus ' + c.cls + '"><div class="row"><span class="big ' + c.cls + '">' + esc(c.long) + '</span>' +
+      (t.counted ? dots(t) + '<span class="tally">' + esc(tally(v)) + '</span>' : '') + '</div>' +
+      (t.one_line ? '<p>' + esc(t.one_line) + '</p>' : '') + '</div>';
+    h += '<div class="rp-stats">' + solveCell(t) + testsCell(t) +
+      '<div><div class="sk">Sudo’s patch</div><div class="sv"><span class="a">+' + fmt(t.ours.a) + '</span> <span class="r">−' + fmt(t.ours.d) + '</span></div><div class="sd">lines changed</div></div>' +
+      '<div><div class="sk">Engineer’s patch</div><div class="sv"><span class="a">+' + fmt(t.merged.a) + '</span> <span class="r">−' + fmt(t.merged.d) + '</span></div><div class="sd">' +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">PR #' + esc(t.pr) + '</a>' : 'lines changed') + '</div></div></div>';
+    if (t.votes.length) {
+      h += '<div class="rp-dsec"><h3><span>' + judgesHead(t) + '</span>' + (t.votes.length > 1 ? '<button type="button" id="rp-d-expand">Expand all</button>' : '') + '</h3><div class="rp-judges">' +
+        t.votes.map(function (j, i) { return judgeCard(j, i, t); }).join('') + '</div>' +
+        '<p class="rp-explain">' + judgesNote(t) + '</p></div>';
+    }
+    h += '<div class="rp-dsec"><div class="rp-tabs" role="tablist" aria-label="Patches">' +
+      tabBtn('ours', 'Sudo’s patch', '+' + t.ours.a + ' −' + t.ours.d) +
+      tabBtn('theirs', 'Engineer’s patch', '+' + t.merged.a + ' −' + t.merged.d) +
+      '</div><div class="rp-tabpanel" role="tabpanel" id="rp-d-panel"></div></div>';
+    if (t.judge_tests) h += '<div class="rp-dsec"><h3><span>Judge tests</span><span>' + t.judge_tests.length + '</span></h3>' + judgeTestsHtml(t.judge_tests) + '</div>';
+    $('rp-d-body').innerHTML = h;
+    renderTab();
+    var ex = $('rp-d-expand');
+    if (ex) ex.addEventListener('click', function () {
+      var ds = drawer.querySelectorAll('.rp-judge'), all = Array.prototype.every.call(ds, function (d) { return d.open; });
+      Array.prototype.forEach.call(ds, function (d) { d.open = !all; });
+      this.textContent = all ? 'Expand all' : 'Collapse all';
+    });
+    drawer.querySelector('.rp-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { tab = b.getAttribute('data-tab'); renderTab(); } });
+  }
+  function tabBtn(id, label, n) { return '<button type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + label + '<small>' + esc(n) + '</small></button>'; }
+  function renderTab() {
+    var t = byN[cur], n = cur;
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    var head = tab === 'ours'
+      ? '<div class="rp-ph"><span>Written blind from the issue, without seeing the merged fix.</span></div>'
+      : '<div class="rp-ph"><span>The fix the maintainers merged.</span>' + (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Open PR #' + esc(t.pr) + ' on GitHub ↗</a>' : '') + '</div>';
+    var p = patchCache[n];
+    if (!p) {
+      $('rp-d-panel').innerHTML = head + '<p class="rp-explain">Loading the patch…</p>';
+      fetch(t.href + 'patches.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) {
+        patchCache[n] = x; if (cur === n) renderTab();
+      }).catch(function () {
+        if (cur === n) $('rp-d-panel').innerHTML = head + '<p class="rp-explain">The patch didn’t load. <a href="' + esc(t.href) + '">Open the ticket page</a> to see both patches.</p>';
+      });
+      return;
+    }
+    $('rp-d-panel').innerHTML = head + diffHtml(tab === 'ours' ? p.ours : p.merged);
+  }
+  function status(s) { s = String(s || ''); return /^PASS/.test(s) ? 'PASS' : s ? 'FAIL' : 'NONE'; }
+  function judgeTestsHtml(jt) {
+    return '<p class="rp-ph"><span>A separate agent wrote these tests from the issue alone, then ran them on the original code (base) and on both patches. Judges saw the results.</span></p>' +
+      (jt.length ? '<table class="rp-jt"><thead><tr><th>Test</th><th class="c">Base</th><th class="c">Sudo</th><th class="c">Engineer</th></tr></thead><tbody>' +
+        jt.map(function (x) {
+          return '<tr><td class="n" title="' + esc(x.scenario) + '">' + esc(x.name) + '</td>' + ['base', 'ours', 'theirs'].map(function (k, i) {
+            var s = status(x[k]);
+            return '<td class="c" data-l="' + ['Base', 'Sudo', 'Engineer'][i] + '"><span class="rp-pill ' + s + '" title="' + esc(x[k] || 'not run') + '">' + (s === 'NONE' ? '—' : s) + '</span></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table>' : '<p class="rp-explain">No judge tests for this ticket.</p>');
+  }
+
+  function open(n, from) {
+    if (!byN[n]) return;
+    var wasOpen = !!cur;
+    cur = n; tab = 'ours';
+    if (!wasOpen) lastFocus = from || document.activeElement;
+    render();
+    $('rp-d-body').scrollTop = 0;
+    drawer.classList.add('on'); scrim.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('rp-locked');
+    if (!wasOpen) drawer.focus();
+    try { history.replaceState(null, '', '#' + n); } catch (e) {}
+  }
+  function close() {
+    if (!cur) return;
+    cur = null;
+    drawer.classList.remove('on'); scrim.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('rp-locked');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function step(d) {
+    if (!cur) return;
+    var i = navOrder.indexOf(cur) + d;
+    if (i >= 0 && i < navOrder.length) open(navOrder[i]);
+  }
+  $('rp-d-close').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  $('rp-d-prev').addEventListener('click', function () { step(-1); });
+  $('rp-d-next').addEventListener('click', function () { step(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!cur) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+    } else if (e.key === 'Tab') {
+      var f = drawer.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === drawer)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var h0 = decodeURIComponent(location.hash.slice(1));
+  if (byN[h0]) open(h0);
 })();
 </script>
 </body>

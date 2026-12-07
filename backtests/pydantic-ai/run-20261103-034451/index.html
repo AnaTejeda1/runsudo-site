@@ -12,6 +12,132 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<style>
+body.rp-locked{overflow:hidden}
+.rp-sec{padding:28px 0 0}
+.bt section.rp-sec{padding:28px 0 0}
+.rp-sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 16px;margin:0 0 16px}
+.bt .rp-sechead h2{font-size:clamp(22px,2.3vw,28px);letter-spacing:-.02em;font-weight:600;line-height:1.2;margin:0}
+.rp-secnote{color:var(--muted);font-size:14px;margin:6px 0 0}
+.rp-filters{display:flex;flex-wrap:wrap;gap:6px}
+html:not(.js) .rp-filters{display:none}
+.rp-filters button{background:#0d0d0d;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.rp-filters button[aria-pressed="true"]{color:var(--fg);border-color:#555}
+
+.rp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+@media (max-width:420px){.rp-tiles{grid-template-columns:1fr 1fr;gap:8px}}
+.bt a.rp-tile{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;border:0;border-radius:10px;padding:12px 12px 11px;cursor:pointer;min-height:118px;transition:transform .12s,opacity .2s,box-shadow .12s;text-decoration:none}
+.bt a.rp-tile:hover{transform:translateY(-2px)}
+.rp-tile[hidden]{display:none!important}
+.bt a.rp-tile.won{background:var(--good);color:#0b1a11}
+.bt a.rp-tile.tied{background:var(--tie);color:#14102a}
+.bt a.rp-tile.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.bt a.rp-tile.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555;color:var(--par)}
+.rp-tile .tk{font-family:var(--mono);font-size:12px;font-weight:600;opacity:.85;display:flex;justify-content:space-between;gap:6px}
+.rp-tile .tt{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;overflow-wrap:anywhere}
+.rp-tile .tt code{font-family:var(--mono);font-size:.92em}
+.rp-tile.lost .tt{color:#f6d0cc}
+.rp-tile.nj .tt{color:#d6d6d6}
+.rp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:420px){.bt a.rp-tile{min-height:104px;padding:10px}.rp-tile .tt{font-size:13px}}
+.rp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.rp-legend span{display:inline-flex;align-items:center;gap:7px}
+.rp-legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.rp-legend .sw.won{background:var(--good)} .rp-legend .sw.tied{background:var(--tie)} .rp-legend .sw.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad)} .rp-legend .sw.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555}
+
+.rp-dots{display:inline-flex;gap:3px}
+.rp-dots i{width:12px;height:12px;border-radius:50%;display:block}
+.rp-dots i.c-ours{background:var(--good)} .rp-dots i.c-theirs{background:var(--bad)} .rp-dots i.c-tie{background:var(--tie)}
+
+.rp-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.rp-scrim.on{opacity:1;pointer-events:auto}
+.rp-drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,92vw);background:#0c0c0c;border-left:1px solid #2e2e2e;z-index:41;transform:translateX(102%);visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .24s;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.5);font-size:16px;line-height:1.55}
+.rp-drawer.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+@media (max-width:700px){.rp-drawer{width:100vw;border-left:0}}
+@media (prefers-reduced-motion:reduce){.rp-drawer,.rp-scrim,.bt a.rp-tile{transition:none}}
+.rp-drawer:focus{outline:none}
+.rp-dbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.rp-dbar .pos{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:auto}
+.rp-dbar .kbdhint{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rp-dbar .kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid #2e2e2e;border-radius:4px;padding:0 5px;margin-left:4px}
+@media (max-width:560px){.rp-dbar .kbdhint{display:none}}
+.rp-ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2e2e2e;background:#0d0d0d;border-radius:8px;cursor:pointer;color:var(--fg);padding:0}
+.rp-ibtn:hover{border-color:#4a4a4a}
+.rp-ibtn:disabled{opacity:.35;cursor:default}
+.rp-ibtn svg{width:16px;height:16px}
+.rp-dbody{overflow-y:auto;overflow-x:hidden;padding:22px 24px 40px;flex:1;overscroll-behavior:contain}
+@media (max-width:560px){.rp-dbody{padding:18px 16px 40px}}
+.rp-dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.rp-dmeta a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-dmeta a:hover{text-decoration-color:var(--fg)}
+.bt .rp-dtitle{font-size:clamp(21px,2.6vw,26px);line-height:1.22;letter-spacing:-.02em;font-weight:600;margin:10px 0 0;overflow-wrap:anywhere;max-width:none}
+.rp-dtitle code{font-family:var(--mono);font-size:.88em}
+.rp-consensus{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0d0d0d;border-top:3px solid var(--line)}
+.rp-consensus.won{border-top-color:var(--good)} .rp-consensus.tied{border-top-color:var(--tie)} .rp-consensus.lost{border-top-color:var(--bad)} .rp-consensus.nj{border-top-color:#777}
+.rp-consensus .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rp-consensus .big{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.rp-consensus .big.won{color:var(--good)} .rp-consensus .big.tied{color:var(--tie)} .rp-consensus .big.lost{color:var(--bad)} .rp-consensus .big.nj{color:var(--par)}
+.rp-consensus .tally{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rp-consensus p{margin:10px 0 0;font-size:15px;color:#dcdcdc}
+.rp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:nowrap}
+.rp-pill.ours{background:var(--good-bg);color:var(--good)} .rp-pill.theirs{background:var(--bad-bg);color:var(--bad)} .rp-pill.tie{background:var(--tie-bg);color:var(--tie)}
+.rp-pill.PASS{background:var(--good-bg);color:var(--good)} .rp-pill.FAIL{background:var(--bad-bg);color:var(--bad)} .rp-pill.NONE{background:var(--par-bg);color:var(--par)}
+
+.rp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.rp-stats>div{background:#0d0d0d;padding:12px 14px;min-width:0}
+.rp-stats .sk{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rp-stats .sv{font-size:17px;font-weight:600;margin-top:3px;letter-spacing:-.01em}
+.rp-stats .sd{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-top:2px;overflow-wrap:anywhere}
+.rp-stats .sd a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .a{color:var(--add)} .rp-drawer .r{color:var(--del)}
+.rp-stats .sv.okc{color:var(--good)} .rp-stats .sv.badc{color:var(--bad)}
+@media (max-width:640px){.rp-stats{grid-template-columns:1fr 1fr}}
+
+.rp-dsec{margin-top:30px}
+.rp-dsec h3{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rp-dsec h3 button{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
+.rp-dsec h3 button:hover{color:var(--fg)}
+.rp-judges{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rp-judge{min-width:0;border:1px solid var(--line);border-radius:10px;background:#0d0d0d;border-left:3px solid var(--line)}
+.rp-judge.ours{border-left-color:var(--good)} .rp-judge.theirs{border-left-color:var(--bad)} .rp-judge.tie{border-left-color:var(--tie)}
+.rp-judge summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:11px 14px}
+.rp-judge summary::-webkit-details-marker{display:none}
+.rp-judge summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.rp-judge[open] summary::before{transform:rotate(45deg)}
+.rp-judge .jn{font-weight:600;font-size:14.5px}
+.rp-judge .jx{margin-left:auto;font-size:13px;color:var(--muted);flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.rp-judge[open] .jx{display:none}
+@media (max-width:560px){.rp-judge .jx{display:none}}
+.rp-judge .jb{padding:0 16px 14px 34px;font-size:15px;line-height:1.62;color:#e4e4e4}
+.rp-judge .jb p{margin:0 0 10px}
+.rp-judge .jb p:last-child{margin:0}
+.rp-judge .map{font-size:12.5px;color:var(--muted);margin:0 0 10px;font-family:var(--mono)}
+@media (max-width:560px){.rp-judge .jb{padding:0 14px 14px 14px}}
+
+.rp-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.rp-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.rp-tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.rp-tabs button small{font-family:var(--mono);font-size:11.5px;margin-left:6px}
+.rp-tabpanel{padding-top:14px}
+.rp-ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.rp-ph a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .diff{border:1px solid var(--line);border-radius:10px;background:#0d0d0d;max-height:520px}
+.rp-drawer .diff .a{color:var(--add);background:var(--add-bg)} .rp-drawer .diff .r{color:var(--del);background:var(--del-bg)}
+.rp-jt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rp-jt th{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rp-jt td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rp-jt td.n{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.rp-jt td.c,.rp-jt th.c{text-align:center;white-space:nowrap}
+@media (max-width:560px){
+  .rp-jt thead{display:none}
+  .rp-jt tr{display:grid;grid-template-columns:repeat(3,auto);gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);justify-content:start}
+  .rp-jt td{border:0;padding:0}
+  .rp-jt td.n{grid-column:1/-1}
+  .rp-jt td.c::before{content:attr(data-l) " ";font-family:var(--mono);font-size:11px;color:var(--muted)}
+}
+.rp-explain{font-size:13px;color:var(--muted);margin:12px 0 0}
+.rp-njbox{margin-top:20px;font-size:15px;color:var(--muted)}
+</style>
 </head>
 <body class="bt">
 <div class="wrap">
@@ -23,46 +149,31 @@
 
 <p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/pydantic-ai/">pydantic-ai</a><span aria-hidden="true">/</span><span aria-current="page">run-20261103-034451</span></p>
 <h1>pydantic/pydantic-ai</h1>
-<p class="lead">Agent framework for building production-grade applications with generative AI.</p>
-<div class="card summary">
-  <p class="k">This run · 3 Nov 2026 · <span class="runid">run-20261103-034451</span></p>
-  <p class="big">90%<small>judged better than the merged fix</small></p>
-  <p class="sub">9 of 10 tickets. 10 issues fixed by one maintainer, shared by link.</p>
-  <div class="bar" role="img" aria-label="9 better, 0 par, 0 worse, 1 error"><span class="b-better" style="width:90%"></span><span class="b-error" style="width:10%"></span></div>
-  <div class="counts"><span class="better"><i></i>9 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>0 worse</span><span class="error"><i></i>1 error</span></div>
-</div>
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-<details class="run" id="run-20261103-034451" open>
-  <summary>
-    <span class="date">3 Nov 2026<span class="runid">run-20261103-034451</span></span>
-    <span class="bars"><div class="bar thin" role="img" aria-label="9 better, 0 par, 0 worse, 1 error"><span class="b-better" style="width:90%"></span><span class="b-error" style="width:10%"></span></div><span class="counts"><span class="better">9 better</span><span class="par">0 par</span><span class="worse">0 worse</span><span class="error">1 error</span></span></span>
-    <span class="notes">10 issues fixed by one maintainer, shared by link</span>
-    <span class="meta">10 tickets · <a href="/backtests/pydantic-ai/run-20261103-034451/">permalink</a></span>
-  </summary>
-  <div class="runbody">
-<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 10</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 9</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 0</button><button type="button" class="error" data-filter="error" aria-pressed="false">Error 1</button></div>
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-<tr class="link" data-verdict="error"><td class="id">#6613</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/6613/">MCP Apps (SEP-1865) client support: tool-result <code>_meta</code>, resource <code>mimeType</code>/<code>_meta</code>, and <code>capabilities.extensions</code> are dropped</a></td><td><span class="pill error">Error</span></td><td class="num">0 / 256</td><td class="tests"><span class="muted">Not run</span></td></tr>
-<tr class="link" data-verdict="better"><td class="id">#7315</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/7315/">OpenAI strict mode: <code>prefixItems</code> (tuple fields) is marked strict-compatible but is rejected; <code>minLength</code>/<code>maxLength</code> are marked incompatible but are accepted</a></td><td><span class="pill better">Better</span></td><td class="num">392 / 2,703</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#8574</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/8574/"><code>VercelAIAdapter.dump_messages</code> emits <code>providerMetadata: null</code> instead of omitting it — breaks AI SDK <code>validateUIMessage</code>s</a></td><td><span class="pill better">Better</span></td><td class="num">291 / 212</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#8673</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/8673/"><code>import pydantic_ai.models</code> fails on Pyodide: <code>_http.py</code> imports <code>httpcore2</code>, which <code>httpx2&gt;=2.10</code> does not install on emscripten</a></td><td><span class="pill better">Better</span></td><td class="num">41 / 42</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#10119</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/10119/"><code>pydantic_ai.agent.__all__</code> advertises <code>RealtimeEvent</code>, which cannot be imported at runtime</a></td><td><span class="pill better">Better</span></td><td class="num">43 / 19</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#10296</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/10296/">MistralModel fails to import with mistralai&gt;=3: No module named &#39;httpx&#39;</a></td><td><span class="pill better">Better</span></td><td class="num">46 / 80</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#10611</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/10611/"><code>SetToolMetadata(background=...)</code> has no effect on <code>BackgroundTools</code></a></td><td><span class="pill better">Better</span></td><td class="num">206 / 82</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#10667</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/10667/">Early exit from <code>node.stream()</code> leaves <code>AgentStream</code>&#39;s inner generators (<code>_events_iter</code>, <code>_model_events</code>) to the garbage collector</a></td><td><span class="pill better">Better</span></td><td class="num">195 / 136</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#10796</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/10796/"><code>CodeMode</code>: &quot;do not redefine or import them&quot; leads models to skip import asyncio before <code>asyncio.gather</code></a></td><td><span class="pill better">Better</span></td><td class="num">12 / 26</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#11828</td><td class="title"><a href="/backtests/pydantic-ai/run-20261103-034451/11828/">Automatic Claude native output exposes Decimal schema incompatibility without Pydantic version guidance</a></td><td><span class="pill better">Better</span></td><td class="num">168 / 160</td><td class="tests">No new failures</td></tr>
-    </tbody>
-  </table></div>
-  
+<section class="rp-sec" aria-labelledby="rp-grid-h">
+  <div class="rp-sechead">
+    <div style="flex:1 1 100%"><h2 id="rp-grid-h">Every judged ticket</h2><p class="rp-secnote">One tile per ticket. Click any tile for the judges’ verdict, both patches and the tests.</p></div>
+    <div class="rp-filters" id="rp-filters" role="group" aria-label="Filter tiles"><button type="button" data-f="all" aria-pressed="true">All 10</button><button type="button" data-f="won" aria-pressed="false">Sudo 9</button><button type="button" data-f="tied" aria-pressed="false">Tie 0</button><button type="button" data-f="lost" aria-pressed="false">Engineer 0</button><button type="button" data-f="nj" aria-pressed="false">Not judged 1</button></div>
   </div>
-</details>
+  <div class="rp-tiles" id="rp-tiles"><a class="rp-tile nj" href="/backtests/pydantic-ai/run-20261103-034451/6613/" data-n="6613" aria-label="#6613: MCP Apps (SEP-1865) client support: tool-result `_meta`, resource `mimeType`/`_meta`, and `capabilities.extensions` are dropped. Not judged"><span class="tk"><span>#6613</span></span><span class="tt">MCP Apps (SEP-1865) client support: tool-result <code>_meta</code>, resource <code>mimeType</code>/<code>_meta</code>, and <code>capabilities.extensions</code> are dropped</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/7315/" data-n="7315" aria-label="#7315: OpenAI strict mode: `prefixItems` (tuple fields) is marked strict-compatible but is rejected; `minLength`/`maxLength` are marked incompatible but are accepted. Sudo preferred"><span class="tk"><span>#7315</span></span><span class="tt">OpenAI strict mode: <code>prefixItems</code> (tuple fields) is marked strict-compatible but is rejected; <code>minLength</code>/<code>maxLength</code> are marked incompatible but are accepted</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/8574/" data-n="8574" aria-label="#8574: `VercelAIAdapter.dump_messages` emits `providerMetadata: null` instead of omitting it — breaks AI SDK `validateUIMessage`s. Sudo preferred"><span class="tk"><span>#8574</span></span><span class="tt"><code>VercelAIAdapter.dump_messages</code> emits <code>providerMetadata: null</code> instead of omitting it — breaks AI SDK <code>validateUIMessage</code>s</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/8673/" data-n="8673" aria-label="#8673: `import pydantic_ai.models` fails on Pyodide: `_http.py` imports `httpcore2`, which `httpx2&gt;=2.10` does not install on emscripten. Sudo preferred"><span class="tk"><span>#8673</span></span><span class="tt"><code>import pydantic_ai.models</code> fails on Pyodide: <code>_http.py</code> imports <code>httpcore2</code>, which <code>httpx2&gt;=2.10</code> does not install on emscripten</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/10119/" data-n="10119" aria-label="#10119: `pydantic_ai.agent.__all__` advertises `RealtimeEvent`, which cannot be imported at runtime. Sudo preferred"><span class="tk"><span>#10119</span></span><span class="tt"><code>pydantic_ai.agent.__all__</code> advertises <code>RealtimeEvent</code>, which cannot be imported at runtime</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/10296/" data-n="10296" aria-label="#10296: MistralModel fails to import with mistralai&gt;=3: No module named &#39;httpx&#39;. Sudo preferred"><span class="tk"><span>#10296</span></span><span class="tt">MistralModel fails to import with mistralai&gt;=3: No module named &#39;httpx&#39;</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/10611/" data-n="10611" aria-label="#10611: `SetToolMetadata(background=...)` has no effect on `BackgroundTools`. Sudo preferred"><span class="tk"><span>#10611</span></span><span class="tt"><code>SetToolMetadata(background=...)</code> has no effect on <code>BackgroundTools</code></span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/10667/" data-n="10667" aria-label="#10667: Early exit from `node.stream()` leaves `AgentStream`&#39;s inner generators (`_events_iter`, `_model_events`) to the garbage collector. Sudo preferred"><span class="tk"><span>#10667</span></span><span class="tt">Early exit from <code>node.stream()</code> leaves <code>AgentStream</code>&#39;s inner generators (<code>_events_iter</code>, <code>_model_events</code>) to the garbage collector</span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/10796/" data-n="10796" aria-label="#10796: `CodeMode`: &quot;do not redefine or import them&quot; leads models to skip import asyncio before `asyncio.gather`. Sudo preferred"><span class="tk"><span>#10796</span></span><span class="tt"><code>CodeMode</code>: &quot;do not redefine or import them&quot; leads models to skip import asyncio before <code>asyncio.gather</code></span></a><a class="rp-tile won" href="/backtests/pydantic-ai/run-20261103-034451/11828/" data-n="11828" aria-label="#11828: Automatic Claude native output exposes Decimal schema incompatibility without Pydantic version guidance. Sudo preferred"><span class="tk"><span>#11828</span></span><span class="tt">Automatic Claude native output exposes Decimal schema incompatibility without Pydantic version guidance</span></a></div>
+  <div class="rp-legend">
+    <span><i class="sw won"></i>Sudo preferred</span>
+    <span><i class="sw tied"></i>Tie or split vote</span>
+    <span><i class="sw lost"></i>Your engineer's fix preferred</span>
+    <span><i class="sw nj"></i>Not judged</span>
   </div>
 </section>
+<div class="rp-scrim" id="rp-scrim"></div>
+<aside class="rp-drawer" id="rp-drawer" role="dialog" aria-modal="true" aria-labelledby="rp-d-title" aria-hidden="true" tabindex="-1">
+  <div class="rp-dbar">
+    <span class="pos" id="rp-d-pos"></span>
+    <span class="kbdhint">← → <span class="kbd">esc</span></span>
+    <button class="rp-ibtn" id="rp-d-prev" type="button" aria-label="Previous ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-next" type="button" aria-label="Next ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 3.5l9 9m0-9-9 9"/></svg></button>
+  </div>
+  <div class="rp-dbody" id="rp-d-body"></div>
+</aside>
+<script type="application/json" id="rp-data">{"tickets":[{"n":"6613","outcome":"nj","href":"/backtests/pydantic-ai/run-20261103-034451/6613/","title":"MCP Apps (SEP-1865) client support: tool-result `_meta`, resource `mimeType`/`_meta`, and `capabilities.extensions` are dropped","titleHtml":"MCP Apps (SEP-1865) client support: tool-result \u003ccode>_meta\u003c/code>, resource \u003ccode>mimeType\u003c/code>/\u003ccode>_meta\u003c/code>, and \u003ccode>capabilities.extensions\u003c/code> are dropped","issue_url":"https://github.com/pydantic/pydantic-ai/issues/6613","pr":10190,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10190","one_line":"","solve_min":4,"tests":null,"ours":{"a":0,"d":0},"merged":{"a":242,"d":14},"has_patch":false,"votes":[],"counted":false,"panel":true,"judge_tests":null,"error":"The solver produced no patch."},{"n":"7315","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/7315/","title":"OpenAI strict mode: `prefixItems` (tuple fields) is marked strict-compatible but is rejected; `minLength`/`maxLength` are marked incompatible but are accepted","titleHtml":"OpenAI strict mode: \u003ccode>prefixItems\u003c/code> (tuple fields) is marked strict-compatible but is rejected; \u003ccode>minLength\u003c/code>/\u003ccode>maxLength\u003c/code> are marked incompatible but are accepted","issue_url":"https://github.com/pydantic/pydantic-ai/issues/7315","pr":7333,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/7333","one_line":"","solve_min":23,"tests":{"passed":9180,"skipped":80,"total":9260,"new_failures":0},"ours":{"a":378,"d":14},"merged":{"a":2671,"d":32},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Patch A fixes the root cause in the shared OpenAIJsonSchemaTransformer: it removes minLength/maxLength from _STRICT_INCOMPATIBLE_KEYS, rewrites homogeneous tuples (prefixItems and the draft-7 items-list form, including additionalItems) losslessly into items + minItems/maxItems so tuple[int,int,int,int] stays strict as the issue suggests, marks heterogeneous or open-tailed tuples strict-incompatible (raising a UserError on explicit strict=True) without widening, handles nullable type lists and empty tuples, and flags the remaining OpenAI-unsupported keywords from item 3. Its tests cover each of these and the mock-client test exercises the actual request payload. Patch B only partially addresses the issue: the shared transformer is left claiming prefixItems is strict-compatible (its own new test asserts is_strict_compatible is True for prefixItems schemas), so Azure, OpenRouter, Codex and fine-tuned models still send strict:true with prefixItems and get rejected; length constraints are likewise only fixed for a private subclass selected by OpenAIProvider for non-ft models. B does not perform the lossless homogeneous rewrite for multi-item tuples, so the issue's headline bbox example is downgraded to non-strict with a documented workaround instead of staying strict. B ignores item 3 entirely, confirmed by the independent tests failing for not/allOf/contentMediaType. B also adds considerable architectural churn (ClassVar flag, private subclass imported across modules with pyright ignores, a re-walk fallback for dangling refs that its own comment admits has gaps, provider profile re-layering, docs, cassettes) that obscures the fix and adds risk. B's live cassettes are nice verification of the length-constraint claim, and A does not guard against a raw $ref pointing into a rewritten prefixItems node, but that edge is not emitted by Pydantic and does not outweigh B leaving the reported bug in place for most profiles. A is more correct, better scoped, and cleaner."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"8574","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/8574/","title":"`VercelAIAdapter.dump_messages` emits `providerMetadata: null` instead of omitting it — breaks AI SDK `validateUIMessage`s","titleHtml":"\u003ccode>VercelAIAdapter.dump_messages\u003c/code> emits \u003ccode>providerMetadata: null\u003c/code> instead of omitting it — breaks AI SDK \u003ccode>validateUIMessage\u003c/code>s","issue_url":"https://github.com/pydantic/pydantic-ai/issues/8574","pr":10175,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10175","one_line":"","solve_min":12,"tests":{"passed":328,"skipped":0,"total":328,"new_failures":0},"ours":{"a":150,"d":141},"merged":{"a":196,"d":16},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches make the FastAPI and JSON-mode paths omit `providerMetadata` (all independent tests pass for both), so the decision rests on root-cause coverage, robustness, and tests.\n\nPatch B adds one wrap serializer on `CamelBaseModel` that drops a field only when its value is None *and* its declared default is None. That rule is derived from the model definitions, so required fields that legitimately hold None (e.g. `data`, `output`) round-trip automatically, and new fields added later are handled without touching the serializer. It applies in Python mode too, so the issue's literal reproduction (`model_dump(by_alias=True)` then JSON) is fixed, and it matches the stream path's existing `exclude_none=True` behaviour. It also removes the now-redundant per-field `exclude_if` on `ReasoningUIPart.id`. The 139 lines of snapshot deletions are the expected consequence of the behaviour change, not churn. Its tests cover the issue repro through both `model_dump` and `TypeAdapter.dump_json`, a full-history no-null sweep across SDK versions 5/6/7 with an equality round-trip, retention of real provider metadata, retention of required-None fields, and a regression check that the serialization JSON schema still lists the fields.\n\nPatch A reaches the same JSON-mode result but with more moving parts: three separate serializers (parts, `ToolApprovalResponded`, `UIMessage`), a hard-coded allowlist `('input', 'output', 'data')` that will silently drop any future required-but-nullable field, and an adapter rewrite so `metadata` stays out of `model_fields_set`. Restricting the fix to JSON mode means the issue's own repro still prints `providerMetadata: None`, which A papers over with a docs sentence rather than a fix. Its handling of an explicit client `metadata: null` is a thoughtful edge case, but a niche one. A's tests are decent (null-key sweep, round-trip, Python-mode preservation) but narrower than B's and encode the brittle allowlist as expected behaviour.\n\nB is the simpler, more principled, better-tested fix; A is correct for the FastAPI path but more brittle and incomplete for the issue's stated reproduction."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"8673","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/8673/","title":"`import pydantic_ai.models` fails on Pyodide: `_http.py` imports `httpcore2`, which `httpx2>=2.10` does not install on emscripten","titleHtml":"\u003ccode>import pydantic_ai.models\u003c/code> fails on Pyodide: \u003ccode>_http.py\u003c/code> imports \u003ccode>httpcore2\u003c/code>, which \u003ccode>httpx2&gt;=2.10\u003c/code> does not install on emscripten","issue_url":"https://github.com/pydantic/pydantic-ai/issues/8673","pr":10134,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10134","one_line":"","solve_min":8,"tests":{"passed":31,"skipped":0,"total":31,"new_failures":0},"ours":{"a":38,"d":3},"merged":{"a":39,"d":3},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"The production change is identical in both patches: guard the eager `import httpcore2` with `sys.platform != 'emscripten'`, exactly as the issue suggests, and the independent tests confirm both fix the import and preserve the preload elsewhere. The difference is in the tests and small craft details. Patch A re-executes `_http.py` into a fresh module object via `find_spec`/`module_from_spec`/`exec_module`, which never touches `sys.modules['pydantic_ai._http']` or the `pydantic_ai._http` attribute, so the real module stays untouched and the test cannot leave the package in a half-swapped state. Patch B instead deletes the real module from `sys.modules`, re-imports it with `import_module`, and relies on monkeypatch undo ordering to put the original back on both `sys.modules` and the package attribute; it works, but it is more invasive for no added coverage. B's extra parametrization over linux/darwin/win32 exercises the same `!=` comparison three times and adds little, and its positive assertion couples the test to the unrelated `DEFAULT_HTTP_TIMEOUT == 600` constant rather than to something the module is meant to provide. On the other side, B's comment explaining why the check is on platform rather than `ImportError` is a genuinely useful note, and A's `# pragma: no branch` is a minor consistency touch for a branch-coverage project. Weighing it all, A's cleaner, more isolated tests edge it out; the margin is small."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"10119","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/10119/","title":"`pydantic_ai.agent.__all__` advertises `RealtimeEvent`, which cannot be imported at runtime","titleHtml":"\u003ccode>pydantic_ai.agent.__all__\u003c/code> advertises \u003ccode>RealtimeEvent\u003c/code>, which cannot be imported at runtime","issue_url":"https://github.com/pydantic/pydantic-ai/issues/10119","pr":10189,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10189","one_line":"","solve_min":10,"tests":{"passed":3830,"skipped":5,"total":3835,"new_failures":0},"ours":{"a":43,"d":0},"merged":{"a":17,"d":2},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches make `from pydantic_ai.agent import *` work and both are confirmed by the independent tests, so the decision rests on which resolution better fits the issue's root cause and intent. The issue notes the original commit used the `RealtimeEvent as RealtimeEvent` re-export idiom, meaning the name was meant to be a public export and only the runtime half was missed. Patch A completes that intent with a module-level `__getattr__` that lazily resolves `RealtimeEvent` from `pydantic_ai.realtime`, exactly the arrangement the issue points to as already used by `pydantic_ai.ui`, and it preserves the import-time constraint (the independent lazy-load test still passes). It also raises a correctly formatted AttributeError for unknown names, so star-import and `hasattr` semantics stay sane. Patch B instead drops the export from both the `TYPE_CHECKING` block and `__all__`, which is a legitimate option the issue allows, but it removes a public typed name (requiring an API-compatibility allowlist entry) rather than making the advertised name work, effectively reversing the original commit's intent. On tests, A's first test exercises the real star-import path for every `__all__` entry, checks identity against the `pydantic_ai.realtime` class, and checks the unknown-name error; its second test guards the 120 ms lazy-import property in a fresh interpreter, which is the key constraint the issue calls out. B's single `hasattr` invariant test is a good general guard and would fail on base, but is narrower. One caveat against A: the `@pytest.mark.subprocess` marker may not be registered in the repo, which could produce an unknown-mark warning/error depending on pytest config; this is a craft risk in the test only and does not affect the fix itself. Scope and craft are otherwise comparable; B's allowlist bookkeeping is appropriate for its approach, and A's fix is minimal and matches existing package conventions. Overall A resolves the issue at its root while keeping the public name usable, so it is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"10296","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/10296/","title":"MistralModel fails to import with mistralai>=3: No module named 'httpx'","titleHtml":"MistralModel fails to import with mistralai&gt;=3: No module named &#39;httpx&#39;","issue_url":"https://github.com/pydantic/pydantic-ai/issues/10296","pr":11549,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/11549","one_line":"","solve_min":12,"tests":{"passed":2775,"skipped":95,"total":2885,"new_failures":0},"ours":{"a":41,"d":5},"merged":{"a":56,"d":24},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches remove the root cause, the module-level `from httpx import Timeout` in `pydantic_ai/models/mistral.py`, and both pass the independent httpx-free import and agent-run tests that fail on base. The difference is scope and risk.\n\nPatch B is a targeted fix: it swaps the annotation source to the `Timeout` type already exported by `pydantic_ai.settings` (the same type that `model_settings['timeout']` carries, so arguably the more accurate annotation), keeps the function body untouched, and adds a subprocess test that would fail on base. The test is deliberately version-agnostic: it pre-imports `mistralai` so older SDK releases that still pull legacy httpx can load, then purges and blocks `httpx` before importing pydantic_ai, which checks exactly the issue's claim (pydantic_ai itself must not need httpx) across the full supported mistralai range. One minor risk: it uses a `@pytest.mark.subprocess(reason=...)` marker I cannot confirm is registered; if the suite runs with strict markers that would error, but this does not affect the production fix.\n\nPatch A also fixes the import (via `.._http.HTTPTimeout`) but bundles unrequested changes: it raises the `mistral` extra floor from `>=2.9.2` to `>=3.1.0`, and it adds imports of `ResourceChunk`/`ResourceLinkChunk` into `_map_content`, which is what forces that floor. Dropping support for mistralai 2.9.2 through 3.0.x is a dependency-breaking change the issue did not ask for and that users pinned to those versions would hit as resolver conflicts on upgrade. The remaining churn (httpx -> httpx2 swaps across five test files, a reworded provider comment, removed pyright ignores) is consistent with that bump but is not needed to resolve the report. A's httpx-free stage test is fine, but it only holds because of the floor bump, whereas B's test holds regardless.\n\nOn correctness the two are equivalent for the reported scenario; on tests both add a real failing-before/passing-after check; on scope B covers the ask with no added risk while A couples the fix to an unrelated SDK-floor change. B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"10611","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/10611/","title":"`SetToolMetadata(background=...)` has no effect on `BackgroundTools`","titleHtml":"\u003ccode>SetToolMetadata(background=...)\u003c/code> has no effect on \u003ccode>BackgroundTools\u003c/code>","issue_url":"https://github.com/pydantic/pydantic-ai/issues/10611","pr":10613,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10613","one_line":"","solve_min":26,"tests":{"passed":4684,"skipped":1,"total":4685,"new_failures":0},"ours":{"a":192,"d":14},"merged":{"a":80,"d":2},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"theirs","reasoning":"Both patches make the independent tests pass for both capability orders, including the Shell `run_command` case, so both fix the reported BackgroundTools symptom. They differ at the root cause. Patch B implements the issue's second suggested fix: a private `_set_tool_metadata` phase that the agent dispatches before every capability's `prepare_tools`, routed through `CombinedCapability` and `WrapperCapability` and honoring deferred-loading via `_ctx_for_active_cap`. That makes the metadata visible to any metadata-reading `prepare_tools` hook regardless of list order, which the issue explicitly flags ('Other capabilities that read tool metadata in prepare_tools would have the same problem'). B keeps the wrapper toolset so tools added by later wrappers (e.g. CodeMode's `run_code`) are still tagged, and the double application is idempotent. Its tests cover BackgroundTools (both orders, True and 'optional', schema advertisement and foreground isolation), plus CodeMode and IncludeToolReturnSchemas metadata selectors, and wrapper-added tools. Patch A instead changes only BackgroundTools, moving its tool preparation from `prepare_tools` into a wrapper toolset ordered outside `SetToolMetadata`. That leaves CodeMode/IncludeToolReturnSchemas metadata selectors still broken with SetToolMetadata, and it changes BackgroundTools' position in the toolset stack: it previously always saw raw function tool defs, but as a wrapper it now sees whatever earlier-listed wrappers (ToolSearch, CodeMode) produce, an order-dependent behavior change not required by the issue. A also had to special-case `defer_loading` because core skips hooks but not wrapper toolsets, a sign the approach fights the framework (though A does add a test for it). A's `wraps=[SetToolMetadata]` also would not help if SetToolMetadata is nested inside a WrapperCapability, which B handles. B's cost is a private hook on the abstract base and a pyright-ignore in the agent, which is modest and documented. On correctness, breadth of tests, and robustness, B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"10667","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/10667/","title":"Early exit from `node.stream()` leaves `AgentStream`'s inner generators (`_events_iter`, `_model_events`) to the garbage collector","titleHtml":"Early exit from \u003ccode>node.stream()\u003c/code> leaves \u003ccode>AgentStream\u003c/code>&#39;s inner generators (\u003ccode>_events_iter\u003c/code>, \u003ccode>_model_events\u003c/code>) to the garbage collector","issue_url":"https://github.com/pydantic/pydantic-ai/issues/10667","pr":11009,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/11009","one_line":"","solve_min":43,"tests":{"passed":6259,"skipped":222,"total":6481,"new_failures":0},"ours":{"a":160,"d":35},"merged":{"a":105,"d":31},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"The core fix is identical in both patches: `_events_iter` closes `base_iter` in a `finally`, the usage-checking wrapper closes its source, and `dispatch_event_stream` closes its source. Both pass all independent tests, including the pending-task and GC-finalizer checks with and without token limits and the consumer-error case. The differences are at the margins. Patch A also closes the node stream inside `_with_event_stream_buffer`, so the remaining link between `dispatch_event_stream` and `CallToolsNode._run_stream` is torn down deterministically too. That is adjacent to the issue's stated ask but squarely in the spirit of 'teardown closes the whole chain deterministically', and it adds essentially no risk: closing an exhausted or already-failed generator is a no-op, and on early exit the `finally` runs before the GeneratorExit propagates. Patch A's tests check the exact observable the issue reports (no pending tasks after `agent.iter()` exits) plus the asyncgen finalizer hook, with a sanity assertion that the hook is recording, and add a second test for the consumer-raises path on the tool-call node. Patch B's test is well designed in its own way (it holds references to the layer generators and asserts `ag_frame is None`, so GC cannot mask a missing close), but it only covers the model-request node and does not assert the pending-task symptom. Patch A also documents each new `finally` with a comment stating why it exists, matching the explanatory style of the surrounding code, while Patch B's `finally` blocks are bare. On correctness they are equal; on tests and craft A is slightly ahead, and its extra coverage of the node-stream link is low-risk and aligned with the issue, so A wins narrowly."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"10796","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/10796/","title":"`CodeMode`: \"do not redefine or import them\" leads models to skip import asyncio before `asyncio.gather`","titleHtml":"\u003ccode>CodeMode\u003c/code>: &quot;do not redefine or import them&quot; leads models to skip import asyncio before \u003ccode>asyncio.gather\u003c/code>","issue_url":"https://github.com/pydantic/pydantic-ai/issues/10796","pr":10913,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/10913","one_line":"","solve_min":5,"tests":{"passed":244,"skipped":0,"total":244,"new_failures":0},"ours":{"a":8,"d":4},"merged":{"a":19,"d":7},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches make the run_code description tell the model to `import asyncio` before `asyncio.gather`, and all six independent tests pass on both. The difference is in how closely each tracks the validated fix and how much it disturbs the surrounding code.\n\nPatch A applies exactly the two wording changes the issue measured: '(do **not** redefine or import these functions)' and '`import asyncio` and use `await asyncio.gather(...)`', in both the all-async and mixed variants. The issue reports 0/40 missing-import rejections on Sonnet 5 with precisely this wording, so A's correctness is backed by the data in the report. The diff is minimal, and the updated tests assert the new phrasing in every variant and explicitly check the old 'import them)' wording is gone, with comments explaining why each assertion exists.\n\nPatch B invents its own wording: 'call them by name without redefining or importing them' plus a separate paragraph 'first `import asyncio`, then use `await asyncio.gather(...)`'. Leading with the import and splitting it into its own paragraph is a reasonable idea, but it is untested against the models, and B still keeps 'without ... importing them' (the ambiguous pronoun the issue identified) rather than naming the functions. The issue's ablation showed that small wording differences swing results substantially (4/20 vs 0/20), so deviating from the measured text without evidence is a real risk. B also restructures `_functions_header`: it hoists the sync-only branch to the top with a duplicated copy of the intro sentence and leaves that branch on the old 'do **not** redefine or import them' phrasing, so the sync-only and async descriptions now diverge for no functional reason. Its tests lock in that inconsistency (asserting the old wording persists for sync-only) and assert a formatting detail ('\\n\\nTo run') rather than the behavior the issue asked for.\n\nOn correctness A is grounded in the issue's measurements while B is speculative; on scope A is a surgical change while B adds duplication and inconsistency; on craft A's tests are better motivated. A is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"11828","outcome":"won","href":"/backtests/pydantic-ai/run-20261103-034451/11828/","title":"Automatic Claude native output exposes Decimal schema incompatibility without Pydantic version guidance","titleHtml":"Automatic Claude native output exposes Decimal schema incompatibility without Pydantic version guidance","issue_url":"https://github.com/pydantic/pydantic-ai/issues/11828","pr":11831,"pr_url":"https://github.com/pydantic/pydantic-ai/pull/11831","one_line":"","solve_min":21,"tests":{"passed":5168,"skipped":30,"total":5198,"new_failures":0},"ours":{"a":147,"d":21},"merged":{"a":158,"d":2},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches fix the root behaviour the same way: BedrockJsonSchemaTransformer strips a lookaround `pattern` from strict schemas and re-emits it in the description, so the Pydantic\u003c2.14 Decimal lookahead no longer reaches Bedrock's native-output schema. The independent tests confirm both pass all four scenarios. The differences are in how fully they cover the issue's ask and in test quality.\n\nThe issue's Expected section asks for two things: (1) document the affected Pydantic versions and upgrade workaround alongside the automatic native-output behaviour, and (2) preserve compatibility for older Pydantic versions. Patch A does both: it adds a docs paragraph in docs/models/bedrock.md naming Pydantic\u003c2.14 as the cause, the Bedrock error message, the description-relocation behaviour, that local validation still runs, and that upgrading to Pydantic 2.14 removes the pattern. Patch B does no documentation at all, leaving half of the explicit ask unaddressed.\n\nTests: Patch A's provider test snapshots the exact Decimal pattern from the issue inside an anyOf branch plus all four lookaround forms, an escaped false-positive, a plain pattern, and asserts non-strict mode keeps the pattern. Its model-level test runs the issue's actual scenario (bare `Decimal | None` output on a thinking Claude model), inspects the outputConfig schema sent, and additionally verifies the issue's 'local Decimal validation remains intact' claim by showing an invalid '-' reply exhausts output retries. Patch B's model test uses a VCR cassette, which is realistic, but tests only a user-declared `^(?!000)\\d{3}$` pattern and never the Decimal case the issue is about; it also does not check local validation.\n\nCraft: Patch A hoists the existing OpenAI `_regex_contains_lookaround` into `_json_schema.py` and reuses it, which matches the issue's pointer to the prior OpenAI fix and avoids duplicate detectors drifting apart. Patch B adds a second, divergent detector local to the Bedrock provider. B's detector is somewhat more careful (character-class awareness, backreference/octal detection), and that extra hardening is reasonable, but it is beyond the issue's ask and earns no credit on its own; A's over-stripping of a `[(?=]` character class is a benign false positive (pattern moves to description, local validation still applies).\n\nNet: A resolves the full stated ask including documentation, tests the issue's precise Decimal scenario and the local-validation guarantee, and reuses the existing shared mechanism. B leaves the documentation requirement unmet and does not test the reported case directly."}],"counted":false,"panel":true,"judge_tests":null,"error":""}]}</script>
   </main>
   <footer>
     <div class="row">
@@ -72,17 +183,235 @@
   </footer>
 </div>
 <script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('rp-data').textContent);
+  var T = D.tickets, byN = {};
+  T.forEach(function (t) { byN[t.n] = t; });
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+
+  function count(t) {
+    var v = { ours: 0, theirs: 0, tie: 0 };
+    t.votes.forEach(function (j) { v[j.vote]++; });
+    return v;
+  }
+  function consensus(t) {
+    if (t.outcome === 'nj') return { long: 'Not judged', cls: 'nj' };
+    var v = count(t), N = t.votes.length;
+    if (!t.counted) return { long: { won: 'The judges preferred Sudo', lost: 'The judges preferred your engineer’s fix', tied: 'The judges split evenly' }[t.outcome], cls: t.outcome };
+    if (N === 1) return { long: { won: 'The judge preferred Sudo', lost: 'The judge preferred your engineer’s fix', tied: 'The judge rated both fixes equally good' }[t.outcome], cls: t.outcome };
+    if (t.outcome === 'won') return { long: v.ours + '/' + N + ' judges preferred Sudo', cls: 'won' };
+    if (t.outcome === 'lost') return { long: v.theirs + '/' + N + ' judges preferred your engineer’s fix', cls: 'lost' };
+    if (v.ours === v.theirs && v.tie === 0) return { long: 'Split ' + v.ours + '–' + v.theirs + ': judges disagreed', cls: 'tied' };
+    return { long: v.tie + '/' + N + ' judges called it a tie', cls: 'tied' };
+  }
+  function tally(v) {
+    var p = [];
+    if (v.ours) p.push(v.ours + ' Sudo');
+    if (v.tie) p.push(v.tie + ' tie');
+    if (v.theirs) p.push(v.theirs + ' engineer');
+    return p.join(' · ');
+  }
+  function dots(t) {
+    var v = count(t), h = '', i;
+    for (i = 0; i < v.ours; i++) h += '<i class="c-ours"></i>';
+    for (i = 0; i < v.tie; i++) h += '<i class="c-tie"></i>';
+    for (i = 0; i < v.theirs; i++) h += '<i class="c-theirs"></i>';
+    return '<span class="rp-dots" aria-label="' + esc(tally(v)) + '">' + h + '</span>';
+  }
+
+  // ---------- filters ----------
+  var tilesEl = $('rp-tiles'), filtersEl = $('rp-filters');
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var f = b.getAttribute('data-f');
+    Array.prototype.forEach.call(filtersEl.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    Array.prototype.forEach.call(tilesEl.children, function (tile) { tile.hidden = f !== 'all' && !tile.classList.contains(f); });
   });
+  tilesEl.addEventListener('click', function (e) {
+    var a = e.target.closest('.rp-tile');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(a.getAttribute('data-n'), a);
+  });
+
+  // ---------- drawer ----------
+  var navOrder = T.map(function (t) { return t.n; });
+  var cur = null, lastFocus = null, tab = 'ours', patchCache = {};
+  var drawer = $('rp-drawer'), scrim = $('rp-scrim');
+
+  function diffHtml(src) {
+    if (!src || !String(src).trim()) return '<pre class="diff"><span class="empty">No patch was produced.</span></pre>';
+    var out = [], shown = false;
+    String(src).replace(/\r\n?/g, '\n').split('\n').forEach(function (l) {
+      if (l.indexOf('diff --git') === 0) { var m = l.match(/ b\/(.+)$/); out.push('<span class="f">' + esc(m ? m[1] : l) + '</span>'); shown = true; return; }
+      if (l.indexOf('+++') === 0) { if (!shown) out.push('<span class="f">' + esc(l.replace(/^\+\+\+\s+(b\/)?/, '')) + '</span>'); shown = false; return; }
+      if (l.indexOf('---') === 0) return;
+      if (l.indexOf('index ') === 0 || /^(new|deleted) file mode/.test(l) || /^(similarity|rename|copy) /.test(l) || /^(old|new) mode/.test(l)) { out.push('<span class="h">' + esc(l) + '</span>'); return; }
+      var c = l.indexOf('@@') === 0 || l.charAt(0) === '\\' ? 'h' : l.charAt(0) === '+' ? 'a' : l.charAt(0) === '-' ? 'r' : 'c';
+      if (!l && !out.length) return;
+      out.push('<span class="' + c + '">' + esc(l || ' ') + '</span>');
+    });
+    return '<pre class="diff">' + out.join('') + '</pre>';
+  }
+  function solveCell(t) {
+    return '<div><div class="sk">Solve time</div><div class="sv">' + (t.solve_min != null ? t.solve_min + ' min' : '—') + '</div><div class="sd">no human involved</div></div>';
+  }
+  function testsCell(t) {
+    var x = t.tests;
+    if (!x) return '<div><div class="sk">Test suite</div><div class="sv">Not run</div><div class="sd">the harness didn’t reach the tests</div></div>';
+    var nf = x.new_failures;
+    return '<div><div class="sk">Test suite</div><div class="sv ' + (nf ? 'badc' : 'okc') + '">' + (nf ? nf + ' new failure' + (nf > 1 ? 's' : '') : 'No new failures') + '</div>' +
+      '<div class="sd">' + fmt(x.passed) + ' passed · ' + fmt(x.skipped) + ' skipped · ' + fmt(x.total) + ' total</div></div>';
+  }
+  function paras(text) {
+    return String(text).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join('');
+  }
+  var VOTE = { ours: 'Preferred Sudo', theirs: 'Preferred engineer', tie: 'Tie' };
+  function judgeCard(j, i, t) {
+    var first = String(j.reasoning).split(/(?<=\.)\s/)[0];
+    var who = j.seat != null ? 'Judge ' + j.seat : 'Judge';
+    var map = 'Saw Sudo’s fix as Patch ' + (j.patch_a === 'ours' ? 'A' : 'B') + ' and your engineer’s as Patch ' + (j.patch_a === 'ours' ? 'B' : 'A') + '.';
+    return '<details class="rp-judge ' + j.vote + '"' + (i === 0 ? ' open' : '') + '><summary>' +
+      '<span class="jn">' + who + '</span><span class="rp-pill ' + j.vote + '">' + VOTE[j.vote] + '</span>' +
+      '<span class="jx">' + esc(first) + '</span></summary>' +
+      '<div class="jb"><p class="map">' + esc(map) + '</p>' + paras(j.reasoning) + '</div></details>';
+  }
+  function judgesHead(t) {
+    var N = t.votes.length;
+    if (!t.counted) return 'One judge’s reasoning';
+    if (N === 1) return 'The judge';
+    if (N === 4) return 'The four judges';
+    return 'The ' + N + ' judges';
+  }
+  function judgesNote(t) {
+    if (!t.counted) return 'Four judges ruled on this ticket and the verdict is their vote. The seat-by-seat votes for this run were not kept, so only the reasoning published with the verdict is shown. Patches were labelled A and B in random order; reasoning is shown verbatim.';
+    if (t.votes.length === 1) return 'The judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+    return 'Each judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+  }
+  function render() {
+    var t = byN[cur], c = consensus(t), idx = navOrder.indexOf(cur);
+    $('rp-d-pos').textContent = (idx + 1) + ' of ' + navOrder.length;
+    $('rp-d-prev').disabled = idx <= 0; $('rp-d-next').disabled = idx >= navOrder.length - 1;
+    var h = '<div class="rp-dmeta">' +
+      (t.issue_url ? '<a href="' + esc(t.issue_url) + '" target="_blank" rel="noopener">#' + esc(t.n) + ' on GitHub ↗</a>' : '') +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Merged PR #' + esc(t.pr) + ' ↗</a>' : '') +
+      '<a href="' + esc(t.href) + '">Ticket page</a></div>' +
+      '<h2 class="rp-dtitle" id="rp-d-title">' + t.titleHtml + '</h2>';
+    if (t.outcome === 'nj') {
+      h += '<div class="rp-consensus nj"><div class="row"><span class="big nj">Not judged</span></div><p>' + esc(t.error) + '</p></div>' +
+        '<p class="rp-njbox">Tickets the harness couldn’t finish are counted as errors in the run total, not as losses.</p>';
+      $('rp-d-body').innerHTML = h; return;
+    }
+    var v = count(t);
+    h += '<div class="rp-consensus ' + c.cls + '"><div class="row"><span class="big ' + c.cls + '">' + esc(c.long) + '</span>' +
+      (t.counted ? dots(t) + '<span class="tally">' + esc(tally(v)) + '</span>' : '') + '</div>' +
+      (t.one_line ? '<p>' + esc(t.one_line) + '</p>' : '') + '</div>';
+    h += '<div class="rp-stats">' + solveCell(t) + testsCell(t) +
+      '<div><div class="sk">Sudo’s patch</div><div class="sv"><span class="a">+' + fmt(t.ours.a) + '</span> <span class="r">−' + fmt(t.ours.d) + '</span></div><div class="sd">lines changed</div></div>' +
+      '<div><div class="sk">Engineer’s patch</div><div class="sv"><span class="a">+' + fmt(t.merged.a) + '</span> <span class="r">−' + fmt(t.merged.d) + '</span></div><div class="sd">' +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">PR #' + esc(t.pr) + '</a>' : 'lines changed') + '</div></div></div>';
+    if (t.votes.length) {
+      h += '<div class="rp-dsec"><h3><span>' + judgesHead(t) + '</span>' + (t.votes.length > 1 ? '<button type="button" id="rp-d-expand">Expand all</button>' : '') + '</h3><div class="rp-judges">' +
+        t.votes.map(function (j, i) { return judgeCard(j, i, t); }).join('') + '</div>' +
+        '<p class="rp-explain">' + judgesNote(t) + '</p></div>';
+    }
+    h += '<div class="rp-dsec"><div class="rp-tabs" role="tablist" aria-label="Patches">' +
+      tabBtn('ours', 'Sudo’s patch', '+' + t.ours.a + ' −' + t.ours.d) +
+      tabBtn('theirs', 'Engineer’s patch', '+' + t.merged.a + ' −' + t.merged.d) +
+      '</div><div class="rp-tabpanel" role="tabpanel" id="rp-d-panel"></div></div>';
+    if (t.judge_tests) h += '<div class="rp-dsec"><h3><span>Judge tests</span><span>' + t.judge_tests.length + '</span></h3>' + judgeTestsHtml(t.judge_tests) + '</div>';
+    $('rp-d-body').innerHTML = h;
+    renderTab();
+    var ex = $('rp-d-expand');
+    if (ex) ex.addEventListener('click', function () {
+      var ds = drawer.querySelectorAll('.rp-judge'), all = Array.prototype.every.call(ds, function (d) { return d.open; });
+      Array.prototype.forEach.call(ds, function (d) { d.open = !all; });
+      this.textContent = all ? 'Expand all' : 'Collapse all';
+    });
+    drawer.querySelector('.rp-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { tab = b.getAttribute('data-tab'); renderTab(); } });
+  }
+  function tabBtn(id, label, n) { return '<button type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + label + '<small>' + esc(n) + '</small></button>'; }
+  function renderTab() {
+    var t = byN[cur], n = cur;
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    var head = tab === 'ours'
+      ? '<div class="rp-ph"><span>Written blind from the issue, without seeing the merged fix.</span></div>'
+      : '<div class="rp-ph"><span>The fix the maintainers merged.</span>' + (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Open PR #' + esc(t.pr) + ' on GitHub ↗</a>' : '') + '</div>';
+    var p = patchCache[n];
+    if (!p) {
+      $('rp-d-panel').innerHTML = head + '<p class="rp-explain">Loading the patch…</p>';
+      fetch(t.href + 'patches.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) {
+        patchCache[n] = x; if (cur === n) renderTab();
+      }).catch(function () {
+        if (cur === n) $('rp-d-panel').innerHTML = head + '<p class="rp-explain">The patch didn’t load. <a href="' + esc(t.href) + '">Open the ticket page</a> to see both patches.</p>';
+      });
+      return;
+    }
+    $('rp-d-panel').innerHTML = head + diffHtml(tab === 'ours' ? p.ours : p.merged);
+  }
+  function status(s) { s = String(s || ''); return /^PASS/.test(s) ? 'PASS' : s ? 'FAIL' : 'NONE'; }
+  function judgeTestsHtml(jt) {
+    return '<p class="rp-ph"><span>A separate agent wrote these tests from the issue alone, then ran them on the original code (base) and on both patches. Judges saw the results.</span></p>' +
+      (jt.length ? '<table class="rp-jt"><thead><tr><th>Test</th><th class="c">Base</th><th class="c">Sudo</th><th class="c">Engineer</th></tr></thead><tbody>' +
+        jt.map(function (x) {
+          return '<tr><td class="n" title="' + esc(x.scenario) + '">' + esc(x.name) + '</td>' + ['base', 'ours', 'theirs'].map(function (k, i) {
+            var s = status(x[k]);
+            return '<td class="c" data-l="' + ['Base', 'Sudo', 'Engineer'][i] + '"><span class="rp-pill ' + s + '" title="' + esc(x[k] || 'not run') + '">' + (s === 'NONE' ? '—' : s) + '</span></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table>' : '<p class="rp-explain">No judge tests for this ticket.</p>');
+  }
+
+  function open(n, from) {
+    if (!byN[n]) return;
+    var wasOpen = !!cur;
+    cur = n; tab = 'ours';
+    if (!wasOpen) lastFocus = from || document.activeElement;
+    render();
+    $('rp-d-body').scrollTop = 0;
+    drawer.classList.add('on'); scrim.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('rp-locked');
+    if (!wasOpen) drawer.focus();
+    try { history.replaceState(null, '', '#' + n); } catch (e) {}
+  }
+  function close() {
+    if (!cur) return;
+    cur = null;
+    drawer.classList.remove('on'); scrim.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('rp-locked');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function step(d) {
+    if (!cur) return;
+    var i = navOrder.indexOf(cur) + d;
+    if (i >= 0 && i < navOrder.length) open(navOrder[i]);
+  }
+  $('rp-d-close').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  $('rp-d-prev').addEventListener('click', function () { step(-1); });
+  $('rp-d-next').addEventListener('click', function () { step(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!cur) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+    } else if (e.key === 'Tab') {
+      var f = drawer.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === drawer)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var h0 = decodeURIComponent(location.hash.slice(1));
+  if (byN[h0]) open(h0);
 })();
 </script>
 </body>

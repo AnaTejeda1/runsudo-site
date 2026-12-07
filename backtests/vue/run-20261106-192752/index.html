@@ -12,6 +12,132 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>document.documentElement.classList.add('js')</script>
+<style>
+body.rp-locked{overflow:hidden}
+.rp-sec{padding:28px 0 0}
+.bt section.rp-sec{padding:28px 0 0}
+.rp-sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 16px;margin:0 0 16px}
+.bt .rp-sechead h2{font-size:clamp(22px,2.3vw,28px);letter-spacing:-.02em;font-weight:600;line-height:1.2;margin:0}
+.rp-secnote{color:var(--muted);font-size:14px;margin:6px 0 0}
+.rp-filters{display:flex;flex-wrap:wrap;gap:6px}
+html:not(.js) .rp-filters{display:none}
+.rp-filters button{background:#0d0d0d;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.rp-filters button[aria-pressed="true"]{color:var(--fg);border-color:#555}
+
+.rp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+@media (max-width:420px){.rp-tiles{grid-template-columns:1fr 1fr;gap:8px}}
+.bt a.rp-tile{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;border:0;border-radius:10px;padding:12px 12px 11px;cursor:pointer;min-height:118px;transition:transform .12s,opacity .2s,box-shadow .12s;text-decoration:none}
+.bt a.rp-tile:hover{transform:translateY(-2px)}
+.rp-tile[hidden]{display:none!important}
+.bt a.rp-tile.won{background:var(--good);color:#0b1a11}
+.bt a.rp-tile.tied{background:var(--tie);color:#14102a}
+.bt a.rp-tile.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.bt a.rp-tile.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555;color:var(--par)}
+.rp-tile .tk{font-family:var(--mono);font-size:12px;font-weight:600;opacity:.85;display:flex;justify-content:space-between;gap:6px}
+.rp-tile .tt{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;overflow-wrap:anywhere}
+.rp-tile .tt code{font-family:var(--mono);font-size:.92em}
+.rp-tile.lost .tt{color:#f6d0cc}
+.rp-tile.nj .tt{color:#d6d6d6}
+.rp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:420px){.bt a.rp-tile{min-height:104px;padding:10px}.rp-tile .tt{font-size:13px}}
+.rp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.rp-legend span{display:inline-flex;align-items:center;gap:7px}
+.rp-legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.rp-legend .sw.won{background:var(--good)} .rp-legend .sw.tied{background:var(--tie)} .rp-legend .sw.lost{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad)} .rp-legend .sw.nj{background:var(--par-bg);box-shadow:inset 0 0 0 2px #555}
+
+.rp-dots{display:inline-flex;gap:3px}
+.rp-dots i{width:12px;height:12px;border-radius:50%;display:block}
+.rp-dots i.c-ours{background:var(--good)} .rp-dots i.c-theirs{background:var(--bad)} .rp-dots i.c-tie{background:var(--tie)}
+
+.rp-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.rp-scrim.on{opacity:1;pointer-events:auto}
+.rp-drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,92vw);background:#0c0c0c;border-left:1px solid #2e2e2e;z-index:41;transform:translateX(102%);visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .24s;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.5);font-size:16px;line-height:1.55}
+.rp-drawer.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+@media (max-width:700px){.rp-drawer{width:100vw;border-left:0}}
+@media (prefers-reduced-motion:reduce){.rp-drawer,.rp-scrim,.bt a.rp-tile{transition:none}}
+.rp-drawer:focus{outline:none}
+.rp-dbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.rp-dbar .pos{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:auto}
+.rp-dbar .kbdhint{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rp-dbar .kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid #2e2e2e;border-radius:4px;padding:0 5px;margin-left:4px}
+@media (max-width:560px){.rp-dbar .kbdhint{display:none}}
+.rp-ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2e2e2e;background:#0d0d0d;border-radius:8px;cursor:pointer;color:var(--fg);padding:0}
+.rp-ibtn:hover{border-color:#4a4a4a}
+.rp-ibtn:disabled{opacity:.35;cursor:default}
+.rp-ibtn svg{width:16px;height:16px}
+.rp-dbody{overflow-y:auto;overflow-x:hidden;padding:22px 24px 40px;flex:1;overscroll-behavior:contain}
+@media (max-width:560px){.rp-dbody{padding:18px 16px 40px}}
+.rp-dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.rp-dmeta a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-dmeta a:hover{text-decoration-color:var(--fg)}
+.bt .rp-dtitle{font-size:clamp(21px,2.6vw,26px);line-height:1.22;letter-spacing:-.02em;font-weight:600;margin:10px 0 0;overflow-wrap:anywhere;max-width:none}
+.rp-dtitle code{font-family:var(--mono);font-size:.88em}
+.rp-consensus{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0d0d0d;border-top:3px solid var(--line)}
+.rp-consensus.won{border-top-color:var(--good)} .rp-consensus.tied{border-top-color:var(--tie)} .rp-consensus.lost{border-top-color:var(--bad)} .rp-consensus.nj{border-top-color:#777}
+.rp-consensus .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.rp-consensus .big{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.rp-consensus .big.won{color:var(--good)} .rp-consensus .big.tied{color:var(--tie)} .rp-consensus .big.lost{color:var(--bad)} .rp-consensus .big.nj{color:var(--par)}
+.rp-consensus .tally{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rp-consensus p{margin:10px 0 0;font-size:15px;color:#dcdcdc}
+.rp-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:nowrap}
+.rp-pill.ours{background:var(--good-bg);color:var(--good)} .rp-pill.theirs{background:var(--bad-bg);color:var(--bad)} .rp-pill.tie{background:var(--tie-bg);color:var(--tie)}
+.rp-pill.PASS{background:var(--good-bg);color:var(--good)} .rp-pill.FAIL{background:var(--bad-bg);color:var(--bad)} .rp-pill.NONE{background:var(--par-bg);color:var(--par)}
+
+.rp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.rp-stats>div{background:#0d0d0d;padding:12px 14px;min-width:0}
+.rp-stats .sk{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rp-stats .sv{font-size:17px;font-weight:600;margin-top:3px;letter-spacing:-.01em}
+.rp-stats .sd{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-top:2px;overflow-wrap:anywhere}
+.rp-stats .sd a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .a{color:var(--add)} .rp-drawer .r{color:var(--del)}
+.rp-stats .sv.okc{color:var(--good)} .rp-stats .sv.badc{color:var(--bad)}
+@media (max-width:640px){.rp-stats{grid-template-columns:1fr 1fr}}
+
+.rp-dsec{margin-top:30px}
+.rp-dsec h3{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rp-dsec h3 button{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
+.rp-dsec h3 button:hover{color:var(--fg)}
+.rp-judges{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rp-judge{min-width:0;border:1px solid var(--line);border-radius:10px;background:#0d0d0d;border-left:3px solid var(--line)}
+.rp-judge.ours{border-left-color:var(--good)} .rp-judge.theirs{border-left-color:var(--bad)} .rp-judge.tie{border-left-color:var(--tie)}
+.rp-judge summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:11px 14px}
+.rp-judge summary::-webkit-details-marker{display:none}
+.rp-judge summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.rp-judge[open] summary::before{transform:rotate(45deg)}
+.rp-judge .jn{font-weight:600;font-size:14.5px}
+.rp-judge .jx{margin-left:auto;font-size:13px;color:var(--muted);flex:1 1 220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.rp-judge[open] .jx{display:none}
+@media (max-width:560px){.rp-judge .jx{display:none}}
+.rp-judge .jb{padding:0 16px 14px 34px;font-size:15px;line-height:1.62;color:#e4e4e4}
+.rp-judge .jb p{margin:0 0 10px}
+.rp-judge .jb p:last-child{margin:0}
+.rp-judge .map{font-size:12.5px;color:var(--muted);margin:0 0 10px;font-family:var(--mono)}
+@media (max-width:560px){.rp-judge .jb{padding:0 14px 14px 14px}}
+
+.rp-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.rp-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.rp-tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.rp-tabs button small{font-family:var(--mono);font-size:11.5px;margin-left:6px}
+.rp-tabpanel{padding-top:14px}
+.rp-ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.rp-ph a{color:var(--fg);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.rp-drawer .diff{border:1px solid var(--line);border-radius:10px;background:#0d0d0d;max-height:520px}
+.rp-drawer .diff .a{color:var(--add);background:var(--add-bg)} .rp-drawer .diff .r{color:var(--del);background:var(--del-bg)}
+.rp-jt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rp-jt th{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rp-jt td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rp-jt td.n{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.rp-jt td.c,.rp-jt th.c{text-align:center;white-space:nowrap}
+@media (max-width:560px){
+  .rp-jt thead{display:none}
+  .rp-jt tr{display:grid;grid-template-columns:repeat(3,auto);gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);justify-content:start}
+  .rp-jt td{border:0;padding:0}
+  .rp-jt td.n{grid-column:1/-1}
+  .rp-jt td.c::before{content:attr(data-l) " ";font-family:var(--mono);font-size:11px;color:var(--muted)}
+}
+.rp-explain{font-size:13px;color:var(--muted);margin:12px 0 0}
+.rp-njbox{margin-top:20px;font-size:15px;color:var(--muted)}
+</style>
 </head>
 <body class="bt">
 <div class="wrap">
@@ -23,46 +149,30 @@
 
 <p class="crumbs"><a href="/backtests/">Backtests</a><span aria-hidden="true">/</span><a href="/backtests/vue/">vue</a><span aria-hidden="true">/</span><span aria-current="page">run-20261106-192752</span></p>
 <h1>vuejs/core</h1>
-<p class="lead">Vue.js, the progressive JavaScript framework (core packages).</p>
-<div class="card summary">
-  <p class="k">This run · 6 Nov 2026 · <span class="runid">run-20261106-192752</span></p>
-  <p class="big">20%<small>judged better than the merged fix</small></p>
-  <p class="sub">2 of 10 tickets. Issues fixed by one maintainer, shared by link.</p>
-  <div class="bar" role="img" aria-label="2 better, 0 par, 8 worse, 0 error"><span class="b-better" style="width:20%"></span><span class="b-worse" style="width:80%"></span></div>
-  <div class="counts"><span class="better"><i></i>2 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>8 worse</span><span class="error"><i></i>0 error</span></div>
-</div>
-<section>
-  <div class="sectionhead"><h2>Runs on this sample</h2><span class="muted small">Click a run to see its tickets</span></div>
-  <div class="runs">
-<details class="run" id="run-20261106-192752" open>
-  <summary>
-    <span class="date">6 Nov 2026<span class="runid">run-20261106-192752</span></span>
-    <span class="bars"><div class="bar thin" role="img" aria-label="2 better, 0 par, 8 worse, 0 error"><span class="b-better" style="width:20%"></span><span class="b-worse" style="width:80%"></span></div><span class="counts"><span class="better">2 better</span><span class="par">0 par</span><span class="worse">8 worse</span><span class="error">0 error</span></span></span>
-    <span class="notes">Issues fixed by one maintainer, shared by link</span>
-    <span class="meta">10 tickets · <a href="/backtests/vue/run-20261106-192752/">permalink</a></span>
-  </summary>
-  <div class="runbody">
-<div class="filters" role="group" aria-label="Filter tickets by verdict"><button type="button" data-filter="all" aria-pressed="true">All 10</button><button type="button" class="better" data-filter="better" aria-pressed="false">Better 2</button><button type="button" class="par" data-filter="par" aria-pressed="false">Par 0</button><button type="button" class="worse" data-filter="worse" aria-pressed="false">Worse 8</button></div>
-  <div class="tablewrap"><table class="table">
-    <thead><tr><th>Issue</th><th>Title</th><th>Verdict</th><th class="num">Lines ours / merged</th><th>Test suite</th></tr></thead>
-    <tbody>
-<tr class="link" data-verdict="worse"><td class="id">#5385</td><td class="title"><a href="/backtests/vue/run-20261106-192752/5385/">Unnecessary move animation in nested &lt;transition-group&gt;</a></td><td><span class="pill worse">Worse</span></td><td class="num">229 / 583</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#6080</td><td class="title"><a href="/backtests/vue/run-20261106-192752/6080/">Root comment breaking the <code>&lt;Transition&gt;</code> without any warning</a></td><td><span class="pill worse">Worse</span></td><td class="num">196 / 525</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#6728</td><td class="title"><a href="/backtests/vue/run-20261106-192752/6728/">watch callback has something side effect when calling <code>createApp</code> in the callback</a></td><td><span class="pill worse">Worse</span></td><td class="num">132 / 671</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#12460</td><td class="title"><a href="/backtests/vue/run-20261106-192752/12460/">Directives mounted called <em>after</em> beforeUpdate</a></td><td><span class="pill better">Better</span></td><td class="num">394 / 336</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#15643</td><td class="title"><a href="/backtests/vue/run-20261106-192752/15643/">Iterating a reactive array makes spread, Array.from(array) and new Float32Array(array) 10–80× slower for the whole page</a></td><td><span class="pill worse">Worse</span></td><td class="num">120 / 233</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#15716</td><td class="title"><a href="/backtests/vue/run-20261106-192752/15716/">Errors thrown in async setup are caught silently during SSR</a></td><td><span class="pill worse">Worse</span></td><td class="num">165 / 368</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="better"><td class="id">#15878</td><td class="title"><a href="/backtests/vue/run-20261106-192752/15878/">KeepAlive deactivates its current child instead of unmounting it when unmounted after re-rendering under a pending ancestor Suspense (instance leaks)</a></td><td><span class="pill better">Better</span></td><td class="num">104 / 251</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#15976</td><td class="title"><a href="/backtests/vue/run-20261106-192752/15976/">KeepAlive + Suspense: async descendant resolving while inactive causes an infinite microtask retry loop on return</a></td><td><span class="pill worse">Worse</span></td><td class="num">169 / 719</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#16040</td><td class="title"><a href="/backtests/vue/run-20261106-192752/16040/">Suspense: reloading in quick succession with slow async <code>setup()</code> triggers HMR race</a></td><td><span class="pill worse">Worse</span></td><td class="num">192 / 254</td><td class="tests">No new failures</td></tr>
-<tr class="link" data-verdict="worse"><td class="id">#16051</td><td class="title"><a href="/backtests/vue/run-20261106-192752/16051/">compiler-dom: stringifyStatic renders :disabled=&quot;0&quot; as a present attribute</a></td><td><span class="pill worse">Worse</span></td><td class="num">90 / 273</td><td class="tests">No new failures</td></tr>
-    </tbody>
-  </table></div>
-  
+<section class="rp-sec" aria-labelledby="rp-grid-h">
+  <div class="rp-sechead">
+    <div style="flex:1 1 100%"><h2 id="rp-grid-h">Every judged ticket</h2><p class="rp-secnote">One tile per ticket. Click any tile for the judges’ verdict, both patches and the tests.</p></div>
+    <div class="rp-filters" id="rp-filters" role="group" aria-label="Filter tiles"><button type="button" data-f="all" aria-pressed="true">All 10</button><button type="button" data-f="won" aria-pressed="false">Sudo 2</button><button type="button" data-f="tied" aria-pressed="false">Tie 0</button><button type="button" data-f="lost" aria-pressed="false">Engineer 8</button></div>
   </div>
-</details>
+  <div class="rp-tiles" id="rp-tiles"><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/5385/" data-n="5385" aria-label="#5385: Unnecessary move animation in nested &lt;transition-group&gt;. Your engineer’s fix preferred"><span class="tk"><span>#5385</span></span><span class="tt">Unnecessary move animation in nested &lt;transition-group&gt;</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/6080/" data-n="6080" aria-label="#6080: Root comment breaking the `&lt;Transition&gt;` without any warning. Your engineer’s fix preferred"><span class="tk"><span>#6080</span></span><span class="tt">Root comment breaking the <code>&lt;Transition&gt;</code> without any warning</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/6728/" data-n="6728" aria-label="#6728: watch callback has something side effect when calling `createApp` in the callback. Your engineer’s fix preferred"><span class="tk"><span>#6728</span></span><span class="tt">watch callback has something side effect when calling <code>createApp</code> in the callback</span></a><a class="rp-tile won" href="/backtests/vue/run-20261106-192752/12460/" data-n="12460" aria-label="#12460: Directives mounted called *after* beforeUpdate. Sudo preferred"><span class="tk"><span>#12460</span></span><span class="tt">Directives mounted called *after* beforeUpdate</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/15643/" data-n="15643" aria-label="#15643: Iterating a reactive array makes spread, Array.from(array) and new Float32Array(array) 10–80× slower for the whole page. Your engineer’s fix preferred"><span class="tk"><span>#15643</span></span><span class="tt">Iterating a reactive array makes spread, Array.from(array) and new Float32Array(array) 10–80× slower for the whole page</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/15716/" data-n="15716" aria-label="#15716: Errors thrown in async setup are caught silently during SSR. Your engineer’s fix preferred"><span class="tk"><span>#15716</span></span><span class="tt">Errors thrown in async setup are caught silently during SSR</span></a><a class="rp-tile won" href="/backtests/vue/run-20261106-192752/15878/" data-n="15878" aria-label="#15878: KeepAlive deactivates its current child instead of unmounting it when unmounted after re-rendering under a pending ancestor Suspense (instance leaks). Sudo preferred"><span class="tk"><span>#15878</span></span><span class="tt">KeepAlive deactivates its current child instead of unmounting it when unmounted after re-rendering under a pending ancestor Suspense (instance leaks)</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/15976/" data-n="15976" aria-label="#15976: KeepAlive + Suspense: async descendant resolving while inactive causes an infinite microtask retry loop on return. Your engineer’s fix preferred"><span class="tk"><span>#15976</span></span><span class="tt">KeepAlive + Suspense: async descendant resolving while inactive causes an infinite microtask retry loop on return</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/16040/" data-n="16040" aria-label="#16040: Suspense: reloading in quick succession with slow async `setup()` triggers HMR race. Your engineer’s fix preferred"><span class="tk"><span>#16040</span></span><span class="tt">Suspense: reloading in quick succession with slow async <code>setup()</code> triggers HMR race</span></a><a class="rp-tile lost" href="/backtests/vue/run-20261106-192752/16051/" data-n="16051" aria-label="#16051: compiler-dom: stringifyStatic renders :disabled=&quot;0&quot; as a present attribute. Your engineer’s fix preferred"><span class="tk"><span>#16051</span></span><span class="tt">compiler-dom: stringifyStatic renders :disabled=&quot;0&quot; as a present attribute</span></a></div>
+  <div class="rp-legend">
+    <span><i class="sw won"></i>Sudo preferred</span>
+    <span><i class="sw tied"></i>Tie or split vote</span>
+    <span><i class="sw lost"></i>Your engineer's fix preferred</span>
   </div>
 </section>
+<div class="rp-scrim" id="rp-scrim"></div>
+<aside class="rp-drawer" id="rp-drawer" role="dialog" aria-modal="true" aria-labelledby="rp-d-title" aria-hidden="true" tabindex="-1">
+  <div class="rp-dbar">
+    <span class="pos" id="rp-d-pos"></span>
+    <span class="kbdhint">← → <span class="kbd">esc</span></span>
+    <button class="rp-ibtn" id="rp-d-prev" type="button" aria-label="Previous ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-next" type="button" aria-label="Next ticket"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></button>
+    <button class="rp-ibtn" id="rp-d-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 3.5l9 9m0-9-9 9"/></svg></button>
+  </div>
+  <div class="rp-dbody" id="rp-d-body"></div>
+</aside>
+<script type="application/json" id="rp-data">{"tickets":[{"n":"5385","outcome":"lost","href":"/backtests/vue/run-20261106-192752/5385/","title":"Unnecessary move animation in nested \u003ctransition-group>","titleHtml":"Unnecessary move animation in nested &lt;transition-group&gt;","issue_url":"https://github.com/vuejs/core/issues/5385","pr":15848,"pr_url":"https://github.com/vuejs/core/pull/15848","one_line":"","solve_min":8,"tests":{"passed":725,"skipped":1,"total":726,"new_failures":0},"ours":{"a":229,"d":0},"merged":{"a":564,"d":19},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the reported scenario and pass all six independent tests, so the decision rests on how each handles the root cause and the adjacent cases the issue implies.\n\nRoot cause: an inner group measures its children in viewport coordinates, so the outer item's FLIP movement is counted as movement of the inner items and animated twice. Patch B subtracts exactly that: at render it samples the enclosing group item's position alongside the children's old positions, and in `updated` it subtracts the item's shift only when the nearest enclosing group is pending and `willMove()` confirms it will actually animate that movement. Sampling the origin and children in the same frame keeps the arithmetic consistent regardless of whether the inner group updates via the outer patch (child `updated` fires first) or via its own job (outer has already moved in the DOM); the `item.contains(root)` guard handles teleport/relocation. If the outer group has no move transition or does not update at all, the inner group still animates the full movement as it does today.\n\nPatch A instead always measures relative to the nearest ancestor flagged as a group child. This is simple and correct for the issue's case, but it over-corrects: whenever a containing item moves without the outer group animating it (outer group lacks a `-move` transition, or the outer group does not re-render and the item is pushed by layout, e.g. a bottom-anchored stack growing), inner children now silently lose the move animation they had on base. That is a behavioural regression in plausible nested setups, and it is baked into the design rather than being an oversight. The marker also persists on elements and is only set after the outer group's first re-render, which is fine in practice but adds a subtle ordering dependency.\n\nTests: A adds jsdom unit tests with a mocked `getBoundingClientRect` layout plus one e2e test; they would fail before and pass after for the headline case, but they only assert class presence. B adds a larger e2e suite with exact pre/post-click `top` values and classes covering outer-only move, outer without move transition, growth pushing a sibling, inner updating via its own job, three levels with and without a moving middle group, a moving outer item with no outer update, and teleport across the item. Several of these would expose A's regression, and they are tied directly to the behaviour under test rather than being tautological.\n\nScope/craft: B is considerably larger and more intricate (lazy `willMove`, `pendingGroups` WeakMap, `Origin` records), which carries real risk, and the extra `hasCSSTransform` probe from a child group adds a DOM write/read outside the usual loop. But the added machinery is what makes the fix precise rather than unrelated churn, it is well commented, and the WeakMap keying avoids leaks. A is cleaner in line count and consistent with the existing symbol-keyed element properties, but its correctness gap outweighs its brevity under the stated priority order. B wins on correctness and test strength."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"6080","outcome":"lost","href":"/backtests/vue/run-20261106-192752/6080/","title":"Root comment breaking the `\u003cTransition>` without any warning","titleHtml":"Root comment breaking the \u003ccode>&lt;Transition&gt;\u003c/code> without any warning","issue_url":"https://github.com/vuejs/core/issues/6080","pr":15853,"pr_url":"https://github.com/vuejs/core/pull/15853","one_line":"","solve_min":10,"tests":{"passed":1889,"skipped":1,"total":1890,"new_failures":0},"ours":{"a":195,"d":1},"merged":{"a":489,"d":36},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"theirs","reasoning":"Both patches fix the issue's root cause the same way: the leaving hooks that BaseTransition sets on the component vnode are now propagated through the dev root Fragment to the actual root element (and through a nested component), so the element performs the leave and calls afterLeave, which unsticks out-in mode. The independent tests pass identically on both. The differences are in robustness and completeness.\n\nPatch A rewrites the Fragment branch of `remove` so a transition-carrying fragment leaves through its real root (`getTransitionRoot`) and is then removed as a whole range via `removeFragment`. This also fixes a defect that Patch B inherits from the existing dev-only path: that path removes only the fragment's children and never removes the fragment's own start/end text anchors, so every toggle leaks two empty text nodes. B's tests cannot see this because `serializeInner` hides empty text nodes; A's tests explicitly assert `root.children` length returns to 1 and the e2e test asserts `childNodes.length`. A is also not gated on `__DEV__`, so a build compiled with `comments: true` in production (where the compiler emits the same fragment without the DEV_ROOT_FRAGMENT flag) is fixed too; B's fix is dev-only by construction. A further handles edges B leaves broken: same-key re-entry while a comment-root component is still leaving (looks up the leave callback on the real root instead of the fragment anchor), an ancestor removing the fragment mid-leave (guards `removeFragment` on a detached node, which would otherwise throw on `nextSibling` of null), and multi-root fragments no longer getting stuck in out-in because the guard uses `getTransitionRoot` returning undefined.\n\nB is smaller and mirrors existing dev-fragment conventions, and it adds a sensible renderComponentRoot change so a fragment unmounted outside BaseTransition (its Suspense test) still animates, which A does not cover. But B's unit tests use hand-built vnodes rather than compiled templates, only dev mode, no e2e, and do not check node counts, so they miss the anchor leak.\n\nScope-wise A's change to prod `remove`/`setTransitionHooks` is broader, but it is parametrized over `__DEV__` true/false, out-in/in-out, KeepAlive, element/component/nested roots, plus e2e class assertions and an integration test, which mitigates the risk. On correctness and test strength A is clearly ahead; B's advantages (minimality, Suspense case) do not outweigh leaving the anchor leak and the production path unaddressed."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"6728","outcome":"lost","href":"/backtests/vue/run-20261106-192752/6728/","title":"watch callback has something side effect when calling `createApp` in the callback","titleHtml":"watch callback has something side effect when calling \u003ccode>createApp\u003c/code> in the callback","issue_url":"https://github.com/vuejs/core/issues/6728","pr":15757,"pr_url":"https://github.com/vuejs/core/pull/15757","one_line":"","solve_min":9,"tests":{"passed":1841,"skipped":1,"total":1842,"new_failures":0},"ours":{"a":131,"d":1},"merged":{"a":634,"d":37},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"theirs","reasoning":"Both patches target the real root cause: the root `render()` path flushes the global pre-job queue, so an `app.mount()` inside a pre watcher runs sibling watchers nested inside the current callback. Both filter the flush to jobs with `id >= nextUid` (components the mount actually created), and the independent tests confirm both restore the 1,2,1,2 order. Patch B is a tight, low-risk change: it only applies the filter when `flushIndex >= 0` (i.e. inside a running job) and appends an optional parameter, leaving everything else as-is. However it still calls `flushPostFlushCbs()` unfiltered, so a mount inside a pre watcher still runs every pending post cb (post watchers, mounted/updated hooks of other components) nested inside the callback and before the pending component re-renders, which is the same class of side effect the issue reports; it also inherits the base bug where `isFlushing` is never reset if a flushed job throws. Patch A applies the ownership rule uniformly: a mount/unmount flushes only the pre jobs of components it created and only the post cbs it queued (snapshot set plus owner tagging on watcher jobs), wraps the flush in try/finally, handles the compat case where the root instance exists before `$mount` (using `vnode.component.uid` rather than `getNextUid()`, which B would get wrong in compat inside a job), and leaves component-less watchers to the scheduler. Its tests are substantially more thorough and would fail on base (nested mount in pre watcher, post-watcher sibling order, mount in post watcher, compat `$mount`, root-update rescan). The cost is a much larger and more invasive change: a new `flushOnAppMount` abstraction, a middle-position signature change to `flushPreFlushCbs`, a restart-from-`flushIndex` rescan loop, a tri-state `job.i` (undefined/null/instance) encoding, and a change to unmount so it flushes no pre jobs (harmless since stopped effects are no-ops, but a behaviour change). That added surface is a real risk and B's minimalism is attractive, but on the primary criterion A resolves the reported side effect more completely (pre and post) and fixes the error-handling edge, and its tests pin the behaviour down far better. A wins on correctness and tests; B wins only on scope/risk."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"12460","outcome":"won","href":"/backtests/vue/run-20261106-192752/12460/","title":"Directives mounted called *after* beforeUpdate","titleHtml":"Directives mounted called *after* beforeUpdate","issue_url":"https://github.com/vuejs/core/issues/12460","pr":16120,"pr_url":"https://github.com/vuejs/core/pull/16120","one_line":"","solve_min":14,"tests":{"passed":2029,"skipped":1,"total":2030,"new_failures":0},"ours":{"a":392,"d":2},"merged":{"a":330,"d":6},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches make the independent reproduction tests pass, so the decision rests on root cause versus workaround and on risk.\n\nThe reporter's diagnosis is that the queued `mounted` hooks run after a same-flush `beforeUpdate`, so the stale initial binding is restored into the input. Patch A fixes that ordering: it records the post-flush callbacks queued by a component's mount (`startMount`/`endMount`), and when that component updates later in the same flush it runs those pending mounted hooks, refs and subtree hooks first (`flushPendingMountCbs`), with a `WeakMap` so an element mounted during a parent's update and patched again in the same flush also gets `mounted` before `beforeUpdate`. The resulting order (`mounted:bug`, `beforeUpdate:ok`, `updated:ok`) matches the documented lifecycle, and it also corrects component `onMounted` and template refs, which suffer from the same ordering defect. The uid-based filter that keeps post watchers of earlier components out of the early run is a heuristic, but it is commented and tested, and I could not construct a scenario where it runs a callback for a non-descendant.\n\nPatch B keeps the wrong order and instead rewires `invokeDirectiveHook` so a pending `mounted` is invoked with the latest vnode's bindings (`_mount`/`_latest` chain on vnodes, with a copied binding to reset `oldValue`). Its own tests codify `beforeUpdate 1 0` running before `mounted 1 undefined 1`, so a directive that initializes state in `mounted` and relies on it in `beforeUpdate` stays broken, and `mounted` now receives a vnode other than the one that was mounted with `prevVNode` null. It is a tidy, localized workaround and it also handles the Suspense-deferred variant that A deliberately skips, but that variant is outside the issue's scenarios, and the fix addresses the symptom (value) rather than the cause (order) named in the issue title.\n\nOn tests, both add meaningful, non-tautological tests that fail on base; A covers the directive, component lifecycle, element-patched-during-update and post-watcher-isolation paths plus v-model; B covers v-model text/checkbox, Suspense and inherited directives. On scope, A is a larger scheduler change that touches hot paths (an extra array push per post cb during a flush, a WeakMap lookup per patchElement, a Map lookup per component update), which is real added risk, but it is contained to the same-flush mount-then-update case and cleared at flush end. Weighing root-cause correctness first, A is the better fix despite its larger footprint."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15643","outcome":"lost","href":"/backtests/vue/run-20261106-192752/15643/","title":"Iterating a reactive array makes spread, Array.from(array) and new Float32Array(array) 10–80× slower for the whole page","titleHtml":"Iterating a reactive array makes spread, Array.from(array) and new Float32Array(array) 10–80× slower for the whole page","issue_url":"https://github.com/vuejs/core/issues/15643","pr":15703,"pr_url":"https://github.com/vuejs/core/pull/15703","one_line":"","solve_min":8,"tests":{"passed":2329,"skipped":5,"total":2334,"new_failures":0},"ours":{"a":113,"d":7},"merged":{"a":226,"d":7},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the root cause the same way at its core: stop adding an own `next` to a native array iterator and return a wrapper instead. The independent protector tests confirm both restore the fast path for for...of, values()/entries(), and readonly arrays. The difference is in correctness at the edges the surrounding code already supports (the existing `extend methods` test shows user-extended Array subclasses are a supported scenario).\n\nPatch A unconditionally wraps whatever `arr[method]()` returns, using `Object.create(getPrototypeOf(getPrototypeOf(iter)))`. For a native array iterator that yields %IteratorPrototype%, which works but drops the `Array Iterator` toStringTag. For a subclass whose iterator is a generator, the grandparent prototype is %GeneratorPrototype%, so the wrapper inherits `return`/`throw` that require a generator receiver; a `for...of` with `break` then calls `wrapped.return()` and throws a TypeError. Any custom iterator's `return`/`throw` are also silently lost, which the old code preserved (it returned the original iterator). So A fixes the perf bug but introduces a functional regression for extended arrays with custom iterators.\n\nPatch B only wraps when the result is actually a native array iterator (toStringTag check, which also covers cross-realm), inherits from the native array iterator prototype so toStringTag, Symbol.iterator and iterator helpers keep working, and forwards `return`/`throw` lazily to the native iterator when a custom method produced it. Non-native iterators keep the original patching, which does not touch the protector. The `Object.create` wrapper is a plain object, not a JSArrayIterator, so it cannot trip the protector; B's own test asserts this and the independent tests agree.\n\nTests: both add a protector check that fails before and passes after. B additionally covers early-exit closing of generator and native iterators, iterator helper value wrapping for reactive/readonly/subclass arrays, and lazy return/throw forwarding, i.e. exactly the regressions A would introduce. A's structural 'no own keys below ArrayIteratorProto' test is useful but weaker.\n\nScope: B's extra code is justified because it guards against a regression the wrapper approach otherwise causes; it is not unrelated churn. Craft is comparable; B leaves a stale `_next` in the type cast but that is cosmetic. B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15716","outcome":"lost","href":"/backtests/vue/run-20261106-192752/15716/","title":"Errors thrown in async setup are caught silently during SSR","titleHtml":"Errors thrown in async setup are caught silently during SSR","issue_url":"https://github.com/vuejs/core/issues/15716","pr":15857,"pr_url":"https://github.com/vuejs/core/pull/15857","one_line":"","solve_min":4,"tests":{"passed":513,"skipped":0,"total":513,"new_failures":0},"ours":{"a":161,"d":4},"merged":{"a":337,"d":31},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the root cause the issue names: the `.catch(NOOP)` that wrapped the whole setup promise is narrowed so it only swallows onServerPrefetch failures, and both also handle a synchronous throw from a prefetch call (A via `Promise.resolve().then(...)`, B via try/catch). All six independent tests pass on both, and both add tests that fail on base and cover the key regressions (async setup with/without render function, prefetch registered then throw, sync prefetch error still rendering, errorCaptured for prefetch errors in A).\n\nThe meaningful difference is what happens once setup errors actually propagate. renderComponentVNode's promise is pushed into the SSR buffer and only awaited by unrollBuffer in order. With Patch A, if an earlier sibling is still pending (e.g. a real I/O fetch) when a later component's setup rejects, that rejection is unhandled for at least one tick, which Node reports as an unhandled rejection and, under the default `--unhandled-rejections=throw`, crashes the process. The issue's scenario (async setup throwing during SSR) makes this a realistic consequence of the fix, not a hypothetical. Patch B anticipates it with `p.catch(NOOP); return p`, which marks the rejection as observed while still returning the rejecting promise to the caller, and it adds tests ('while awaiting an earlier sibling' with setImmediate) that would surface the unhandled rejection under Patch A. B also makes renderToString/renderToStream stop registered watchers and settle in-flight buffer promises on a failed render, which is defensible cleanup now that renders can reject, though it is beyond the ask.\n\nOn scope, B is considerably broader (new cleanupFailedRender/settleBuffer helpers, stream error path change, test helper change to reject with the error). That breadth adds some risk and a reviewer could reasonably prefer A's minimal diff, but the core fix in B is equally correct and the extra code is cohesive and tested. A is the cleaner minimal patch and its tests are well targeted, but it leaves a real process-crash hazard that B's fix handles, so B is the better fix overall."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15878","outcome":"won","href":"/backtests/vue/run-20261106-192752/15878/","title":"KeepAlive deactivates its current child instead of unmounting it when unmounted after re-rendering under a pending ancestor Suspense (instance leaks)","titleHtml":"KeepAlive deactivates its current child instead of unmounting it when unmounted after re-rendering under a pending ancestor Suspense (instance leaks)","issue_url":"https://github.com/vuejs/core/issues/15878","pr":16109,"pr_url":"https://github.com/vuejs/core/pull/16109","one_line":"","solve_min":8,"tests":{"passed":2017,"skipped":1,"total":2018,"new_failures":0},"ours":{"a":103,"d":1},"merged":{"a":236,"d":15},"has_patch":true,"votes":[{"seat":null,"vote":"ours","patch_a":"ours","reasoning":"Both patches make the four independent tests pass, so both fix the exact reported scenario (same-root re-render of the KeepAlive'd Suspense while the ancestor is pending, then unmount). The difference is where and how broadly they intervene.\n\nPatch A fixes the invariant that actually breaks in KeepAlive's onBeforeUnmount: when the subTree is a Suspense whose patch was skipped, the mounted vnode is `suspense.activeBranch`, not `ssContent`, so it resets the flag on the active branch and also on the cached entry (the same approach #15711 already uses in pruneCacheEntry, and the exact fix the reporter validated). When the inner Suspense is in a normal state activeBranch === ssContent, so there is no behaviour change outside the broken case. Its four tests cover the issue scenario, a second non-visible cached child, and switching the KeepAlive child (new or cached) while the ancestor is pending; tracing the 'cached' variant shows A correctly unmounts both Tab (active branch) and Other (storage container), whereas the unchanged KeepAlive code under B would pick the never-activated `Other` ssContent as 'current', re-queue a deactivated hook on it, and leave it in the storage container.\n\nPatch B rewrites the Suspense early-return so a nested boundary in retained (on-screen) content is patched while the parent is pending, except for root replacements. This does address the underlying skip the issue traced, and it is thoughtfully done (suspenseId-based 'retained' detection, deps-without-pendingBranch handling, a #8678 regression test). But it is a semantic change in a region with a documented history of regressions (#8678 → #10055 → #10184): retained content now visibly re-renders while the parent is pending (its own test asserts `tab 1`), which the issue did not ask for and which widens the blast radius. It also deliberately keeps the skip for root replacements, so the same KeepAlive flag-reset bug persists for the child-switch-while-pending variants, because KeepAlive's onBeforeUnmount is left assuming `getInnerChild(subTree)` is the mounted vnode.\n\nOn correctness for the reported issue both hold; on robustness across the issue's related KeepAlive cases A covers more; on scope and risk A is the narrower, lower-risk change consistent with existing conventions, while B's extra work adds risk rather than earning credit. A wins."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"15976","outcome":"lost","href":"/backtests/vue/run-20261106-192752/15976/","title":"KeepAlive + Suspense: async descendant resolving while inactive causes an infinite microtask retry loop on return","titleHtml":"KeepAlive + Suspense: async descendant resolving while inactive causes an infinite microtask retry loop on return","issue_url":"https://github.com/vuejs/core/issues/15976","pr":15980,"pr_url":"https://github.com/vuejs/core/pull/15980","one_line":"","solve_min":11,"tests":{"passed":1966,"skipped":1,"total":1967,"new_failures":0},"ours":{"a":163,"d":6},"merged":{"a":668,"d":51},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the reported hang at the same root: the `pendingId` mismatch guard in `registerDep` no longer abandons an instance that is still alive (kept-alive or still in the active branch), so its setup/render actually completes instead of leaving `asyncResolved=false` for the renderer's async-root retry to spin on. All six independent tests pass on both, and each patch adds a repro test that fails on base.\n\nThe difference is in how they treat the issue's explicit constraint: 'keep the stale-branch guards and pending dependency counts correct for unrelated branches.' Patch A renders the stale instance immediately, even while the boundary is pending on a different tree. That render uses the same `suspense` as parent, so any async children the resolved component mounts call `registerDep` and increment `suspense.deps` under the *other* branch's `pendingId`. A slow or stuck descendant of the inactive cached page would then hold back the unrelated pending branch (e.g. navigating to an async page while the cached page's child finishes). A only patches around the symptom of this by splicing post-effects out of `suspense.effects`; it does not address the dep-count contamination. Its hydration branch simply reverts to base behaviour (abandon), which is not a regression but also not handled.\n\nPatch B parks the stale instance's render in a `REQUEUE_ON_SUSPENSE_DISCARD` job until the boundary has no pending branch, re-parks it across discards, and explicitly excludes it from the dep count (`isPendingDep`). This keeps unrelated cycles' `deps` correct, which it verifies with the 'off-cycle async dep must not add its own async children to the pending cycle' test, plus cases for nested pending ancestors, out-in transitions, and hydration toggles. It also removes the `COMPONENT_KEPT_ALIVE` `pendingId` restoration, replacing that special case with the general stale-dep path; the `test.each` kept-alive scenarios cover what that line previously guaranteed, including that a discarded cycle is not counted down.\n\nB is larger and touches the scheduler and three Suspense sites, which is real added risk, and I cannot confirm the existing suite still passes on either tree. But the extra machinery is targeted at a hole A leaves open and is backed by specific tests, whereas A's minimal change is cleaner but only partially honours the issue's stated requirement on unrelated branches. On correctness and test depth B is the better fix."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"16040","outcome":"lost","href":"/backtests/vue/run-20261106-192752/16040/","title":"Suspense: reloading in quick succession with slow async `setup()` triggers HMR race","titleHtml":"Suspense: reloading in quick succession with slow async \u003ccode>setup()\u003c/code> triggers HMR race","issue_url":"https://github.com/vuejs/core/issues/16040","pr":16060,"pr_url":"https://github.com/vuejs/core/pull/16060","one_line":"","solve_min":14,"tests":{"passed":1983,"skipped":1,"total":1985,"new_failures":0},"ours":{"a":181,"d":11},"merged":{"a":247,"d":7},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the reported crash and the stale-render follow-up: the independent tests pass on A and B for both the nested-in-element and root-of-parent layouts, and both re-mark the instance dirty before calling parent.update() once the pending setup resolves, which is what the issue's analysis calls for.\n\nB addresses the root cause more completely. The issue identifies the parent's postponement in componentUpdateFn via locateNonHydratedAsyncRoot as the reason the dirty mark goes stale. B reuses that exact function and loops: it waits on the instance's own asyncDep, then re-checks the parent's root chain and waits again if the freshly rendered instance exposed another pending async root (its nested test covers this). A only checks instance.asyncDep on the instance itself and then falls through to parent.update(); in the root-of-parent layout where the reloaded component's own root child is async and pending, A's parent.update() is postponed by the renderer, dirty.delete(instance) runs, and the child is patched rather than replaced, reproducing the 'keeps showing bar' symptom the issue describes. A's queueEffectWithSuspense trick only covers the case where the Suspense boundary itself is in a pending state, which is not the state these scenarios actually produce.\n\nOn edge handling the two trade blows: A's setupFailed fallthrough recovers after a rejected setup in the non-root layout without an errorHandler, while B silently drops the reload in that case (and both are stuck in the root layout). B's rejection test only covers the errorHandler path. A also adds a sensible adjacent guard in rerender() for a null job/update, which is useful but outside the issue's reload scenario and earns no credit by the rubric.\n\nTests: B's tests use explicit promise resolvers (deterministic) and cover both layouts, nested async roots, unmount during pending, and rejection; A's rely on wall-clock timeouts and cover both layouts, rejection, and rerender. One of B's test expectations on the versions array in the unmount test looks questionable, but the harness excludes patch-own test outcomes and I cannot verify it.\n\nCraft: B guards with __FEATURE_SUSPENSE__ consistent with renderer.ts, uses try/finally to reset isHmrUpdating, and uses the scope.active check consistently; its only structural change is exporting locateNonHydratedAsyncRoot. A's design depends on Suspense effect-queue internals and a REQUEUE flag that rarely applies here.\n\nOverall B's approach is the more principled and general fix of the mechanism the issue pinpoints, so B wins despite A's better behavior in one rejection edge case."}],"counted":false,"panel":true,"judge_tests":null,"error":""},{"n":"16051","outcome":"lost","href":"/backtests/vue/run-20261106-192752/16051/","title":"compiler-dom: stringifyStatic renders :disabled=\"0\" as a present attribute","titleHtml":"compiler-dom: stringifyStatic renders :disabled=&quot;0&quot; as a present attribute","issue_url":"https://github.com/vuejs/core/issues/16051","pr":16055,"pr_url":"https://github.com/vuejs/core/pull/16055","one_line":"","solve_min":5,"tests":{"passed":1285,"skipped":1,"total":1286,"new_failures":0},"ours":{"a":78,"d":12},"merged":{"a":259,"d":14},"has_patch":true,"votes":[{"seat":null,"vote":"theirs","patch_a":"ours","reasoning":"Both patches fix the root cause the same way: after evaluateConstant, every boolean attribute (and `hidden`) is dropped when includeBooleanAttr(evaluated) is false, and all independent tests pass on both. The difference is in craft, tests, and scope.\n\nPatch B's core change is cleaner. It removes the now-redundant source-text `exp.content === 'false'` check and the odd `typeof` gating on `hidden`, leaving a single rule `(isBooleanAttr(arg) || arg === 'hidden') && !includeBooleanAttr(evaluated)` that matches the runtime/SSR rule the issue cites. Patch A keeps the old string check and adds a `typeof evaluated === 'number' || 'boolean'` clause for `hidden` that is dead weight (strings are either truthy or `''`, both kept by includeBooleanAttr; null is already filtered), so the resulting condition is harder to read than it needs to be.\n\nTests: Patch B covers a wider matrix of falsy constants (`0`, `-0`, `!1`, `1 > 2`, `0 / 0`, `null`, `void 0`) across disabled/checked/readonly/hidden, plus retained cases (`true`, `1`, `''`, `'false'`), plus a compiler+runtime integration test that mounts a stringified tree and asserts the button is enabled and clickable, which mirrors the issue's actual symptom. Patch A's tests are adequate (0 and !1 for three attrs, a truthy keep case, and `!1` added to the hidden test) but narrower.\n\nScope: Patch B goes beyond the ask by making analyzeNode bail on custom elements with boolean-attribute bindings and threading `context` through to do so. This is a behavior change (custom elements with `:disabled=\"true\"` now deopt out of stringification) that the issue did not request, and it is the main mark against B. It is justified in a comment and covered by tests, and the signature change is contained to one call site, so the added risk is modest rather than disqualifying. Patch A is minimal and tightly scoped, which is its strongest point.\n\nWeighing it: equal on correctness for the reported issue, B stronger on tests and on clarity of the core fix, A stronger on scope. The scope creep in B is defensible and tested, so B edges out overall."}],"counted":false,"panel":true,"judge_tests":null,"error":""}]}</script>
   </main>
   <footer>
     <div class="row">
@@ -72,17 +182,235 @@
   </footer>
 </div>
 <script>
-(function(){
-  document.querySelectorAll('.runbody').forEach(function(panel){
-    var f=panel.querySelector('.filters');if(!f)return;
-    var rows=panel.querySelectorAll('tr[data-verdict]');
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-filter]');if(!b)return;
-      var v=b.getAttribute('data-filter');
-      f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-      rows.forEach(function(r){r.hidden=v!=='all'&&r.getAttribute('data-verdict')!==v});
-    });
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('rp-data').textContent);
+  var T = D.tickets, byN = {};
+  T.forEach(function (t) { byN[t.n] = t; });
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+
+  function count(t) {
+    var v = { ours: 0, theirs: 0, tie: 0 };
+    t.votes.forEach(function (j) { v[j.vote]++; });
+    return v;
+  }
+  function consensus(t) {
+    if (t.outcome === 'nj') return { long: 'Not judged', cls: 'nj' };
+    var v = count(t), N = t.votes.length;
+    if (!t.counted) return { long: { won: 'The judges preferred Sudo', lost: 'The judges preferred your engineer’s fix', tied: 'The judges split evenly' }[t.outcome], cls: t.outcome };
+    if (N === 1) return { long: { won: 'The judge preferred Sudo', lost: 'The judge preferred your engineer’s fix', tied: 'The judge rated both fixes equally good' }[t.outcome], cls: t.outcome };
+    if (t.outcome === 'won') return { long: v.ours + '/' + N + ' judges preferred Sudo', cls: 'won' };
+    if (t.outcome === 'lost') return { long: v.theirs + '/' + N + ' judges preferred your engineer’s fix', cls: 'lost' };
+    if (v.ours === v.theirs && v.tie === 0) return { long: 'Split ' + v.ours + '–' + v.theirs + ': judges disagreed', cls: 'tied' };
+    return { long: v.tie + '/' + N + ' judges called it a tie', cls: 'tied' };
+  }
+  function tally(v) {
+    var p = [];
+    if (v.ours) p.push(v.ours + ' Sudo');
+    if (v.tie) p.push(v.tie + ' tie');
+    if (v.theirs) p.push(v.theirs + ' engineer');
+    return p.join(' · ');
+  }
+  function dots(t) {
+    var v = count(t), h = '', i;
+    for (i = 0; i < v.ours; i++) h += '<i class="c-ours"></i>';
+    for (i = 0; i < v.tie; i++) h += '<i class="c-tie"></i>';
+    for (i = 0; i < v.theirs; i++) h += '<i class="c-theirs"></i>';
+    return '<span class="rp-dots" aria-label="' + esc(tally(v)) + '">' + h + '</span>';
+  }
+
+  // ---------- filters ----------
+  var tilesEl = $('rp-tiles'), filtersEl = $('rp-filters');
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var f = b.getAttribute('data-f');
+    Array.prototype.forEach.call(filtersEl.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    Array.prototype.forEach.call(tilesEl.children, function (tile) { tile.hidden = f !== 'all' && !tile.classList.contains(f); });
   });
+  tilesEl.addEventListener('click', function (e) {
+    var a = e.target.closest('.rp-tile');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(a.getAttribute('data-n'), a);
+  });
+
+  // ---------- drawer ----------
+  var navOrder = T.map(function (t) { return t.n; });
+  var cur = null, lastFocus = null, tab = 'ours', patchCache = {};
+  var drawer = $('rp-drawer'), scrim = $('rp-scrim');
+
+  function diffHtml(src) {
+    if (!src || !String(src).trim()) return '<pre class="diff"><span class="empty">No patch was produced.</span></pre>';
+    var out = [], shown = false;
+    String(src).replace(/\r\n?/g, '\n').split('\n').forEach(function (l) {
+      if (l.indexOf('diff --git') === 0) { var m = l.match(/ b\/(.+)$/); out.push('<span class="f">' + esc(m ? m[1] : l) + '</span>'); shown = true; return; }
+      if (l.indexOf('+++') === 0) { if (!shown) out.push('<span class="f">' + esc(l.replace(/^\+\+\+\s+(b\/)?/, '')) + '</span>'); shown = false; return; }
+      if (l.indexOf('---') === 0) return;
+      if (l.indexOf('index ') === 0 || /^(new|deleted) file mode/.test(l) || /^(similarity|rename|copy) /.test(l) || /^(old|new) mode/.test(l)) { out.push('<span class="h">' + esc(l) + '</span>'); return; }
+      var c = l.indexOf('@@') === 0 || l.charAt(0) === '\\' ? 'h' : l.charAt(0) === '+' ? 'a' : l.charAt(0) === '-' ? 'r' : 'c';
+      if (!l && !out.length) return;
+      out.push('<span class="' + c + '">' + esc(l || ' ') + '</span>');
+    });
+    return '<pre class="diff">' + out.join('') + '</pre>';
+  }
+  function solveCell(t) {
+    return '<div><div class="sk">Solve time</div><div class="sv">' + (t.solve_min != null ? t.solve_min + ' min' : '—') + '</div><div class="sd">no human involved</div></div>';
+  }
+  function testsCell(t) {
+    var x = t.tests;
+    if (!x) return '<div><div class="sk">Test suite</div><div class="sv">Not run</div><div class="sd">the harness didn’t reach the tests</div></div>';
+    var nf = x.new_failures;
+    return '<div><div class="sk">Test suite</div><div class="sv ' + (nf ? 'badc' : 'okc') + '">' + (nf ? nf + ' new failure' + (nf > 1 ? 's' : '') : 'No new failures') + '</div>' +
+      '<div class="sd">' + fmt(x.passed) + ' passed · ' + fmt(x.skipped) + ' skipped · ' + fmt(x.total) + ' total</div></div>';
+  }
+  function paras(text) {
+    return String(text).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join('');
+  }
+  var VOTE = { ours: 'Preferred Sudo', theirs: 'Preferred engineer', tie: 'Tie' };
+  function judgeCard(j, i, t) {
+    var first = String(j.reasoning).split(/(?<=\.)\s/)[0];
+    var who = j.seat != null ? 'Judge ' + j.seat : 'Judge';
+    var map = 'Saw Sudo’s fix as Patch ' + (j.patch_a === 'ours' ? 'A' : 'B') + ' and your engineer’s as Patch ' + (j.patch_a === 'ours' ? 'B' : 'A') + '.';
+    return '<details class="rp-judge ' + j.vote + '"' + (i === 0 ? ' open' : '') + '><summary>' +
+      '<span class="jn">' + who + '</span><span class="rp-pill ' + j.vote + '">' + VOTE[j.vote] + '</span>' +
+      '<span class="jx">' + esc(first) + '</span></summary>' +
+      '<div class="jb"><p class="map">' + esc(map) + '</p>' + paras(j.reasoning) + '</div></details>';
+  }
+  function judgesHead(t) {
+    var N = t.votes.length;
+    if (!t.counted) return 'One judge’s reasoning';
+    if (N === 1) return 'The judge';
+    if (N === 4) return 'The four judges';
+    return 'The ' + N + ' judges';
+  }
+  function judgesNote(t) {
+    if (!t.counted) return 'Four judges ruled on this ticket and the verdict is their vote. The seat-by-seat votes for this run were not kept, so only the reasoning published with the verdict is shown. Patches were labelled A and B in random order; reasoning is shown verbatim.';
+    if (t.votes.length === 1) return 'The judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+    return 'Each judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+  }
+  function render() {
+    var t = byN[cur], c = consensus(t), idx = navOrder.indexOf(cur);
+    $('rp-d-pos').textContent = (idx + 1) + ' of ' + navOrder.length;
+    $('rp-d-prev').disabled = idx <= 0; $('rp-d-next').disabled = idx >= navOrder.length - 1;
+    var h = '<div class="rp-dmeta">' +
+      (t.issue_url ? '<a href="' + esc(t.issue_url) + '" target="_blank" rel="noopener">#' + esc(t.n) + ' on GitHub ↗</a>' : '') +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Merged PR #' + esc(t.pr) + ' ↗</a>' : '') +
+      '<a href="' + esc(t.href) + '">Ticket page</a></div>' +
+      '<h2 class="rp-dtitle" id="rp-d-title">' + t.titleHtml + '</h2>';
+    if (t.outcome === 'nj') {
+      h += '<div class="rp-consensus nj"><div class="row"><span class="big nj">Not judged</span></div><p>' + esc(t.error) + '</p></div>' +
+        '<p class="rp-njbox">Tickets the harness couldn’t finish are counted as errors in the run total, not as losses.</p>';
+      $('rp-d-body').innerHTML = h; return;
+    }
+    var v = count(t);
+    h += '<div class="rp-consensus ' + c.cls + '"><div class="row"><span class="big ' + c.cls + '">' + esc(c.long) + '</span>' +
+      (t.counted ? dots(t) + '<span class="tally">' + esc(tally(v)) + '</span>' : '') + '</div>' +
+      (t.one_line ? '<p>' + esc(t.one_line) + '</p>' : '') + '</div>';
+    h += '<div class="rp-stats">' + solveCell(t) + testsCell(t) +
+      '<div><div class="sk">Sudo’s patch</div><div class="sv"><span class="a">+' + fmt(t.ours.a) + '</span> <span class="r">−' + fmt(t.ours.d) + '</span></div><div class="sd">lines changed</div></div>' +
+      '<div><div class="sk">Engineer’s patch</div><div class="sv"><span class="a">+' + fmt(t.merged.a) + '</span> <span class="r">−' + fmt(t.merged.d) + '</span></div><div class="sd">' +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">PR #' + esc(t.pr) + '</a>' : 'lines changed') + '</div></div></div>';
+    if (t.votes.length) {
+      h += '<div class="rp-dsec"><h3><span>' + judgesHead(t) + '</span>' + (t.votes.length > 1 ? '<button type="button" id="rp-d-expand">Expand all</button>' : '') + '</h3><div class="rp-judges">' +
+        t.votes.map(function (j, i) { return judgeCard(j, i, t); }).join('') + '</div>' +
+        '<p class="rp-explain">' + judgesNote(t) + '</p></div>';
+    }
+    h += '<div class="rp-dsec"><div class="rp-tabs" role="tablist" aria-label="Patches">' +
+      tabBtn('ours', 'Sudo’s patch', '+' + t.ours.a + ' −' + t.ours.d) +
+      tabBtn('theirs', 'Engineer’s patch', '+' + t.merged.a + ' −' + t.merged.d) +
+      '</div><div class="rp-tabpanel" role="tabpanel" id="rp-d-panel"></div></div>';
+    if (t.judge_tests) h += '<div class="rp-dsec"><h3><span>Judge tests</span><span>' + t.judge_tests.length + '</span></h3>' + judgeTestsHtml(t.judge_tests) + '</div>';
+    $('rp-d-body').innerHTML = h;
+    renderTab();
+    var ex = $('rp-d-expand');
+    if (ex) ex.addEventListener('click', function () {
+      var ds = drawer.querySelectorAll('.rp-judge'), all = Array.prototype.every.call(ds, function (d) { return d.open; });
+      Array.prototype.forEach.call(ds, function (d) { d.open = !all; });
+      this.textContent = all ? 'Expand all' : 'Collapse all';
+    });
+    drawer.querySelector('.rp-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { tab = b.getAttribute('data-tab'); renderTab(); } });
+  }
+  function tabBtn(id, label, n) { return '<button type="button" role="tab" data-tab="' + id + '" aria-selected="false">' + label + '<small>' + esc(n) + '</small></button>'; }
+  function renderTab() {
+    var t = byN[cur], n = cur;
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    var head = tab === 'ours'
+      ? '<div class="rp-ph"><span>Written blind from the issue, without seeing the merged fix.</span></div>'
+      : '<div class="rp-ph"><span>The fix the maintainers merged.</span>' + (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Open PR #' + esc(t.pr) + ' on GitHub ↗</a>' : '') + '</div>';
+    var p = patchCache[n];
+    if (!p) {
+      $('rp-d-panel').innerHTML = head + '<p class="rp-explain">Loading the patch…</p>';
+      fetch(t.href + 'patches.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) {
+        patchCache[n] = x; if (cur === n) renderTab();
+      }).catch(function () {
+        if (cur === n) $('rp-d-panel').innerHTML = head + '<p class="rp-explain">The patch didn’t load. <a href="' + esc(t.href) + '">Open the ticket page</a> to see both patches.</p>';
+      });
+      return;
+    }
+    $('rp-d-panel').innerHTML = head + diffHtml(tab === 'ours' ? p.ours : p.merged);
+  }
+  function status(s) { s = String(s || ''); return /^PASS/.test(s) ? 'PASS' : s ? 'FAIL' : 'NONE'; }
+  function judgeTestsHtml(jt) {
+    return '<p class="rp-ph"><span>A separate agent wrote these tests from the issue alone, then ran them on the original code (base) and on both patches. Judges saw the results.</span></p>' +
+      (jt.length ? '<table class="rp-jt"><thead><tr><th>Test</th><th class="c">Base</th><th class="c">Sudo</th><th class="c">Engineer</th></tr></thead><tbody>' +
+        jt.map(function (x) {
+          return '<tr><td class="n" title="' + esc(x.scenario) + '">' + esc(x.name) + '</td>' + ['base', 'ours', 'theirs'].map(function (k, i) {
+            var s = status(x[k]);
+            return '<td class="c" data-l="' + ['Base', 'Sudo', 'Engineer'][i] + '"><span class="rp-pill ' + s + '" title="' + esc(x[k] || 'not run') + '">' + (s === 'NONE' ? '—' : s) + '</span></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table>' : '<p class="rp-explain">No judge tests for this ticket.</p>');
+  }
+
+  function open(n, from) {
+    if (!byN[n]) return;
+    var wasOpen = !!cur;
+    cur = n; tab = 'ours';
+    if (!wasOpen) lastFocus = from || document.activeElement;
+    render();
+    $('rp-d-body').scrollTop = 0;
+    drawer.classList.add('on'); scrim.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('rp-locked');
+    if (!wasOpen) drawer.focus();
+    try { history.replaceState(null, '', '#' + n); } catch (e) {}
+  }
+  function close() {
+    if (!cur) return;
+    cur = null;
+    drawer.classList.remove('on'); scrim.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('rp-locked');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  function step(d) {
+    if (!cur) return;
+    var i = navOrder.indexOf(cur) + d;
+    if (i >= 0 && i < navOrder.length) open(navOrder[i]);
+  }
+  $('rp-d-close').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  $('rp-d-prev').addEventListener('click', function () { step(-1); });
+  $('rp-d-next').addEventListener('click', function () { step(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!cur) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+    } else if (e.key === 'Tab') {
+      var f = drawer.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === drawer)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var h0 = decodeURIComponent(location.hash.slice(1));
+  if (byN[h0]) open(h0);
 })();
 </script>
 </body>

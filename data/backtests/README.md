@@ -16,6 +16,21 @@ generated pages.
   every issue the run didn't win, and shows the wins that have one (up to six) as examples.
   A ticket without a line gets none; the verbatim reasoning is always on the ticket page.
 
+- `<repo>/<run-id>/votes.json` (optional, panel runs): every judge seat's vote (`ours`, `theirs`
+  or `tie`), which patch it saw as A, and its verbatim reasoning, plus the judge tests' results
+  on base, ours and the merged fix. Written by
+  `node scripts/import-votes.mjs <repo>/<run-id> <folder>...` from the harness run folders
+  (local `backtest-harness/data/...`, `bt-runs`, or unzipped Actions artifacts). A ticket is
+  imported only if its `judge.json` matches the verdict and reasoning in `tickets.json`. Without
+  this file, a panel run's side panel shows only the one published reasoning.
+
+## The run page
+
+`/backtests/<repo>/<run-id>/` is a grid with one tile per ticket, coloured by who the judges
+preferred (`scripts/run-grid.mjs`). A tile opens a side panel with the votes, stats, both patches
+(fetched from `<ticket>/patches.json`) and the judge tests. Without JavaScript, a tile links to the
+ticket page.
+
 ## The repo page
 
 `/backtests/<repo>/` is a short brief on the repo's latest listed run (`scripts/brief.mjs`):
