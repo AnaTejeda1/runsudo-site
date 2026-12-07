@@ -275,6 +275,7 @@ html:not(.js) .rp-filters{display:none}
   function testsCell(t) {
     var x = t.tests;
     if (!x) return '<div><div class="sk">Test suite</div><div class="sv">Not run</div><div class="sd">the harness didn’t reach the tests</div></div>';
+    if (x.ran === false) return '<div><div class="sk">Test suite</div><div class="sv">No related tests ran</div><div class="sd">' + esc(x.why || 'no existing tests cover the changed files') + '</div></div>';
     var nf = x.new_failures;
     return '<div><div class="sk">Test suite</div><div class="sv ' + (nf ? 'badc' : 'okc') + '">' + (nf ? nf + ' new failure' + (nf > 1 ? 's' : '') : 'No new failures') + '</div>' +
       '<div class="sd">' + fmt(x.passed) + ' passed · ' + fmt(x.skipped) + ' skipped · ' + fmt(x.total) + ' total</div></div>';

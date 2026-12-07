@@ -62,6 +62,9 @@ Do NOT add a "Start here" or featured-tickets section.
 A ticket is shown in the run page's side panel, not on a page. Its URL is the run page plus `#<ticket>` (e.g. `/backtests/pydantic/run-20260930-144322/#13771`): opening it opens that ticket's panel and highlights its tile (outlined, with the rest of the grid dimmed). The hash follows the panel as it opens, steps between tickets and closes, without adding history entries. Every link to a ticket, such as those on the repo page, uses this URL. The old `/backtests/<repo>/<run-id>/<ticket>/` pages were removed and are not redirected.
 
 ## Data (static JSON in this repo; we generate it from our harness)
+
+> **Superseded (Dec 2026):** the data is now one `run.json` per run, described in
+> `data/backtests/README.md`. The `tickets.json` layout below is the original spec, kept for history.
 All pages are generated from files under `data/backtests/`. No backend.
 
 `data/backtests/index.json`: repos, runs and chart events:

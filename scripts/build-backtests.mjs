@@ -153,47 +153,26 @@ const patchesUrl = (repo, run, t) => `${runUrl(repo, run)}patches/${t.number}.js
 const index = readJSON(join(DATA, 'index.json'));
 const warnings = [];
 
+// Every run lives in data/backtests/<repo>/<run-id>/run.json (README.md); index.json only lists
+// which runs a repo has and whether each is unlisted. Counts are always computed from the tickets.
 for (const repo of index.repos) {
   const seen = new Set();
-  for (const run of repo.runs || []) {
-    if (!run.id || !RUN_ID_RE.test(run.id)) throw new Error(`${repo.slug}: run dated ${run.date} has no usable "id" (got ${JSON.stringify(run.id)}); runs are addressed by id`);
-    if (seen.has(run.id)) throw new Error(`${repo.slug}: run id ${run.id} appears twice in index.json`);
-    seen.add(run.id);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(run.date))) throw new Error(`${repo.slug}/${run.id}: "date" must be YYYY-MM-DD (got ${JSON.stringify(run.date)})`);
-  }
-  repo.runs = (repo.runs || []).slice().sort(byNewest);
-  for (const run of repo.runs) {
-    const key = `${repo.slug}/${run.id}`;
-    const file = join(DATA, repo.slug, run.id, 'tickets.json');
-    run.ticketList = existsSync(file) ? readJSON(file) : null;
-    // One-line summaries of the judge's reasoning, shown on the repo page (see brief.mjs).
-    const reasonsFile = join(DATA, repo.slug, run.id, 'reasons.json');
-    run.reasons = existsSync(reasonsFile) ? readJSON(reasonsFile) : {};
-    // Every judge seat's vote and reasoning, and the judge tests (scripts/import-votes.mjs).
-    const votesFile = join(DATA, repo.slug, run.id, 'votes.json');
-    run.votes = existsSync(votesFile) ? readJSON(votesFile) : null;
-    if (run.ticketList) {
-      const numbers = new Set(run.ticketList.map((t) => String(t.number)));
-      for (const n of Object.keys(run.reasons)) if (!numbers.has(n)) warnings.push(`${key}: reasons.json has #${n}, which is not in tickets.json`);
-      for (const n of Object.keys(run.votes || {})) if (!numbers.has(n)) warnings.push(`${key}: votes.json has #${n}, which is not in tickets.json`);
-    }
-    if (run.ticketList) {
-      const c = { better: 0, par: 0, tie: 0, worse: 0, error: 0 };
-      for (const t of run.ticketList) c[displayVerdict(t)]++;
-      for (const k of VERDICTS) {
-        if ((run[k] ?? 0) !== c[k]) warnings.push(`${key}: index.json says ${k}=${run[k] ?? 0}, tickets.json has ${c[k]}; using tickets.json`);
-      }
-      if (run.tickets !== run.ticketList.length) warnings.push(`${key}: index.json says tickets=${run.tickets}, tickets.json has ${run.ticketList.length}; using tickets.json`);
-      Object.assign(run, c, { tickets: run.ticketList.length });
-    } else {
-      const legacy = join(DATA, repo.slug, run.date, 'tickets.json');
-      warnings.push(`${key}: no tickets.json at data/backtests/${key}/, run page will list no tickets${existsSync(legacy) ? ` (found one under the date folder ${run.date}; move it to ${run.id})` : ''}`);
-      for (const k of VERDICTS) run[k] = run[k] ?? 0;
-      const sum = VERDICTS.reduce((s, k) => s + run[k], 0);
-      if (run.tickets !== sum) warnings.push(`${key}: counts sum to ${sum} but tickets=${run.tickets}`);
-    }
-    run.pct = pct(run.better, run.tickets);
-  }
+  repo.runs = (repo.runs || []).map((entry) => {
+    if (!entry.id || !RUN_ID_RE.test(entry.id)) throw new Error(`${repo.slug}: a run has no usable "id" (got ${JSON.stringify(entry.id)}); runs are addressed by id`);
+    if (seen.has(entry.id)) throw new Error(`${repo.slug}: run id ${entry.id} appears twice in index.json`);
+    seen.add(entry.id);
+    const file = join(DATA, repo.slug, entry.id, 'run.json');
+    if (!existsSync(file)) throw new Error(`${repo.slug}/${entry.id}: no run.json at data/backtests/${repo.slug}/${entry.id}/`);
+    const data = readJSON(file);
+    if (data.id !== entry.id) throw new Error(`${repo.slug}/${entry.id}: run.json says id ${JSON.stringify(data.id)}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))) throw new Error(`${repo.slug}/${entry.id}: "date" must be YYYY-MM-DD (got ${JSON.stringify(data.date)})`);
+    const { tickets: ticketList = [], ...facts } = data;
+    const run = { ...facts, unlisted: !!entry.unlisted, ticketList };
+    const c = { better: 0, par: 0, tie: 0, worse: 0, error: 0 };
+    for (const t of ticketList) c[displayVerdict(t)]++;
+    Object.assign(run, c, { tickets: ticketList.length, pct: pct(c.better, ticketList.length) });
+    return run;
+  }).sort(byNewest);
   // An unlisted run (`"unlisted": true`) gets its pages, but no listing: it is left out of
   // the repo's run list, its latest run, the chart and the overview, and its pages carry
   // noindex. Used for a run shared with one person by link, e.g. a hand-picked set of
@@ -442,7 +421,7 @@ function repoPage(repo) {
   const run = repo.latest;
   if (!run || !(run.ticketList || []).length) return runPage(repo, run, { isRepoPage: true });
   const b = renderBrief({
-    repo, run, reasons: run.reasons,
+    repo, run,
     url: (r, t) => (t ? ticketUrl(repo, r, t) : runUrl(repo, r)),
     runsTable: runsTable(repo),
   });
@@ -495,7 +474,7 @@ for (const repo of index.repos) {
     if (tickets.length) mkdirSync(join(OUT, repo.slug, run.id, 'patches'), { recursive: true });
     for (const t of tickets) {
       writeFileSync(join(OUT, repo.slug, run.id, 'patches', `${t.number}.json`),
-        JSON.stringify({ ours: t.patches?.ours ?? '', merged: t.patches?.merged ?? '' }));
+        JSON.stringify({ ours: t.patches.ours, merged: t.patches.merged }));
     }
   }
 }
