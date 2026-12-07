@@ -6,13 +6,15 @@
 //   backtests/index.html
 //   backtests/<repo>/index.html                      (brief on the latest run, see brief.mjs)
 //   backtests/<repo>/<run-id>/index.html
-//   backtests/<repo>/<run-id>/<ticket>/index.html
+//   backtests/<repo>/<run-id>/patches/<ticket>.json  (both patches, for the run page's side panel)
+//
+// Tickets have no pages of their own: a ticket's link is its run page plus #<ticket>, which
+// opens the side panel on that ticket (see run-grid.mjs).
 //
 // Runs are addressed by their harness run id (e.g. run-20260930-144322), which is unique,
 // so several runs of one repo can land on the same day. The run's `date` is display only.
 //
-// All data is treated as untrusted. Markdown is rendered by a small sanitizing renderer
-// that never passes raw HTML through; diffs, judge text and every other string are escaped.
+// All data is treated as untrusted: diffs, judge text and every other string are escaped.
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -64,187 +66,13 @@ const runMs = (run) => dateMs(run.date) + runTimeFraction(run.id) * 86400000;
 // Newest first: by date, then by id (ids sort chronologically within a day).
 const byNewest = (a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
 
-function fmtDuration(s) {
-  if (s == null || Number.isNaN(Number(s))) return '—';
-  s = Math.round(Number(s));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60), r = s % 60;
-  if (m < 60) return r ? `${m}m ${r}s` : `${m}m`;
-  const h = Math.floor(m / 60), mm = m % 60;
-  return mm ? `${h}h ${mm}m` : `${h}h`;
-}
-const fmtInt = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
 const pct = (num, den) => (den ? Math.round((num / den) * 100) : 0);
-const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 function readJSON(p) { return JSON.parse(readFileSync(p, 'utf8')); }
 function writePage(relDir, html) {
   const dir = join(OUT, relDir);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
-}
-
-// ---------------------------------------------------------------------------
-// Sanitizing markdown renderer. Input is escaped before any transform, so no
-// raw HTML from the source can ever reach the page. Links are only kept when
-// they are absolute http(s) URLs.
-// ---------------------------------------------------------------------------
-
-function renderMarkdown(src) {
-  const lines = String(src ?? '').replace(/\r\n?/g, '\n').split('\n');
-  const out = [];
-  let i = 0;
-
-  const isBlank = (l) => /^\s*$/.test(l);
-  const listRe = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
-  const tableSepRe = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
-
-  while (i < lines.length) {
-    const line = lines[i];
-
-    if (isBlank(line)) { i++; continue; }
-
-    // Fenced code block
-    const fence = line.match(/^\s*(`{3,}|~{3,})\s*([\w+-]*)\s*$/);
-    if (fence) {
-      const close = fence[1];
-      const buf = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith(close[0].repeat(3))) { buf.push(lines[i]); i++; }
-      i++; // closing fence
-      const lang = fence[2] ? ` class="lang-${esc(fence[2])}"` : '';
-      out.push(`<pre><code${lang}>${esc(buf.join('\n'))}</code></pre>`);
-      continue;
-    }
-
-    // Heading
-    const h = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
-    if (h) { const n = h[1].length; out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
-
-    // Horizontal rule
-    if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
-
-    // Blockquote
-    if (/^\s{0,3}>/.test(line)) {
-      const buf = [];
-      while (i < lines.length && /^\s{0,3}>/.test(lines[i])) { buf.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++; }
-      out.push(`<blockquote>${renderMarkdown(buf.join('\n'))}</blockquote>`);
-      continue;
-    }
-
-    // Table (GFM): header row, separator row, body rows
-    if (line.includes('|') && i + 1 < lines.length && tableSepRe.test(lines[i + 1])) {
-      const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
-      const head = splitRow(line);
-      i += 2;
-      const rows = [];
-      while (i < lines.length && lines[i].includes('|') && !isBlank(lines[i])) { rows.push(splitRow(lines[i])); i++; }
-      out.push('<div class="tablewrap"><table class="table"><thead><tr>' + head.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
-        + rows.map((r) => '<tr>' + head.map((_, k) => `<td>${inline(r[k] ?? '')}</td>`).join('') + '</tr>').join('')
-        + '</tbody></table></div>');
-      continue;
-    }
-
-    // List (flat; nested indentation is flattened)
-    const lm = line.match(listRe);
-    if (lm) {
-      const ordered = /\d/.test(lm[2]);
-      const items = [];
-      while (i < lines.length) {
-        const m = lines[i].match(listRe);
-        if (m) { items.push(m[3]); i++; continue; }
-        // continuation line (indented, non-blank) belongs to the previous item
-        if (items.length && !isBlank(lines[i]) && /^\s{2,}/.test(lines[i])) { items[items.length - 1] += ' ' + lines[i].trim(); i++; continue; }
-        break;
-      }
-      const li = items.map((t) => {
-        const task = t.match(/^\[( |x|X)\]\s+(.*)$/);
-        if (task) return `<li><input type="checkbox" disabled${task[1] !== ' ' ? ' checked' : ''}> ${inline(task[2])}</li>`;
-        return `<li>${inline(t)}</li>`;
-      }).join('');
-      out.push(ordered ? `<ol>${li}</ol>` : `<ul>${li}</ul>`);
-      continue;
-    }
-
-    // Paragraph: consecutive non-blank lines that don't start another block
-    const buf = [];
-    while (i < lines.length && !isBlank(lines[i]) && !/^\s*(`{3,}|~{3,})/.test(lines[i]) && !/^\s{0,3}#{1,6}\s/.test(lines[i]) && !/^\s{0,3}>/.test(lines[i]) && !listRe.test(lines[i])) {
-      buf.push(lines[i].trim()); i++;
-    }
-    if (buf.length) out.push(`<p>${buf.map(inline).join('<br>')}</p>`);
-    else i++; // safety: never loop forever
-  }
-  return out.join('\n');
-}
-
-function inline(text) {
-  let s = esc(text);
-  const slots = [];
-  const stash = (html) => { slots.push(html); return `\u0000${slots.length - 1}\u0000`; };
-
-  // code spans
-  s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, _t, code) => stash(`<code>${code.trim()}</code>`));
-  // images: show alt text (linked if the src is http(s))
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) =>
-    /^https?:\/\//i.test(url) ? stash(`<a href="${url}" rel="noopener nofollow" target="_blank">${alt || 'image'}</a>`) : (alt || 'image'));
-  // links
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, txt, url) =>
-    /^https?:\/\//i.test(url) ? stash(`<a href="${url}" rel="noopener nofollow" target="_blank">${txt}</a>`) : txt);
-  // bare urls
-  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g, (_, pre, url) => pre + stash(`<a href="${url}" rel="noopener nofollow" target="_blank">${url}</a>`));
-  // emphasis
-  s = s.replace(/(\*\*|__)(?=\S)([\s\S]+?\S)\1/g, '<strong>$2</strong>');
-  s = s.replace(/(^|[^\w*])\*(?=\S)([^*]+?\S)\*(?!\w)/g, '$1<em>$2</em>');
-  s = s.replace(/~~(?=\S)([\s\S]+?\S)~~/g, '<del>$1</del>');
-
-  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => slots[Number(n)]);
-}
-
-// ---------------------------------------------------------------------------
-// Unified diff renderer
-// ---------------------------------------------------------------------------
-
-function diffStats(diff) {
-  let add = 0, del = 0;
-  for (const l of String(diff ?? '').split('\n')) {
-    if (l.startsWith('+++') || l.startsWith('---')) continue;
-    if (l.startsWith('+')) add++;
-    else if (l.startsWith('-')) del++;
-  }
-  return { add, del };
-}
-
-function renderDiff(diff) {
-  const text = String(diff ?? '');
-  if (!text.trim()) return '<pre class="diff"><span class="empty">No patch was produced.</span></pre>';
-  const out = [];
-  let headerShown = false;
-  for (const l of text.replace(/\r\n?/g, '\n').split('\n')) {
-    if (l.startsWith('diff --git')) {
-      const m = l.match(/ b\/(.+)$/);
-      out.push(`<span class="f">${esc(m ? m[1] : l)}</span>`);
-      headerShown = true;
-    } else if (l.startsWith('+++')) {
-      if (!headerShown) out.push(`<span class="f">${esc(l.replace(/^\+\+\+\s+(b\/)?/, ''))}</span>`);
-      headerShown = false;
-    } else if (l.startsWith('---') || l.startsWith('index ') || /^(new|deleted) file mode/.test(l) || /^(similarity|rename|copy) /.test(l) || /^(old|new) mode/.test(l) || l.startsWith('Binary files')) {
-      if (l.startsWith('---')) continue;
-      out.push(`<span class="h">${esc(l)}</span>`);
-    } else if (l.startsWith('@@')) {
-      out.push(`<span class="h">${esc(l)}</span>`);
-    } else if (l.startsWith('+')) {
-      out.push(`<span class="a">${esc(l)}</span>`);
-    } else if (l.startsWith('-')) {
-      out.push(`<span class="r">${esc(l)}</span>`);
-    } else if (l.startsWith('\\')) {
-      out.push(`<span class="h">${esc(l)}</span>`);
-    } else if (l === '' && out.length === 0) {
-      continue;
-    } else {
-      out.push(`<span class="c">${esc(l || ' ')}</span>`);
-    }
-  }
-  return `<pre class="diff">${out.join('')}</pre>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -313,7 +141,10 @@ function countsRow(c, withError = true) {
 }
 
 const runUrl = (repo, run) => `/backtests/${repo.slug}/${run.id}/`;
-const ticketUrl = (repo, run, t) => `/backtests/${repo.slug}/${run.id}/${t.number}/`;
+// A ticket has no page of its own: its link opens the run page with that ticket's side panel.
+const ticketUrl = (repo, run, t) => `${runUrl(repo, run)}#${t.number}`;
+// Both patches for a ticket, fetched by the side panel when it opens.
+const patchesUrl = (repo, run, t) => `${runUrl(repo, run)}patches/${t.number}.json`;
 
 // ---------------------------------------------------------------------------
 // Data loading and consistency checks
@@ -576,7 +407,7 @@ ${crumbs(crumbItems)}
   let grid = '<section><div class="pending">Ticket details for this run are not published yet.</div></section>';
   let head = '', scripts = '';
   if ((run.ticketList || []).length) {
-    const g = renderRunGrid({ run, repoName: repo.slug, ticketHref: (t) => ticketUrl(repo, run, t) });
+    const g = renderRunGrid({ run, repoName: repo.slug, ticketHref: (t) => ticketUrl(repo, run, t), patchesHref: (t) => patchesUrl(repo, run, t) });
     grid = g.html;
     head = `<style>${g.css}</style>\n`;
     scripts = g.js;
@@ -645,133 +476,6 @@ function redirectPage(to) {
 }
 
 // ---------------------------------------------------------------------------
-// Page 3: ticket
-// ---------------------------------------------------------------------------
-
-const COLLAPSE_JS = `<script>
-(function(){
-  document.querySelectorAll('.collapse').forEach(function(c){
-    var b=c.querySelector('.toggle');if(!b)return;
-    b.addEventListener('click',function(){
-      var open=c.hasAttribute('data-expanded');
-      if(open){c.removeAttribute('data-expanded');c.setAttribute('data-collapsed','');b.textContent='Show full issue';b.setAttribute('aria-expanded','false');c.scrollIntoView({block:'nearest'})}
-      else{c.removeAttribute('data-collapsed');c.setAttribute('data-expanded','');b.textContent='Collapse issue';b.setAttribute('aria-expanded','true')}
-    });
-  });
-})();
-</script>`;
-
-// What the judge saw. A run whose index.json entry has "judge": "panel" was judged by the
-// four-judge panel; any other run by the single blind judge it replaced.
-const SINGLE_NOTE = 'The judge saw only the two patches, labelled A and B in random order, with issue links and version numbers removed. The reasoning above is shown verbatim.';
-const PANEL_NOTE = "Four judges ruled on this ticket in parallel, and the verdict comes from counting their votes. Each saw the issue and the two patches, labelled A and B in random order (two of them saw ours as A), with issue links and version numbers removed. Where tests could check the fix, they also saw the results of tests a separate agent wrote for the issue, run on both patches. None was told which patch was ours. The reasoning above is one judge's, shown verbatim.";
-
-function ticketPage(repo, run, t, prev, next) {
-  const v = displayVerdict(t);
-  const judge = t.judge && typeof t.judge === 'object' ? t.judge : null;
-  const agentIs = judge && String(judge.agent_is || '').toUpperCase() === 'B' ? 'B' : 'A';
-  const mergedIs = agentIs === 'A' ? 'B' : 'A';
-
-  const verdictLine = {
-    better: 'Our patch was judged better than the merged fix.',
-    par: 'Our patch was judged on par with the merged fix.',
-    tie: 'The judges split evenly between our patch and the merged fix.',
-    worse: 'The merged fix was judged better than our patch.',
-    error: "The harness couldn't finish this ticket.",
-  }[v];
-
-  let judgeBlock = '';
-  if (judge && judge.reasoning) {
-    judgeBlock = `
-  <p class="map">In this judgment, <b>Patch ${agentIs} = our agent</b>, <b>Patch ${mergedIs} = the merged fix</b>.</p>
-  <pre class="reasoning">${esc(judge.reasoning)}</pre>
-  <p class="note">${run.judge === 'panel' ? PANEL_NOTE : SINGLE_NOTE}</p>`;
-  } else {
-    judgeBlock = `
-  <p class="note">${t.error ? esc(t.error) + '. ' : ''}No judgment was produced for this ticket. It counts as an error in the run total.</p>`;
-  }
-
-  const tests = t.tests || null;
-  const testsCard = tests
-    ? `<p class="v">${tests.new_failures ? `<span style="color:var(--bad)">${plural(tests.new_failures, 'new failure')}</span>` : '<span style="color:var(--good)">No new failures</span>'}</p><p class="d">${fmtInt(tests.passed)} passed · ${fmtInt(tests.skipped)} skipped · ${fmtInt(tests.total)} total</p>`
-    : '<p class="v">Not run</p><p class="d">The harness did not reach the test stage</p>';
-  const auditV = t.audit && t.audit.verdict ? String(t.audit.verdict) : 'unknown';
-  const auditCard = `<p class="v" style="color:${auditV === 'clean' ? 'var(--good)' : 'var(--bad)'}">${esc(auditV.charAt(0).toUpperCase() + auditV.slice(1))}</p><p class="d">${auditV === 'clean' ? 'No sign the agent saw the real fix' : 'See the audit notes for this run'}</p>`;
-
-  const stats = `<div class="stats">
-  <div class="card"><p class="k">Solve</p><p class="v">${fmtDuration(t.solve && t.solve.duration_s)}<small>${t.solve && t.solve.turns != null ? plural(t.solve.turns, 'turn') : ''}</small></p><p class="d">Wall-clock time in the container</p></div>
-  <div class="card"><p class="k">Full test suite</p>${testsCard}</div>
-  <div class="card"><p class="k">Contamination audit</p>${auditCard}</div>
-  <div class="card"><p class="k">Patch size</p><p class="v">${t.lines ? fmtInt(t.lines.ours) : '—'}<small>vs ${t.lines ? fmtInt(t.lines.merged) : '—'} merged</small></p><p class="d">Changed lines, ours vs merged</p></div>
-</div>`;
-
-  const issueLines = String(t.issue_md || '').split('\n').length;
-  const collapsed = issueLines > 15;
-  const issue = `<section>
-  <div class="sectionhead"><h2>The issue</h2><a class="small" href="${esc(t.issue_url)}" rel="noopener" target="_blank">View on GitHub</a></div>
-  <div class="card collapse"${collapsed ? ' data-collapsed=""' : ''}>
-    <div class="md">${renderMarkdown(t.issue_md)}</div>
-    ${collapsed ? '<button type="button" class="toggle" aria-expanded="false">Show full issue</button>' : ''}
-  </div>
-</section>`;
-
-  const ours = diffStats(t.patches && t.patches.ours);
-  const merged = diffStats(t.patches && t.patches.merged);
-  const patches = `<section>
-  <h2>The two patches</h2>
-  <div class="patches">
-    <div class="patch"><div class="ph"><span>Our patch</span><span class="pm"><span class="a">+${ours.add}</span> <span class="r">−${ours.del}</span></span></div>${renderDiff(t.patches && t.patches.ours)}</div>
-    <div class="patch"><div class="ph"><span>Merged fix · <a href="${esc(t.pr_url)}" rel="noopener" target="_blank">PR #${esc(t.pr)}</a></span><span class="pm"><span class="a">+${merged.add}</span> <span class="r">−${merged.del}</span></span></div>${renderDiff(t.patches && t.patches.merged)}</div>
-  </div>
-</section>`;
-
-  const summary = t.agent_summary_md ? `<section>
-  <h2>What the agent reported</h2>
-  <div class="card"><div class="md">${renderMarkdown(t.agent_summary_md)}</div></div>
-</section>` : '';
-
-  const pager = `<nav class="pager" aria-label="Ticket navigation">
-  ${prev ? `<a href="${ticketUrl(repo, run, prev)}">Previous · #${esc(prev.number)}</a>` : '<span class="disabled">Previous</span>'}
-  <a class="mid" href="${runUrl(repo, run)}">All tickets in this run</a>
-  ${next ? `<a href="${ticketUrl(repo, run, next)}">Next · #${esc(next.number)}</a>` : '<span class="disabled">Next</span>'}
-</nav>`;
-
-  const body = `
-${crumbs([{ label: 'Backtests', href: '/backtests/' }, { label: repo.slug, href: `/backtests/${repo.slug}/` }, { label: run.id, href: runUrl(repo, run) }, { label: `#${t.number}` }])}
-<div class="tk-head">
-  <span>Issue <a href="${esc(t.issue_url)}" rel="noopener" target="_blank">#${esc(t.number)}</a></span>
-  <span>Merged fix <a href="${esc(t.pr_url)}" rel="noopener" target="_blank">PR #${esc(t.pr)}</a></span>
-  <span>Run ${fmtDate(run.date)} · <span class="runid">${esc(run.id)}</span></span>
-  <span>${esc(repo.name)}</span>
-</div>
-<h1 class="ticket-title">${inline(t.title || '')}</h1>
-
-<div class="verdict-block">
-  ${pill(v, true)}
-  <p class="line">${verdictLine}</p>${judgeBlock}
-</div>
-
-${stats}
-
-${issue}
-
-${patches}
-
-${summary}
-
-${pager}`;
-
-  return layout({
-    title: `#${t.number} ${t.title || ''} — ${repo.name} backtest`,
-    description: `${verdictLine} Issue #${t.number} in ${repo.name}, run ${fmtDate(run.date)}.`,
-    path: ticketUrl(repo, run, t),
-    body,
-    scripts: COLLAPSE_JS,
-    noindex: !!run.unlisted,
-  });
-}
-
-// ---------------------------------------------------------------------------
 // Build
 // ---------------------------------------------------------------------------
 
@@ -786,13 +490,13 @@ for (const repo of index.repos) {
   const views = [...repo.runs.map((run) => [repo, run]), ...repo.unlisted.map((run) => [{ ...repo, runs: [run] }, run])];
   for (const [view, run] of views) {
     writePage(`${repo.slug}/${run.id}`, runPage(view, run, { isRepoPage: false })); pages++;
+    // Both patches per ticket for the run page's side panel, fetched when a ticket is opened.
     const tickets = run.ticketList || [];
-    tickets.forEach((t, k) => {
-      writePage(`${repo.slug}/${run.id}/${t.number}`, ticketPage(view, run, t, tickets[k - 1], tickets[k + 1])); pages++;
-      // Both patches for the run page's side panel, fetched when a ticket is opened.
-      writeFileSync(join(OUT, repo.slug, run.id, String(t.number), 'patches.json'),
+    if (tickets.length) mkdirSync(join(OUT, repo.slug, run.id, 'patches'), { recursive: true });
+    for (const t of tickets) {
+      writeFileSync(join(OUT, repo.slug, run.id, 'patches', `${t.number}.json`),
         JSON.stringify({ ours: t.patches?.ours ?? '', merged: t.patches?.merged ?? '' }));
-    });
+    }
   }
 }
 
