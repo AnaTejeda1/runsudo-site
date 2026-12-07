@@ -35,9 +35,8 @@ ticket page.
 
 `/backtests/<repo>/` is a short brief on the repo's latest listed run (`scripts/brief.mjs`):
 headline and one square per issue, three numbers, how the test works, the issues it didn't win
-and some it did with their one-line reasons, then links to the run, earlier runs and any
-unlisted run (shown as a separate line, never in the numbers). The full run list and ticket
-tables are on the run pages. A run's optional `"selection"` in `index.json` says how its issues
+and some it did with their one-line reasons, then a table of every listed run (date,
+better · par · worse, % better), each linking to its run page. Unlisted runs are not shown. A run's optional `"selection"` in `index.json` says how its issues
 were picked: on a listed run it completes "These 30: …" (e.g. "a random sample of closed
 issues"); on an unlisted run it is a whole phrase (e.g. "10 issues fixed by one maintainer,
 picked to share the results with them rather than at random"). Leave it out when it isn't known.
@@ -53,9 +52,7 @@ picked to share the results with them rather than at random"). Leave it out when
    Add `"unlisted": true` for a run that is shared by link only, e.g. a hand-picked set of one
    engineer's tickets for outreach. Its run and ticket pages are built at the usual URLs with
    `noindex`, but it is left out of the repo's run list, the repo's latest run, the chart and
-   the overview (it is not a random sample, so it must not move the public numbers). The repo
-   page mentions it in one line under the evidence, with its own count, so a weaker hand-picked
-   run isn't hidden (`DISCLOSE_UNLISTED` in `scripts/brief.mjs` turns that off). A repo
+   the overview (it is not a random sample, so it must not move the public numbers). A repo
    whose only runs are unlisted is not listed at all.
 3. If it is a major date, add an event to `events` in `index.json`. It shows as a dashed line
    with its label on the chart. `kind` (`product` or `measurement`) is kept in the data but not shown.

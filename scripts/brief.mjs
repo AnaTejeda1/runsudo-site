@@ -1,11 +1,11 @@
 // The repo page of /backtests/<repo>/: a lean brief for a cold reader (a CTO or an investor).
 // Five parts: headline and one square per issue, three numbers, how the test works,
 // the issues it didn't win and some it did (each with the judge's reason in one line),
-// then links to the evidence. Rendered by scripts/build-backtests.mjs.
+// then a table of every run. Rendered by scripts/build-backtests.mjs.
 //
-// It shows the repo's latest listed run only. Earlier listed runs and any unlisted run are
-// linked at the bottom, never mixed into the numbers: earlier runs were older versions of the
-// agent, and an unlisted run is a hand-picked set that can overlap the latest sample.
+// It shows the repo's latest listed run only, then a table of every listed run (date,
+// better · par · worse, % better). Earlier runs were older versions of the agent and are
+// never mixed into the headline numbers. Unlisted runs are not shown.
 //
 // Everything is taken from data/backtests/. Nothing is filled in when the data lacks it:
 //   - The one-line reasons come from data/backtests/<repo>/<run-id>/reasons.json
@@ -17,9 +17,6 @@
 //     "These 30: ...", e.g. "a random sample of closed issues"; on an unlisted run it is a
 //     whole phrase, e.g. "10 issues fixed by one maintainer, picked to share with them".
 
-// Show unlisted runs (shared by link, e.g. one maintainer's issues) as a separate line under
-// the evidence, outside the numbers. Set to false to keep them link-only.
-export const DISCLOSE_UNLISTED = true;
 // How many wins to show at most (only wins with a written reason are eligible).
 const MAX_WINS = 6;
 
@@ -68,12 +65,11 @@ const minutes = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} m
  * @param {object} o.repo      index.json repo entry (slug, name, description)
  * @param {object} o.run       latest listed run, with ticketList
  * @param {object} o.reasons   { "<number>": "line" } for that run
- * @param {object[]} o.earlier earlier listed runs, newest first (counts recomputed by the build)
- * @param {object[]} o.unlisted unlisted runs
  * @param {(run, t?) => string} o.url  run or ticket URL
+ * @param {string} o.runsTable  HTML table of every listed run, newest first
  * @returns {{ body: string, css: string, title: string, description: string, visibleText: string }}
  */
-export function renderBrief({ repo, run, reasons = {}, earlier = [], unlisted = [], url }) {
+export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
   const short = repo.slug;
   const tickets = (run.ticketList || []).map((t) => ({ ...t, outcome: outcomeOf(t), href: url(run, t) }));
   const N = tickets.length;
@@ -166,14 +162,13 @@ export function renderBrief({ repo, run, reasons = {}, earlier = [], unlisted = 
   <ul class="cp-losslist">${shownWins.map(item).join('')}</ul>
 </section>` : '';
 
-  // ---- evidence
-  const runLink = (r) => `<a href="${esc(url(r))}">${esc(dayMonthYear(r.date))}</a>`;
-  const earlierLine = earlier.length ? `<p class="cp-ev">Earlier runs on ${esc(short)} (judged better / issues): ${earlier.map((r) => `${runLink(r)} ${r.better}/${r.tickets}`).join(' · ')}.</p>` : '';
-  const unlistedLine = DISCLOSE_UNLISTED && unlisted.length ? unlisted.map((r) => `<p class="cp-ev">Not counted above: ${r.selection ? esc(r.selection) : `${r.tickets} issues picked separately (how is not documented)`} (run of ${runLink(r)}). ${r.better} of ${r.tickets} judged better.</p>`).join('') : '';
-  const evidence = `
+  // ---- every run on this repo, newest first (table rendered by build-backtests.mjs)
+  const evidence = `${runsTable ? `
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  ${runsTable}
+</section>` : ''}
 <section class="cp-sec cp-cta" id="evidence">
-  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="${esc(url(run))}">all ${N} issues in this run →</a></p>
-  ${earlierLine}${unlistedLine}
   <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>`;

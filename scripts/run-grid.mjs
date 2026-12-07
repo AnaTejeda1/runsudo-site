@@ -26,6 +26,55 @@ function diffStats(diff) {
   return { a, d };
 }
 
+// Judges see the patches blind as "Patch A" and "Patch B". On the page, each letter is replaced
+// with whose fix it was: "Sudo's fix" and "<repo>'s fix" (possessive "A's" becomes "Sudo's").
+// Code spans are never touched, nor letters that are part of code (A=, A[, A|B, A-b), and an "A"
+// opening a sentence is replaced only when the next word reads as a verb or adverb ("A adds",
+// "A also"), so "A user following the issue…" keeps its article.
+const VERBISH = new Set(['is', 'was', 'are', 'also', 'only', 'still', 'would', 'could', 'should', 'must', 'can', 'cannot', 'will', 'does', 'did', 'has', 'had', 'put', 'went', 'got', 'gave', 'left', 'kept', 'took', 'made', 'never', 'then', 'instead', 'not', 'via', 'with', 'and', 'or', 'but', 'for', 'on', 'in', 'by', 'under', 'because', 'while', 'therefore', 'too', 'alone', 'both', 'reads', 'set', 'hit', 'cut', 'fails', 'failing', 'leaving', 'passing', 'missing', 'doing', 'adding', 'using', 'keeping',
+  'wrote', 'rewrote', 'chose', 'took', 'broke', 'built', 'lost', 'won', 'doesn', 'isn', 'didn', 'wasn', 'hasn', 'can', 'wouldn', 'shouldn']);
+const COMPARATIVE = new Set(['better', 'more', 'far', 'much', 'slightly', 'clearly']);
+const ARTICLE_NOUNS = new Set(['pass', 'process', 'class', 'access', 'loss', 'mess', 'success', 'bypass', 'address', 'stress', 'miss', 'boss', 'glass', 'gloss', 'progress', 'regress']);
+function verbish(w) {
+  if (!w) return true; // punctuation or end of text follows: it's the patch
+  if (/^[A-Z]/.test(w)) return false; // "A UID FETCH…": an acronym after an article
+  if (!/^[a-z]/.test(w)) return true;
+  if (VERBISH.has(w)) return true;
+  if (/[^s]s$/.test(w) && !ARTICLE_NOUNS.has(w)) return true; // adds, resolves, wins
+  return false;
+}
+export function nameFixes(text, patchA, repo) {
+  const ours = patchA === 'ours' ? 'A' : 'B';
+  const name = (letter, poss) => (letter === ours ? (poss ? 'Sudo’s' : 'Sudo’s fix') : (poss ? `${repo}’s` : `${repo}’s fix`));
+  const prose = (s) => s
+    .replace(/\b[Pp]atch(?:es)? ([AB]) and \b(?:[Pp]atch )?([AB])\b(?![=\[|(-])/g, (_, x, y) => `${name(x)} and ${name(y)}`)
+    .replace(/(^|[^\w`=|\[-])(?:[Pp]atch\s+)?([AB])(['’]s)\b/g, (_, pre, l) => pre + name(l, true))
+    .replace(/(^|[^\w`=|\[\-.])[Pp]atch\s+([AB])\b(?![=\[|(-])/g, (_, pre, l) => pre + name(l))
+    .replace(/([^\n]{0,4})\b([AB])\b(?![=\[|(\-'’<>\/]|,\S)(\s+([\w-]+))?/g, (m, pre, l, rest, w, off, all) => {
+      if (/[\w=|\[\-.<>\/,]$/.test(pre)) return m;
+      const at = off + pre.length;
+      const before = (at < 16 ? '\n' : '') + all.slice(Math.max(0, at - 16), at);
+      if (l === 'A') {
+        const start = /(^|[.!?:;]\s+|\n\s*(?:[-*]\s+|\d+[.)]\s+)?|\*\*\s*)$/.test(before);
+        const next2 = (all.slice(at + m.length - pre.length).match(/^\s+([\w-]+)/) || [])[1];
+        // An adverb or comparative counts only when a verb follows: "A clearly fixes" is the
+        // patch, "A locally mirrored counter" is an article.
+        const qualifier = COMPARATIVE.has(w) || /ly$/.test(w || '');
+        if (start && (qualifier ? !verbish(next2) : !verbish(w))) return m;
+      }
+      return pre + name(l) + (rest || '');
+    })
+    .replace(/fix fix(es|ed)\b/g, 'fix solv$1');
+  // Some issues name their own things A and B (agents "A->B", turn pairs "A,A then B,B"). There a
+  // bare letter may not be a patch, so only the explicit "Patch A"/"A's" forms are replaced.
+  const namesClash = /\b[AB](?:->|<->|,[AB]\b|\/[AB]\b)|\b(?:start|end|agent|node|model|class|type) [AB]\b/.test(String(text).replace(/`+[^`]*`+/g, ''));
+  const patchOnly = (s) => s
+    .replace(/\b[Pp]atch ([AB])(['’]s)\b/g, (_, l) => name(l, true))
+    .replace(/\b[Pp]atch ([AB])\b/g, (_, l) => name(l));
+  // Leave `code` untouched: transform only the text between backtick spans.
+  return String(text).split(/(`+[^`]*`+)/).map((part, i) => (i % 2 ? part : (namesClash ? patchOnly(part) : prose(part)))).join('');
+}
+
 const ERROR_TEXT = {
   no_patch: 'Sudo produced no patch, so there was nothing to judge.',
   'no-patch': 'Sudo produced no patch, so there was nothing to judge.',
@@ -37,7 +86,13 @@ const ERROR_TEXT = {
  * @param {(t) => string} o.ticketHref  URL of a ticket's own page (ends in /)
  * @returns {{ html: string, css: string, js: string }}
  */
-export function renderRunGrid({ run, ticketHref }) {
+export function renderRunGrid({ run, repoName, ticketHref }) {
+  // Swap the blind labels for names; keep a note of the labels only where a bare letter remains.
+  const named = (v) => {
+    const reasoning = nameFixes(v.reasoning, v.patch_a, repoName);
+    const left = reasoning.split(/(`+[^`]*`+)/).some((p, i) => !(i % 2) && /(^|[\s(])[AB](['’]s)?([\s,.;:)]|$)/.test(p));
+    return { ...v, reasoning, ...(left ? { labels_left: true } : {}) };
+  };
   const panel = run.judge === 'panel';
   const votesFile = run.votes || {};
   const reasons = run.reasons || {};
@@ -57,6 +112,7 @@ export function renderRunGrid({ run, ticketHref }) {
     if (!imported && panel && t.judge?.reasoning && outcome !== 'nj') {
       votes = [{ seat: null, vote: { won: 'ours', lost: 'theirs', tied: 'tie' }[outcome], patch_a: String(t.judge.agent_is).toUpperCase() === 'B' ? 'theirs' : 'ours', reasoning: t.judge.reasoning }];
     }
+    votes = votes.map(named);
     return {
       n, outcome, href,
       title: t.title || '',
@@ -116,7 +172,7 @@ export function renderRunGrid({ run, ticketHref }) {
   </div>
   <div class="rp-dbody" id="rp-d-body"></div>
 </aside>
-<script type="application/json" id="rp-data">${JSON.stringify({ tickets }).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="rp-data">${JSON.stringify({ repo: repoName, tickets }).replace(/</g, '\\u003c')}</script>`;
 
   return { html, css: CSS, js: `<script>${JS}</script>` };
 }
@@ -340,11 +396,11 @@ const JS = `
   function judgeCard(j, i, t) {
     var first = String(j.reasoning).split(/(?<=\\.)\\s/)[0];
     var who = j.seat != null ? 'Judge ' + j.seat : 'Judge';
-    var map = 'Saw Sudo’s fix as Patch ' + (j.patch_a === 'ours' ? 'A' : 'B') + ' and your engineer’s as Patch ' + (j.patch_a === 'ours' ? 'B' : 'A') + '.';
+    var map = j.labels_left ? '<p class="map">' + esc('This judge saw Sudo’s fix as Patch ' + (j.patch_a === 'ours' ? 'A' : 'B') + ' and ' + D.repo + '’s fix as Patch ' + (j.patch_a === 'ours' ? 'B' : 'A') + '.') + '</p>' : '';
     return '<details class="rp-judge ' + j.vote + '"' + (i === 0 ? ' open' : '') + '><summary>' +
       '<span class="jn">' + who + '</span><span class="rp-pill ' + j.vote + '">' + VOTE[j.vote] + '</span>' +
       '<span class="jx">' + esc(first) + '</span></summary>' +
-      '<div class="jb"><p class="map">' + esc(map) + '</p>' + paras(j.reasoning) + '</div></details>';
+      '<div class="jb">' + map + paras(j.reasoning) + '</div></details>';
   }
   function judgesHead(t) {
     var N = t.votes.length;
@@ -354,9 +410,10 @@ const JS = `
     return 'The ' + N + ' judges';
   }
   function judgesNote(t) {
-    if (!t.counted) return 'Four judges ruled on this ticket and the verdict is their vote. The seat-by-seat votes for this run were not kept, so only the reasoning published with the verdict is shown. Patches were labelled A and B in random order; reasoning is shown verbatim.';
-    if (t.votes.length === 1) return 'The judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
-    return 'Each judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s. Reasoning is shown verbatim.';
+    var named = ' The reasoning is the judge’s own words, with the labels A and B replaced by whose fix each was.';
+    if (!t.counted) return 'Four judges ruled on this ticket and the verdict is their vote. The seat-by-seat votes for this run were not kept, so only the reasoning published with the verdict is shown.' + named;
+    if (t.votes.length === 1) return 'The judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s.' + named;
+    return 'Each judge saw the issue and both patches labelled A and B in random order, with no indication which was Sudo’s.' + named;
   }
   function render() {
     var t = byN[cur], c = consensus(t), idx = navOrder.indexOf(cur);

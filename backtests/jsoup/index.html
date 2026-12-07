@@ -122,9 +122,16 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
   <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
   <ul class="cp-losslist"><li><a href="/backtests/jsoup/run-20261006-181938/2486/"><span class="pill good">Won</span><span class="cp-lt">XML parser does not support DOCTYPE with &lt;!ENTITY&gt; declarations</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The issue was about HTML cleaning, but the maintainers’ fix only changed XML parsing, so the bug likely remains; ours fixes it and tests the exact case.</span></a></li><li><a href="/backtests/jsoup/run-20261006-181938/2543/"><span class="pill good">Won</span><span class="cp-lt">Correct offsite link detection in Cleaner</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix wrongly flags relative links as external when the base address is a local file, against the issue’s rules; ours handles it, with more tests.</span></a></li><li><a href="/backtests/jsoup/run-20261006-181938/2614/"><span class="pill good">Won</span><span class="cp-lt">Template contents can parse incorrectly at EOF and around forms</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> On the issue’s headline example the maintainers’ fix still produces non-standard output, and its test locks that in; ours follows the spec.</span></a></li><li><a href="/backtests/jsoup/run-20261006-181938/2621/"><span class="pill good">Won</span><span class="cp-lt">Align void elements list to spec</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both removed the obsolete tags; only ours tested that, while the maintainers’ bundled an unrelated parsing change that adds risk.</span></a></li><li><a href="/backtests/jsoup/run-20261006-181938/2627/"><span class="pill good">Won</span><span class="cp-lt">Script text closes early after a nested script marker</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix left scripts inside noscript blocks still closing early; ours fixed it in one shared helper used by both paths, with tests for each.</span></a></li></ul>
 </section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/jsoup/run-20261006-181938/">6 Oct 2026</a></td><td><div class="bar thin" role="img" aria-label="22 better, 0 par, 8 worse, 0 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-worse" style="width:26.666666666666668%"></span></div><div class="counts"><span class="better"><i></i>22 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>8 worse</span></div></td><td class="num">73%</td></tr>
+    </tbody>
+  </table></div>
+</section>
 <section class="cp-sec cp-cta" id="evidence">
-  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/jsoup/run-20261006-181938/">all 30 issues in this run →</a></p>
-  
   <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>

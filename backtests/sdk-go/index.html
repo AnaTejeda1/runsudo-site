@@ -122,9 +122,16 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
   <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
   <ul class="cp-losslist"><li><a href="/backtests/sdk-go/run-20261205-175416/1208/"><span class="pill good">Won</span><span class="cp-lt">Canceling a context with multiple child contexts can be non deterministic</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers' fix put ordered cancellation behind an SDK flag that is off by default; ours cancels children in creation order on every run, with the issue's reproduction as a test.</span></a></li><li><a href="/backtests/sdk-go/run-20261205-175416/2140/"><span class="pill good">Won</span><span class="cp-lt">OpenTelemetry incorrect metric type for Counter</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Ours made Counter a monotonic counter; the maintainers' fix added an opt-in flag that defaults to off, so the reported setup still exports gauges.</span></a></li><li><a href="/backtests/sdk-go/run-20261205-175416/2326/"><span class="pill good">Won</span><span class="cp-lt">isPanicking() uses 14% CPU and 10% allocations due to runtime.Callers() on every coroutine yield</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both removed the allocations; ours also skips symbol lookup on every yield by resolving the panic call site once, with a regression test that fails before the fix.</span></a></li><li><a href="/backtests/sdk-go/run-20261205-175416/2345/"><span class="pill good">Won</span><span class="cp-lt">fix: schedule describe does not populate Priority on ScheduleWorkflowAction</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same one-line fix; ours also tests the missing-priority case and the Describe-then-Update round trip.</span></a></li><li><a href="/backtests/sdk-go/run-20261205-175416/2789/"><span class="pill good">Won</span><span class="cp-lt">Clients created via NewClientFromExisting don't inherit excludeInternalFromRetry</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same one-line fix; ours tests the behaviour the issue describes (internal errors not retried), not just the flag.</span></a></li></ul>
 </section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/sdk-go/run-20261205-175416/">5 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="22 better, 0 par, 3 tie, 5 worse, 0 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-tie" style="width:10%"></span><span class="b-worse" style="width:16.666666666666664%"></span></div><div class="counts"><span class="better"><i></i>22 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>3 tie</span><span class="worse"><i></i>5 worse</span></div></td><td class="num">73%</td></tr>
+    </tbody>
+  </table></div>
+</section>
 <section class="cp-sec cp-cta" id="evidence">
-  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/sdk-go/run-20261205-175416/">all 30 issues in this run →</a></p>
-  
   <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>

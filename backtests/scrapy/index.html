@@ -122,9 +122,16 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
   <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
   <ul class="cp-losslist"><li><a href="/backtests/scrapy/run-20261025-211112/3407/"><span class="pill good">Won</span><span class="cp-lt">Can't get partial response body after timeout</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix crashes on every timeout in the default downloader; ours returns the partial body as asked, with tests.</span></a></li><li><a href="/backtests/scrapy/run-20261025-211112/4827/"><span class="pill good">Won</span><span class="cp-lt">RFC: Allow usage of file descriptors or stdin with runspider</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The issue asked for file descriptors and stdin; the maintainers’ fix handled only the first. Ours did both, with tests.</span></a></li><li><a href="/backtests/scrapy/run-20261025-211112/5906/"><span class="pill good">Won</span><span class="cp-lt">Add possibility to use Selector (bytes) added in parsel 1.8.0.</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ change still decoded the whole page, so it saved no memory; ours delivers the saving, with tests.</span></a></li><li><a href="/backtests/scrapy/run-20261025-211112/7796/"><span class="pill good">Won</span><span class="cp-lt">get_func_args_dict doesn't support PEP649 lazy annotation loading</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same fix; ours also tests it through a real middleware run, the user’s actual use case.</span></a></li><li><a href="/backtests/scrapy/run-20261025-211112/8186/"><span class="pill good">Won</span><span class="cp-lt">Fix timezone handling in <code>FilesPipeline</code> stores</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both fixed the timezone bug; the maintainers’ fails on longer fractional timestamps from FTP servers, silently forcing re-downloads, which ours handles.</span></a></li></ul>
 </section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/scrapy/run-20261025-211112/">25 Oct 2026</a></td><td><div class="bar thin" role="img" aria-label="29 better, 0 par, 1 worse, 0 error"><span class="b-better" style="width:96.66666666666667%"></span><span class="b-worse" style="width:3.3333333333333335%"></span></div><div class="counts"><span class="better"><i></i>29 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>1 worse</span></div></td><td class="num">97%</td></tr>
+    </tbody>
+  </table></div>
+</section>
 <section class="cp-sec cp-cta" id="evidence">
-  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/scrapy/run-20261025-211112/">all 30 issues in this run →</a></p>
-  
   <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>

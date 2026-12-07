@@ -122,9 +122,16 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
   <p class="cp-sub">Picked to show the range of reasons; every win is a green square above. Each line is the blind judge’s reasoning in brief.</p>
   <ul class="cp-losslist"><li><a href="/backtests/n8n/run-20261123-070205/35545/"><span class="pill good">Won</span><span class="cp-lt">**Google Service Account with Domain-Wide Delegation fails with <code>unauthorized_client</code> although impersonation works using Google's official library**</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix only narrowed Gmail scopes and left the reported credential check failing; ours fixed the credential check itself.</span></a></li><li><a href="/backtests/n8n/run-20261123-070205/38530/"><span class="pill good">Won</span><span class="cp-lt">Splunk node: relative time specifiers become NaN and Splunk silently ignores the bound, returning ~8x the requested data with no error</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both fix relative times; ours also rejects unreadable time values with a clear error, where the maintainers’ passes them to Splunk unchecked.</span></a></li><li><a href="/backtests/n8n/run-20261123-070205/40022/"><span class="pill good">Won</span><span class="cp-lt">Postgres node: a comma in a query-parameter value is split into several bind values</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix applied only to a new node version, leaving existing workflows broken; ours fixes the versions users already run.</span></a></li><li><a href="/backtests/n8n/run-20261123-070205/40671/"><span class="pill good">Won</span><span class="cp-lt">Agent with AWS Bedrock - lite llm via the open ai creds</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> The maintainers’ fix just gave a clearer error and an opt-out switch; ours stops sending the rejected fields, so existing setups work again.</span></a></li><li><a href="/backtests/n8n/run-20261123-070205/42822/"><span class="pill good">Won</span><span class="cp-lt">Editor: Run at column in the evaluation runs table is hardcoded English</span><span class="cp-lr"><span class="cp-why">Why the judge preferred ours:</span> Both made the same small fix; only ours added a test for it.</span></a></li></ul>
 </section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/n8n/run-20261123-070205/">23 Nov 2026</a></td><td><div class="bar thin" role="img" aria-label="22 better, 0 par, 1 tie, 6 worse, 1 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:20%"></span><span class="b-error" style="width:3.3333333333333335%"></span></div><div class="counts"><span class="better"><i></i>22 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>6 worse</span><span class="error"><i></i>1 error</span></div></td><td class="num">73%</td></tr>
+    </tbody>
+  </table></div>
+</section>
 <section class="cp-sec cp-cta" id="evidence">
-  <p class="cp-sub">Every issue, both patches and the judges’ full reasoning are public: <a href="/backtests/n8n/run-20261123-070205/">all 30 issues in this run →</a></p>
-  
   <h2>Want this run on your own repo?</h2>
   <a class="cp-btn cp-primary" href="/#backtest">Request a backtest</a>
 </section>

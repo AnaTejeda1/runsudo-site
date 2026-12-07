@@ -576,7 +576,7 @@ ${crumbs(crumbItems)}
   let grid = '<section><div class="pending">Ticket details for this run are not published yet.</div></section>';
   let head = '', scripts = '';
   if ((run.ticketList || []).length) {
-    const g = renderRunGrid({ run, ticketHref: (t) => ticketUrl(repo, run, t) });
+    const g = renderRunGrid({ run, repoName: repo.slug, ticketHref: (t) => ticketUrl(repo, run, t) });
     grid = g.html;
     head = `<style>${g.css}</style>\n`;
     scripts = g.js;
@@ -594,6 +594,17 @@ ${crumbs(crumbItems)}
   });
 }
 
+// Every listed run of a repo, newest first, in the overview table's style.
+function runsTable(repo) {
+  const rows = repo.runs.map((r) => `<tr class="link"><td class="id"><a href="${runUrl(repo, r)}">${fmtDate(r.date)}</a></td><td>${stackedBar(r, true)}${countsRow(r, r.error > 0)}</td><td class="num">${r.pct}%</td></tr>`).join('\n');
+  return `<div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+${rows}
+    </tbody>
+  </table></div>`;
+}
+
 // The repo page: a short brief on the latest listed run (scripts/brief.mjs). The full
 // run list and every ticket table live on the run pages it links to.
 function repoPage(repo) {
@@ -601,9 +612,8 @@ function repoPage(repo) {
   if (!run || !(run.ticketList || []).length) return runPage(repo, run, { isRepoPage: true });
   const b = renderBrief({
     repo, run, reasons: run.reasons,
-    earlier: repo.runs.filter((r) => r !== run),
-    unlisted: repo.unlisted,
     url: (r, t) => (t ? ticketUrl(repo, r, t) : runUrl(repo, r)),
+    runsTable: runsTable(repo),
   });
   return layout({
     title: b.title,
