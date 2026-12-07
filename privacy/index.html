@@ -20,7 +20,7 @@
   <main>
   <article>
     <h1 id="top">Privacy policy</h1>
-    <p class="updated">Last updated: December 1, 2026</p>
+    <p class="updated">Last updated: December 6, 2026</p>
     <p>The privacy of your data—and it is your data, not ours!—is a big deal to us. That goes double for your source code and tickets. In this policy, we lay out: what data we collect and why; how your data is handled; and your rights with respect to your data. We promise we never sell your data: never have, never will.</p>
     <p>This policy is split into sections. For your convenience, links to each of those sections is as follows:</p>
   <ul>
@@ -51,7 +51,8 @@
   <ul>
     <li><strong>GitHub.</strong> When you install the Sudo GitHub App, you choose which organization and repositories Sudo can see. Sudo requests read-only access to code and pull requests in those repositories.</li>
     <li><strong>Jira.</strong> When you install the Sudo Jira app, you choose the Jira site, and Sudo requests read-only access to your projects and tickets.</li>
-    <li><strong>Backtests.</strong> When you start a backtest, Sudo reads the repository and the recently closed tickets in the project you picked, runs its analysis on our servers in the United States, and produces a report you view in the app.</li>
+    <li><strong>Backtests.</strong> When you start a backtest, Sudo reads the repository and the recently closed tickets in the project you picked, through the read-only access you granted, runs its analysis on our servers in the United States, and produces a report you view in the app. Sudo does not keep a copy of your repositories or tickets: each backtest works on a temporary copy, on a machine used only for that backtest, and the copy is deleted within 7 days after the report is generated.</li>
+    <li><strong>Your report.</strong> A backtest report includes excerpts of the code and tickets it is based on, such as the changes Sudo and your engineers made. It is the only part of your code and tickets that Sudo keeps, and you can delete it whenever you want, in the app or by emailing support@runsudo.dev. Reports from attempts that were never sent to you are deleted within 30 days.</li>
     <li><strong>AI processing.</strong> To do that analysis, Sudo sends relevant code and ticket content to Anthropic, the company that makes the Claude AI models, through Anthropic’s commercial API. Under Anthropic’s commercial terms, Anthropic does not use that content to train its models, and by default it deletes it within 30 days (content flagged for violating Anthropic’s usage policies may be kept longer).</li>
     <li><strong>We never use your code or tickets to train AI models</strong>, and we never sell them or share them with anyone except the service providers listed in this policy who help us run the backtest.</li>
     <li>You can revoke Sudo’s access at any time by uninstalling the GitHub App or the Jira app.</li>
@@ -59,7 +60,7 @@
     <h3 id="billing-information">Billing information</h3>
     <p>Sudo is currently free, and we do not collect any payment information. If we introduce paid plans, we will update this policy before we collect any.</p>
     <h3 id="product-interactions">Product interactions</h3>
-    <p>We store on our servers the content that you upload or receive or maintain in your Sudo account, such as your workspace settings, which repositories and projects you connected, and your backtest reports. This is so you can use our products as intended. We keep this content as long as your account is active. If you delete your account, we’ll delete the content within 60 days. Sudo deletes its working copy of your source code and tickets within 7 days after a backtest report is generated. The report itself stays in your account until you delete it or close your account.</p>
+    <p>We store on our servers the content that you upload or receive or maintain in your Sudo account, such as your workspace settings, which repositories and projects you connected, and your backtest reports. This is so you can use our products as intended. We keep this content as long as your account is active. If you delete your account, we’ll delete the content within 60 days. Sudo doesn’t keep a copy of your source code or tickets: the temporary working copy a backtest uses is deleted within 7 days after the report is generated. A backtest report stays in your account until you delete it, which you can do at any time, or until you close your account.</p>
     <h3 id="general-geolocation-data">General Geolocation data</h3>
     <p>We and our sign-in provider log all account access by full IP address for security and fraud prevention purposes, and we keep this login data for as long as your account is active.</p>
     <h3 id="anti-bot-assessments">Anti-bot assessments</h3>
