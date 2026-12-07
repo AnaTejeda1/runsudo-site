@@ -3,8 +3,10 @@
 // stats, both patches and the judge tests. Layout and wording follow
 // report-prototypes/01-editorial-drawer.html.
 //
-// Without JavaScript each tile is a plain link to the ticket's own page. Patches are not inlined
-// (they run to megabytes on some repos); the drawer fetches <ticket>/patches.json when opened.
+// Tickets have no pages of their own. Each tile links to the run page with the ticket number as
+// the hash (…/run-id/#11223); opening that URL opens the drawer on that ticket and highlights its
+// tile, and the hash follows the drawer as it opens, steps and closes. Patches are not inlined
+// (they run to megabytes on some repos); the drawer fetches patches/<ticket>.json when opened.
 
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -83,10 +85,11 @@ const ERROR_TEXT = {
 /**
  * @param {object} o
  * @param {object} o.run        index.json run entry with ticketList, reasons, votes and judge
- * @param {(t) => string} o.ticketHref  URL of a ticket's own page (ends in /)
+ * @param {(t) => string} o.ticketHref   link that opens a ticket's drawer (the run page + #number)
+ * @param {(t) => string} o.patchesHref  URL of the ticket's patches JSON
  * @returns {{ html: string, css: string, js: string }}
  */
-export function renderRunGrid({ run, repoName, ticketHref }) {
+export function renderRunGrid({ run, repoName, ticketHref, patchesHref }) {
   // Swap the blind labels for names; keep a note of the labels only where a bare letter remains.
   const named = (v) => {
     const reasoning = nameFixes(v.reasoning, v.patch_a, repoName);
@@ -115,6 +118,7 @@ export function renderRunGrid({ run, repoName, ticketHref }) {
     votes = votes.map(named);
     return {
       n, outcome, href,
+      patches: patchesHref(t),
       title: t.title || '',
       titleHtml: titleHtml(t.title || ''),
       issue_url: t.issue_url || '',
@@ -204,6 +208,8 @@ html:not(.js) .rp-filters{display:none}
 .rp-tile.lost .tt{color:#f6d0cc}
 .rp-tile.nj .tt{color:#d6d6d6}
 .rp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* The open ticket's tile sits above the scrim, so it stays lit while every other tile is dimmed. */
+.bt a.rp-tile.rp-sel{z-index:41;transform:none;outline:2px solid var(--accent);outline-offset:3px}
 @media (max-width:420px){.bt a.rp-tile{min-height:104px;padding:10px}.rp-tile .tt{font-size:13px}}
 .rp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:var(--muted);margin:14px 0 0}
 .rp-legend span{display:inline-flex;align-items:center;gap:7px}
@@ -421,8 +427,7 @@ const JS = `
     $('rp-d-prev').disabled = idx <= 0; $('rp-d-next').disabled = idx >= navOrder.length - 1;
     var h = '<div class="rp-dmeta">' +
       (t.issue_url ? '<a href="' + esc(t.issue_url) + '" target="_blank" rel="noopener">#' + esc(t.n) + ' on GitHub ↗</a>' : '') +
-      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Merged PR #' + esc(t.pr) + ' ↗</a>' : '') +
-      '<a href="' + esc(t.href) + '">Ticket page</a></div>' +
+      (t.pr_url ? '<a href="' + esc(t.pr_url) + '" target="_blank" rel="noopener">Merged PR #' + esc(t.pr) + ' ↗</a>' : '') + '</div>' +
       '<h2 class="rp-dtitle" id="rp-d-title">' + t.titleHtml + '</h2>';
     if (t.outcome === 'nj') {
       h += '<div class="rp-consensus nj"><div class="row"><span class="big nj">Not judged</span></div><p>' + esc(t.error) + '</p></div>' +
@@ -467,10 +472,10 @@ const JS = `
     var p = patchCache[n];
     if (!p) {
       $('rp-d-panel').innerHTML = head + '<p class="rp-explain">Loading the patch…</p>';
-      fetch(t.href + 'patches.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) {
+      fetch(t.patches).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) {
         patchCache[n] = x; if (cur === n) renderTab();
       }).catch(function () {
-        if (cur === n) $('rp-d-panel').innerHTML = head + '<p class="rp-explain">The patch didn’t load. <a href="' + esc(t.href) + '">Open the ticket page</a> to see both patches.</p>';
+        if (cur === n) $('rp-d-panel').innerHTML = head + '<p class="rp-explain">The patch didn’t load. Reload the page to try again.</p>';
       });
       return;
     }
@@ -488,10 +493,21 @@ const JS = `
         }).join('') + '</tbody></table>' : '<p class="rp-explain">No judge tests for this ticket.</p>');
   }
 
+  // The open ticket's tile: outlined and lifted above the scrim, scrolled into view if needed.
+  function tileOf(n) { return tilesEl.querySelector('.rp-tile[data-n="' + n + '"]'); }
+  function select(n, scroll) {
+    var old = tilesEl.querySelector('.rp-sel');
+    if (old) old.classList.remove('rp-sel');
+    var el = n && tileOf(n);
+    if (!el) return;
+    el.classList.add('rp-sel');
+    if (scroll) { var r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center' }); }
+  }
   function open(n, from) {
     if (!byN[n]) return;
     var wasOpen = !!cur;
     cur = n; tab = 'ours';
+    select(n, !from);
     if (!wasOpen) lastFocus = from || document.activeElement;
     render();
     $('rp-d-body').scrollTop = 0;
@@ -504,6 +520,7 @@ const JS = `
   function close() {
     if (!cur) return;
     cur = null;
+    select(null);
     drawer.classList.remove('on'); scrim.classList.remove('on');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('rp-locked');
@@ -534,7 +551,12 @@ const JS = `
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  var h0 = decodeURIComponent(location.hash.slice(1));
-  if (byN[h0]) open(h0);
+  // A link to …/run-id/#11223 opens that ticket, on load or when the hash changes in place.
+  function fromHash() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (byN[h]) { if (h !== cur) open(h); } else if (!h) close();
+  }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
 })();
 `;

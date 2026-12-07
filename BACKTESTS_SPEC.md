@@ -4,8 +4,8 @@
 A public, read-only section where YC partners and prospects can see our backtest results: every repo, every run, every ticket, with the verdict and both patches. A reader should understand it within 2 minutes and be able to check every claim themselves.
 
 ## Hosting constraint (read first)
-runsudo.dev is one static `index.html` served by GitHub Pages, with no build step on GitHub's side. GitHub Pages serves files as they are and can't route `/backtests/pydantic/run-20260930-144322/13771` to a template. So:
-- Add a small generator script, e.g. `scripts/build-backtests.mjs` (Node, no dependencies or minimal ones). It reads `data/backtests/**` and writes a real `index.html` for every URL: `backtests/index.html`, `backtests/<repo>/index.html`, `backtests/<repo>/<run-id>/index.html` and `backtests/<repo>/<run-id>/<ticket>/index.html`.
+runsudo.dev is one static `index.html` served by GitHub Pages, with no build step on GitHub's side. GitHub Pages serves files as they are and can't route `/backtests/pydantic/run-20260930-144322/` to a template. So:
+- Add a small generator script, e.g. `scripts/build-backtests.mjs` (Node, no dependencies or minimal ones). It reads `data/backtests/**` and writes a real `index.html` for every URL: `backtests/index.html`, `backtests/<repo>/index.html` and `backtests/<repo>/<run-id>/index.html`.
 - The generated HTML is committed, so "push to deploy" keeps working. Don't use a 404.html single-page-app fallback.
 - Share CSS between the homepage and backtests pages, e.g. by moving the homepage's `:root` tokens into `styles.css`, or duplicate the tokens exactly. Either way, the pages must look identical to the homepage.
 - Pages must work with JavaScript off, apart from the small interactive parts: chart tooltips, ticket filters and "Show full issue".
@@ -25,7 +25,7 @@ runsudo.dev is one static `index.html` served by GitHub Pages, with no build ste
 - `/backtests/`: overview
 - `/backtests/<repo>/`: repo page (e.g. `/backtests/pydantic/`), showing the latest run
 - `/backtests/<repo>/<run-id>/`: a specific run (e.g. `/backtests/pydantic/run-20260930-144322/`)
-- `/backtests/<repo>/<run-id>/<ticket>/`: a ticket (e.g. `/backtests/pydantic/run-20260930-144322/13771/`)
+- `/backtests/<repo>/<run-id>/#<ticket>`: a ticket, shown in the run page's side panel (e.g. `/backtests/pydantic/run-20260930-144322/#13771`)
 
 The run is part of the URL because we rerun the same tickets, so a ticket link must always point at one specific run. Runs are addressed by the harness run id, not the date, because a repo can be run more than once in a day. The date is shown on every page but is display only.
 
@@ -55,22 +55,11 @@ Do NOT add a "Start here" or featured-tickets section.
 1. Breadcrumb: Backtests / <repo>
 2. **Header.** Repo name, one-line description, languages, and short chips for the run being shown (e.g. "0 contaminated", "0 errors"). Summary card with the big % better, stacked bar and counts.
 3. **"Runs on this sample".** A list of all runs of this repo's ticket sample, newest first. Columns: **date (with the run id under it) | better · par · worse · error | notes**. Same-day runs are told apart by the id. Do NOT show a model column. The notes are free text we write, e.g. "Updated to Opus 5.5" or "Found a test-replay bug that marked 5 correct patches as worse; fixed". The run being viewed is highlighted, and the others link to their run URL.
-4. **Tickets table** for the run being viewed. Columns: issue #, title, verdict pill, changed lines (ours / merged), test suite ("No new failures" or "N failing"). Filter buttons: All / Better / Par / Worse / Error, each with its count. The Error button appears only if the run has errors. Each row links to the ticket page.
+4. **Tickets table** for the run being viewed. Columns: issue #, title, verdict pill, changed lines (ours / merged), test suite ("No new failures" or "N failing"). Filter buttons: All / Better / Par / Worse / Error, each with its count. The Error button appears only if the run has errors. Each row opens that ticket's side panel.
 5. Optional footnote per run (free text), e.g. "This run was split across two harness runs because…"
 
-## Page 3: `/backtests/<repo>/<run-id>/<ticket>/` (ticket page)
-1. Breadcrumb: Backtests / <repo> / <run-id> / #<ticket>
-2. **Header.** Issue #, merged fix PR # (both linking to GitHub), run date, and the issue title as the heading.
-3. **Verdict block.** A large verdict pill and one line, e.g. "Our patch was judged better than the merged fix."
-   - Show the **judge's reasoning exactly as written: verbatim, unedited, not summarised.** It refers to "Patch A" and "Patch B".
-   - Directly above it, show the mapping clearly: "In this judgment, Patch A = our agent, Patch B = the merged fix. The order was randomized per ticket, and the judge never knew which was which." Take it from `judge.agent_is`, because it differs per ticket.
-   - Keep any placeholders like `<link>` in the reasoning exactly as they are, escaped so they display as text. They come from scrubbing issue links before judging.
-   - Under it, a small note: "The judge saw only the two patches, labelled A and B in random order, with issue links and version numbers removed."
-4. **Stat cards.** Solve time and agent turns; full test suite result (total / passed / skipped / new failures); contamination audit result; patch size (changed lines, ours vs merged).
-5. **The issue.** The issue text rendered as markdown, collapsed after roughly 15 lines with "Show full issue", plus a link to it on GitHub.
-6. **The two patches, side by side** (stacked on mobile). Left: "Our patch" with +/− counts. Right: "Merged fix · PR #N" with +/− counts. Unified diff with file headers, hunk headers, and added/removed lines tinted. Keep the added/removed tints distinct from the verdict colors.
-7. **What the agent reported.** The agent's final summary, rendered as markdown, verbatim.
-8. Previous / next ticket links and "All tickets in this run".
+## Tickets: no page of their own
+A ticket is shown in the run page's side panel, not on a page. Its URL is the run page plus `#<ticket>` (e.g. `/backtests/pydantic/run-20260930-144322/#13771`): opening it opens that ticket's panel and highlights its tile (outlined, with the rest of the grid dimmed). The hash follows the panel as it opens, steps between tickets and closes, without adding history entries. Every link to a ticket, such as those on the repo page, uses this URL. The old `/backtests/<repo>/<run-id>/<ticket>/` pages were removed and are not redirected.
 
 ## Data (static JSON in this repo; we generate it from our harness)
 All pages are generated from files under `data/backtests/`. No backend.
