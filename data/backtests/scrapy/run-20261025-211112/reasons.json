@@ -1,8 +1,0 @@
-{
-  "5510": "Both work, but ours duplicates existing handler code and treats same-URL requests using different handlers as duplicates; the maintainers’ avoids both.",
-  "3407": "The maintainers’ fix crashes on every timeout in the default downloader; ours returns the partial body as asked, with tests.",
-  "4827": "The issue asked for file descriptors and stdin; the maintainers’ fix handled only the first. Ours did both, with tests.",
-  "5906": "The maintainers’ change still decoded the whole page, so it saved no memory; ours delivers the saving, with tests.",
-  "8186": "Both fixed the timezone bug; the maintainers’ fails on longer fractional timestamps from FTP servers, silently forcing re-downloads, which ours handles.",
-  "7796": "Both made the same fix; ours also tests it through a real middleware run, the user’s actual use case."
-}

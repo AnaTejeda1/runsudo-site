@@ -8,11 +8,11 @@
 // never mixed into the headline numbers. Unlisted runs are not shown.
 //
 // Everything is taken from data/backtests/. Nothing is filled in when the data lacks it:
-//   - The one-line reasons come from data/backtests/<repo>/<run-id>/reasons.json
-//     ({ "<ticket number>": "line" }), written by hand from each ticket's judge.reasoning.
+//   - The one-line reasons are each ticket's "reason" in data/backtests/<repo>/<run-id>/run.json,
+//     written from that ticket's judge.reasoning.
 //     A ticket without a line gets none (ties, lockfile-only patches and errors excepted,
 //     whose line follows from the data itself).
-//   - How the issues were picked comes from the run's optional "selection" in index.json.
+//   - How the issues were picked comes from the run's optional "selection" in run.json.
 //     Without one, the brief says nothing about it. On a listed run it completes
 //     "These 30: ...", e.g. "a random sample of closed issues"; on an unlisted run it is a
 //     whole phrase, e.g. "10 issues fixed by one maintainer, picked to share with them".
@@ -64,12 +64,11 @@ const minutes = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} m
  * @param {object} o
  * @param {object} o.repo      index.json repo entry (slug, name, description)
  * @param {object} o.run       latest listed run, with ticketList
- * @param {object} o.reasons   { "<number>": "line" } for that run
  * @param {(run, t?) => string} o.url  run or ticket URL
  * @param {string} o.runsTable  HTML table of every listed run, newest first
  * @returns {{ body: string, css: string, title: string, description: string, visibleText: string }}
  */
-export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
+export function renderBrief({ repo, run, url, runsTable = '' }) {
   const short = repo.slug;
   const tickets = (run.ticketList || []).map((t) => ({ ...t, outcome: outcomeOf(t), href: url(run, t) }));
   const N = tickets.length;
@@ -79,9 +78,12 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
   const judges = panel ? 'blind judges' : 'a blind judge';
 
   // ---- hero: the headline, one square per issue (wins first), and the counts under it
-  const tested = tickets.filter((t) => t.tests);
+  // A ticket whose change touched no folder any test suite covers has tests.ran false: no
+  // related tests exist, which is neither a pass nor a failure.
+  const tested = tickets.filter((t) => t.tests?.ran);
+  const untested = tickets.filter((t) => t.tests && !t.tests.ran).length;
   const newFailures = tested.reduce((s, t) => s + (t.tests.new_failures || 0), 0);
-  const med = median(tickets.map((t) => t.solve?.duration_s));
+  const med = median(tickets.map((t) => t.solve_s));
   const rank = { ours: 0, even: 1, theirs: 2, dnf: 3 };
   const sorted = [...tickets].sort((p, q) => rank[p.outcome] - rank[q.outcome] || p.number - q.number);
   const squareTitle = (t) => `#${t.number} · ${t.title} · ${LABEL[t.outcome]}`;
@@ -91,6 +93,7 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
     .map((o) => `<span><b class="${NUM[o][0]}">${C[o]}</b> ${NUM[o][1]}</span>`).join('')
     + '<span class="cp-nsep"></span>'
     + (tested.length ? `<span><b>${fmt(newFailures)}</b> new test failures</span>` : '')
+    + (untested ? `<span><b>${untested}</b> with no related tests</span>` : '')
     + (med != null ? `<span><b>${minutes(med)}</b> median per issue</span>` : '');
   const langs = (repo.languages || []).join(', ');
 
@@ -123,13 +126,13 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
   // A line is labelled as the judge's only when the ticket has judge reasoning to back it;
   // a ticket scored on test failures alone (no judgment) says "Why it lost:".
   const reasonFor = (t) => {
-    const written = reasons[String(t.number)];
+    const written = t.reason;
     const judged = !!t.judge?.reasoning;
     const label = t.outcome === 'theirs' && !judged ? 'Why it lost:' : WHY[t.outcome];
     if (written) return { text: written, label };
     if (t.outcome === 'even') return { text: t.verdict === 'tie' ? 'The judges split evenly, so neither patch won.' : 'The judge rated both patches equally good.', label };
     if (t.outcome === 'dnf' && t.error) return { text: ERROR_TEXT[t.error] || t.error, label };
-    if (t.outcome === 'theirs' && onlyLockfiles(t.patches?.ours)) return { text: 'Our patch only edited a lockfile and didn’t fix the bug.', label: 'Why it lost:' };
+    if (t.outcome === 'theirs' && onlyLockfiles(t.patches.ours)) return { text: 'Our patch only edited a lockfile and didn’t fix the bug.', label: 'Why it lost:' };
     return null;
   };
   const item = (t) => {
@@ -151,7 +154,7 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
 </section>` : '';
 
   const allWins = tickets.filter((t) => t.outcome === 'ours');
-  const shownWins = allWins.filter((t) => reasons[String(t.number)]).slice(0, MAX_WINS);
+  const shownWins = allWins.filter((t) => t.reason).slice(0, MAX_WINS);
   const restWins = allWins.filter((t) => !shownWins.includes(t));
   const wins = allWins.length ? `
 <section class="cp-sec" id="wins">

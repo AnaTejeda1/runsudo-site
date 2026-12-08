@@ -77,14 +77,9 @@ export function nameFixes(text, patchA, repo) {
   return String(text).split(/(`+[^`]*`+)/).map((part, i) => (i % 2 ? part : (namesClash ? patchOnly(part) : prose(part)))).join('');
 }
 
-const ERROR_TEXT = {
-  no_patch: 'Sudo produced no patch, so there was nothing to judge.',
-  'no-patch': 'Sudo produced no patch, so there was nothing to judge.',
-};
-
 /**
  * @param {object} o
- * @param {object} o.run        index.json run entry with ticketList, reasons, votes and judge
+ * @param {object} o.run        the run (run.json) with its ticketList and judge
  * @param {(t) => string} o.ticketHref   link that opens a ticket's drawer (the run page + #number)
  * @param {(t) => string} o.patchesHref  URL of the ticket's patches JSON
  * @returns {{ html: string, css: string, js: string }}
@@ -97,22 +92,21 @@ export function renderRunGrid({ run, repoName, ticketHref, patchesHref }) {
     return { ...v, reasoning, ...(left ? { labels_left: true } : {}) };
   };
   const panel = run.judge === 'panel';
-  const votesFile = run.votes || {};
-  const reasons = run.reasons || {};
   const tickets = (run.ticketList || []).map((t) => {
     const n = String(t.number);
     const outcome = outcomeOf(t);
     const href = ticketHref(t);
-    const imported = votesFile[n];
-    // Seat-by-seat votes come from votes.json. A single-judge run has one vote: the published one.
-    // A panel run without votes.json shows only the published reasoning, with no count.
-    let votes = imported ? imported.votes : [];
-    let counted = !!imported;
-    if (!imported && !panel && t.judge?.reasoning && outcome !== 'nj') {
+    const kept = t.judge?.votes || null;
+    // Seat-by-seat votes are judge.votes. A single-judge run has one vote: the published one.
+    // A panel run whose seat votes were not kept (judge.votes null) shows only the published
+    // reasoning, with no count.
+    let votes = kept || [];
+    let counted = !!kept;
+    if (!kept && !panel && t.judge?.reasoning && outcome !== 'nj') {
       votes = [{ seat: 1, vote: { won: 'ours', lost: 'theirs', tied: 'tie' }[outcome], patch_a: String(t.judge.agent_is).toUpperCase() === 'B' ? 'theirs' : 'ours', reasoning: t.judge.reasoning }];
       counted = true;
     }
-    if (!imported && panel && t.judge?.reasoning && outcome !== 'nj') {
+    if (!kept && panel && t.judge?.reasoning && outcome !== 'nj') {
       votes = [{ seat: null, vote: { won: 'ours', lost: 'theirs', tied: 'tie' }[outcome], patch_a: String(t.judge.agent_is).toUpperCase() === 'B' ? 'theirs' : 'ours', reasoning: t.judge.reasoning }];
     }
     votes = votes.map(named);
@@ -123,15 +117,17 @@ export function renderRunGrid({ run, repoName, ticketHref, patchesHref }) {
       titleHtml: titleHtml(t.title || ''),
       issue_url: t.issue_url || '',
       pr: t.pr ?? '', pr_url: t.pr_url || '',
-      one_line: reasons[n] || '',
-      solve_min: Number.isFinite(t.solve?.duration_s) ? Math.max(1, Math.round(t.solve.duration_s / 60)) : null,
-      tests: t.tests ? { passed: t.tests.passed ?? 0, skipped: t.tests.skipped ?? 0, total: t.tests.total ?? 0, new_failures: t.tests.new_failures ?? 0 } : null,
-      ours: diffStats(t.patches?.ours),
-      merged: diffStats(t.patches?.merged),
-      has_patch: !!String(t.patches?.ours ?? '').trim(),
+      one_line: t.reason || '',
+      solve_min: Number.isFinite(t.solve_s) ? Math.max(1, Math.round(t.solve_s / 60)) : null,
+      tests: !t.tests ? null : t.tests.ran
+        ? { passed: t.tests.passed, skipped: t.tests.skipped, total: t.tests.total, new_failures: t.tests.new_failures }
+        : { ran: false, why: t.tests.why || '' },
+      ours: diffStats(t.patches.ours),
+      merged: diffStats(t.patches.merged),
+      has_patch: !!t.patches.ours.trim(),
       votes, counted, panel,
-      judge_tests: imported?.tests || null,
-      error: outcome === 'nj' ? (ERROR_TEXT[t.verdict] || (t.error ? String(t.error) : 'The harness couldn’t finish this ticket, so it wasn’t judged. It counts as an error in the run total.')) : '',
+      judge_tests: t.judge?.tests || null,
+      error: outcome === 'nj' ? (t.error || 'The harness couldn’t finish this ticket, so it wasn’t judged. It counts as an error in the run total.') : '',
     };
   });
 
@@ -404,6 +400,7 @@ const JS = `
   function testsCell(t) {
     var x = t.tests;
     if (!x) return '<div><div class="sk">Test suite</div><div class="sv">Not run</div><div class="sd">the harness didn’t reach the tests</div></div>';
+    if (x.ran === false) return '<div><div class="sk">Test suite</div><div class="sv">No related tests ran</div><div class="sd">' + esc(x.why || 'no existing tests cover the changed files') + '</div></div>';
     var nf = x.new_failures;
     return '<div><div class="sk">Test suite</div><div class="sv ' + (nf ? 'badc' : 'okc') + '">' + (nf ? nf + ' new failure' + (nf > 1 ? 's' : '') : 'No new failures') + '</div>' +
       '<div class="sd">' + fmt(x.passed) + ' passed · ' + fmt(x.skipped) + ' skipped · ' + fmt(x.total) + ' total</div></div>';

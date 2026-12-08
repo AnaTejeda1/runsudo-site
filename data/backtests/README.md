@@ -6,24 +6,66 @@ generated pages.
 
 ## Files
 
-- `index.json`: the list of repos, their runs (with counts and notes), and the chart events.
-- `<repo>/<run-id>/tickets.json`: one entry per ticket for that run, straight from the
-  harness export. The folder is named after the run's `id` in `index.json`
-  (e.g. `pydantic/run-20260930-144322/`), never after the date.
-- `<repo>/<run-id>/reasons.json` (optional): `{ "<ticket number>": "one line" }`. A plain-language
-  summary of why the judge preferred one patch, written by hand from that ticket's
-  `judge.reasoning` and claiming nothing the reasoning doesn't. The repo page shows it under
-  every issue the run lost (ties sit behind an expansion), and shows the wins that have one (up to six)
-  as examples, with every other win behind a "Show all" expansion.
-  A ticket without a line gets none; the verbatim reasoning is always in the ticket's side panel on the run page.
+- `index.json`: the repos (`slug`, `name`, `description`, `languages`, optional `status`), which
+  runs each has, and the chart `events`. A run entry is only `{ "id": "<run-id>" }`, plus
+  `"unlisted": true` for a run shared by link only. Everything else about a run is in its run.json.
+- `<repo>/<run-id>/run.json`: the whole run. The folder is named after the run's `id`
+  (e.g. `pydantic/run-20260930-144322/`), never after the date. Written by the outreach
+  publisher (`bdo-judge-outreach/scripts/export.py` in the command center) straight from the
+  harness's ticket records; nothing else reads those records.
 
-- `<repo>/<run-id>/votes.json` (optional, panel runs): every judge seat's vote (`ours`, `theirs`
-  or `tie`), which patch it saw as A, and its verbatim reasoning, plus the judge tests' results
-  on base, ours and the merged fix. Written by
-  `node scripts/import-votes.mjs <repo>/<run-id> <folder>...` from the harness run folders
-  (local `backtest-harness/data/...`, `bt-runs`, or unzipped Actions artifacts). A ticket is
-  imported only if its `judge.json` matches the verdict and reasoning in `tickets.json`. Without
-  this file, a panel run's side panel shows only the one published reasoning.
+### run.json
+
+```jsonc
+{
+  "id": "run-20261205-175416",          // the harness run id; must match the folder and index.json
+  "date": "2026-12-05",                 // YYYY-MM-DD, display only (see Addressing rules)
+  "judge": "panel",                     // "panel" (four judges) or "single"
+  "selection": "issues the team closed in the last 90 days",  // or null: how the issues were picked
+  "notes": "",                          // free text, shown in the chart's tooltip
+  "footnote": "",
+  "source_runs": ["run-20261205-023147", "run-20261205-175416"],  // harness runs merged into this one
+  "tickets": [
+    {
+      "number": 1208,
+      "title": "Canceling a context with multiple child contexts can be non deterministic",
+      "verdict": "better",              // better | par | tie | worse | error
+      "error": null,                    // error only: one plain line on what went wrong
+      "issue_url": "https://github.com/temporalio/sdk-go/issues/1208",
+      "pr": 2608,                       // the merged fix's PR number, or null
+      "pr_url": "https://github.com/temporalio/sdk-go/pull/2608",  // its PR (or commit), or null
+      "reason": "…",                    // or null: the one-line reason the repo page shows
+      "judge": {                        // null when the ticket was not judged
+        "agent_is": "B",                // which label Sudo's patch had for the published reasoning
+        "reasoning": "…",               // the published reasoning, verbatim
+        "votes": [                      // every seat, or null when the seat votes were not kept
+          { "seat": 1, "vote": "ours", "patch_a": "theirs", "reasoning": "…" }
+        ],
+        "tests": [                      // the judge tests, or null
+          { "name": "…", "file": "…", "scenario": "…", "base": "FAIL-ASSERT", "ours": "PASS", "theirs": "FAIL-ASSERT" }
+        ]
+      },
+      "tests": {                        // the repo's own tests on Sudo's patch; null if never reached
+        "ran": true, "passed": 1865, "skipped": 12, "total": 1890, "new_failures": 0
+      },                                // or { "ran": false, "why": "…" } when no related tests exist
+      "solve_s": 565,                   // the agent's wall-clock seconds, or null
+      "patches": { "ours": "diff --git …", "merged": "diff --git …" },
+      "source_run": "run-20261205-175416"
+    }
+  ]
+}
+```
+
+`reason` is a plain-language summary of why the judges preferred one patch, written from that
+ticket's `judge.reasoning` and claiming nothing the reasoning doesn't. The repo page shows it
+under every issue the run lost (ties sit behind an expansion), and shows the wins that have one
+(up to six) as examples, with every other win behind a "Show all" expansion. A ticket without one
+gets none; the verbatim reasoning is always in the side panel.
+
+`tests.ran` is false when every file the patch changed is outside the folders any test suite
+covers (e.g. a mobile-app fix in a repo whose suite is the server's). That is neither a pass
+nor a failure: the side panel says "No related tests ran" with `why`, and the repo page counts
+those issues next to the new test failures.
 
 ## The run page
 
@@ -37,26 +79,21 @@ and closes, so the address bar can always be copied.
 ## The repo page
 
 `/backtests/<repo>/` is a short brief on the repo's latest listed run (`scripts/brief.mjs`):
-headline and one square per issue, three numbers, how the test works, the issues it lost
-(ties collapsed) and some it won with their one-line reasons (the rest collapsed), then a table of every listed run (date,
-better · par · worse, % better), each linking to its run page. Unlisted runs are not shown. A run's optional `"selection"` in `index.json` says how its issues
+headline and one square per issue, three numbers, how the test works, the issues it didn't win
+and some it did with their one-line reasons, then a table of every listed run (date,
+better · par · worse, % better), each linking to its run page. Unlisted runs are not shown. A run's optional `"selection"` says how its issues
 were picked: on a listed run it completes "These 30: …" (e.g. "a random sample of closed
 issues"); on an unlisted run it is a whole phrase (e.g. "10 issues fixed by one maintainer,
 picked to share the results with them rather than at random"). Leave it out when it isn't known.
 
 ## Adding a run
 
-1. Drop the new `tickets.json` into `data/backtests/<repo>/<run-id>/`.
-2. Add the run's entry to `index.json` under that repo's `runs`, with its `id` (the harness
-   run id, e.g. `run-20260930-144322`), its `date` (`YYYY-MM-DD`, the day it ran), its
-   `notes` (free text, e.g. "Updated to Opus 5.5") and an optional `footnote`. Add `"judge": "panel"` for a run judged by the four-judge panel; its side panels then
-   describe the panel instead of the single judge. Newest first
-   is conventional, but the build sorts by date, then by id, anyway.
-   Add `"unlisted": true` for a run that is shared by link only, e.g. a hand-picked set of one
-   engineer's tickets for outreach. Its run page is built at the usual URL with
-   `noindex`, but it is left out of the repo's run list, the repo's latest run, the chart and
-   the overview (it is not a random sample, so it must not move the public numbers). A repo
-   whose only runs are unlisted is not listed at all.
+1. Write `data/backtests/<repo>/<run-id>/run.json` (the outreach publisher does this).
+2. Add `{ "id": "<run-id>" }` to that repo's `runs` in `index.json` (with `"unlisted": true` for
+   a run shared by link only, e.g. a hand-picked set of one engineer's tickets for outreach: its
+   run page is built at the usual URL with `noindex`, but it is left out of the repo's run list,
+   the repo's latest run, the chart and the overview, because it is not a random sample. A repo
+   whose only runs are unlisted is not listed at all).
 3. If it is a major date, add an event to `events` in `index.json`. It shows as a dashed line
    with its label on the chart. `kind` (`product` or `measurement`) is kept in the data but not shown.
 4. Run `node scripts/build-backtests.mjs` from the repo root.
@@ -72,14 +109,10 @@ picked to share the results with them rather than at random"). Leave it out when
   on its pages. When the id looks like `run-YYYYMMDD-HHMMSS`, the time part spreads same-day
   runs along the axis; the date part of the id is never used, so `date` can differ from it
   (for example when the id is in UTC and the run started the evening before locally).
-- A run whose `tickets.json` is still in a date-named folder gets a build warning saying
-  where to move it.
+- The build fails if a listed run has no run.json or its `id` differs from the folder's.
 
 ## Counting rules
 
-- `tickets` is the size of the sample. `better + par + worse + error` must equal it.
-- A ticket that produced no patch is counted as `error`. In `tickets.json` it can carry
-  `verdict: "no_patch"` (or `"no-patch"`); the build displays it as an error.
-- When a run's `tickets.json` exists, the build recounts verdicts from it and warns if the
-  counts in `index.json` disagree. The page shows the recounted numbers.
+- The counts are always computed from the tickets; nothing stores them.
+- A ticket that produced no verdict (no patch, a harness fault) is `error`, counted in the total.
 - A repo with `"status": "pending"` or no runs shows "Rerun scheduled" and no numbers.

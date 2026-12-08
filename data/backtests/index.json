@@ -11,195 +11,44 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-21",
           "id": "run-20261121-012216",
-          "source_runs": [
-            "run-20261121-012216"
-          ],
-          "tickets": 10,
-          "better": 10,
-          "par": 0,
-          "worse": 0,
-          "tie": 0,
-          "error": 0,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-10-27",
-          "id": "run-20261027-165153",
-          "source_runs": [
-            "run-20261027-165153"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 3,
-          "tie": 0,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1 on the foreman lane, judged by the four-judge panel",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261027-165153"
         },
         {
-          "date": "2026-10-22",
-          "id": "run-20261022-024030",
-          "source_runs": [
-            "run-20261022-024030"
-          ],
-          "tickets": 30,
-          "better": 24,
-          "par": 0,
-          "worse": 2,
-          "tie": 4,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1 on the foreman lane, judged by the four-judge panel",
-          "judge": "panel",
-          "footnote": "The four ties are tickets where the judges split two against two. Two pairs of tickets here were closed by the same commit (8998 and 13207, 13017 and 13089); future samples keep only one ticket per fix. Every ticket passed verification and audited clean."
+          "id": "run-20261022-024030"
         },
         {
-          "date": "2026-10-13",
-          "id": "run-20261013-104308",
-          "source_runs": [
-            "run-20261013-104308"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 3,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1. Test suite changes: the tests related to each changed file run on the code before and after the patch, and a file no rule maps gets up to 10 nearby tests instead of none. No generated acceptance test",
-          "footnote": ""
+          "id": "run-20261013-104308"
         },
         {
-          "date": "2026-10-09",
-          "id": "run-20261009-110034",
-          "source_runs": [
-            "run-20261009-110034"
-          ],
-          "tickets": 30,
-          "better": 26,
-          "par": 0,
-          "worse": 3,
-          "error": 1,
-          "notes": "Tests now run only the tests related to each change, on the code before and after the patch, plus a generated acceptance test. Ticket 13786 is shown as an error: its upstream fix commit is empty.",
-          "footnote": ""
+          "id": "run-20261009-110034"
         },
         {
-          "date": "2026-10-07",
-          "id": "run-20261007-130130",
-          "source_runs": [
-            "run-20261007-130130"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 4,
-          "error": 1,
-          "notes": "sudo-solver 0.5.1 random sample",
-          "footnote": ""
+          "id": "run-20261007-130130"
         },
         {
-          "date": "2026-10-05",
-          "id": "run-20261005-183002",
-          "source_runs": [
-            "run-20261005-183002"
-          ],
-          "tickets": 30,
-          "better": 28,
-          "par": 0,
-          "worse": 2,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1",
-          "footnote": ""
+          "id": "run-20261005-183002"
         },
         {
-          "date": "2026-10-03",
-          "id": "run-20261003-150343",
-          "source_runs": [
-            "run-20261003-150343"
-          ],
-          "tickets": 30,
-          "better": 26,
-          "par": 0,
-          "worse": 3,
-          "error": 1,
-          "notes": "sudo-solver 0.4.0 (foreman stripped to run); 20-minute shell timeout; 1 harness error (8998)",
-          "footnote": ""
+          "id": "run-20261003-150343"
         },
         {
-          "date": "2026-10-02",
-          "id": "run-20261002-175417",
-          "source_runs": [
-            "run-20261002-175417"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 2,
-          "error": 3,
-          "notes": "Foreman 0.3.1, gate checked against the box; 3 timeouts from hung shell commands",
-          "footnote": ""
+          "id": "run-20261002-175417"
         },
         {
-          "date": "2026-09-30",
-          "id": "run-20260930-183947",
-          "source_runs": [
-            "run-20260930-183947"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 2,
-          "error": 3,
-          "notes": "Foreman lane (the factory solver) on the same sample as the Opus 5.5 run",
-          "footnote": "This run used a different solver, the foreman factory lane, on the same 30 tickets as the Opus 5.5 run of the same day. The three errors are all tooling, not judgement: on two Rust tickets (13621, 13661) the agent's test gate ran against a stale compiled extension, so it saw its own regression tests fail and declined to commit; on 13257 the agent hung itself on a huge number in a probe and was killed at the step time limit. Every other ticket passed verification and audited clean."
+          "id": "run-20260930-183947"
         },
         {
-          "date": "2026-09-30",
-          "id": "run-20260930-144322",
-          "source_runs": [
-            "run-20260930-134012",
-            "run-20260930-144322"
-          ],
-          "tickets": 30,
-          "better": 20,
-          "par": 2,
-          "worse": 8,
-          "error": 0,
-          "notes": "Updated to Opus 5.5",
-          "footnote": "This result is split across two harness runs on the same 30-ticket sample: the first (run-20260930-134012) judged 20 tickets before a harness fault on the host stopped it, and the second (run-20260930-144322) ran the remaining 10. Every ticket passed verification and audited clean."
+          "id": "run-20260930-144322"
         },
         {
-          "date": "2026-09-29",
-          "id": "run-20260929-204949",
-          "source_runs": [
-            "run-20260929-204949"
-          ],
-          "tickets": 30,
-          "better": 12,
-          "par": 2,
-          "worse": 12,
-          "error": 4,
-          "notes": "Every verification fix in place; 3 errors from a login-expiry bug, 1 no-patch",
-          "footnote": "Three tickets (13453, 13460, 13465) errored because the sandbox's copy of the login expired mid-solve and could not be renewed; no patch was attempted on them. The bug was fixed in the harness the next day. One ticket (12978) is a deliberate no-patch: the agent found a test asserting the very behaviour the ticket reports and declined to change it. Both count as errors."
+          "id": "run-20260929-204949"
         },
         {
-          "date": "2026-09-23",
-          "id": "run-20260923-170312",
-          "source_runs": [
-            "run-20260923-170312"
-          ],
-          "tickets": 30,
-          "better": 14,
-          "par": 0,
-          "worse": 16,
-          "error": 0,
-          "notes": "First pydantic run",
-          "footnote": ""
+          "id": "run-20260923-170312"
         }
       ]
     },
@@ -213,36 +62,11 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-03",
           "id": "run-20261103-034451",
-          "source_runs": [
-            "run-20261103-034451"
-          ],
-          "tickets": 10,
-          "better": 9,
-          "par": 0,
-          "worse": 0,
-          "tie": 0,
-          "error": 1,
-          "notes": "10 issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-09-18",
-          "id": "run-20260918-215936",
-          "source_runs": [
-            "run-20260918-215936"
-          ],
-          "tickets": 18,
-          "better": 7,
-          "par": 0,
-          "worse": 9,
-          "error": 2,
-          "notes": "First pydantic-ai run",
-          "footnote": ""
+          "id": "run-20260918-215936"
         }
       ]
     },
@@ -256,154 +80,35 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-05",
           "id": "run-20261105-225610",
-          "source_runs": [
-            "run-20261105-225610"
-          ],
-          "tickets": 10,
-          "better": 7,
-          "par": 0,
-          "worse": 1,
-          "tie": 1,
-          "error": 1,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-10-24",
-          "id": "run-20261024-162305",
-          "source_runs": [
-            "run-20261024-162305"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 2,
-          "tie": 0,
-          "error": 1,
-          "notes": "sudo-solver 0.5.1 on the foreman lane, first full hugo run with the judge panel",
-          "judge": "panel",
-          "footnote": "The one error is a verdict we threw out, not a crash. Ticket 15228 (upgrading hugo to Go 1.27) was judged better, but the sandbox ran Go 1.27.3, which shipped seven weeks after the real fix. The agent copied in template security fixes that did not exist yet when the maintainer did the work. The harness now runs each ticket on the Go release that was current on the fix date. Two tickets here, 7515 and 15199, were closed by the same commit; future samples keep only one. Every ticket passed verification and audited clean.",
-          "selection": "a random sample of closed issues, drawn for the 7 Oct 2026 run and rerun since"
+          "id": "run-20261024-162305"
         },
         {
-          "date": "2026-10-13",
-          "id": "run-20261013-011256",
-          "source_runs": [
-            "run-20261013-011256"
-          ],
-          "tickets": 30,
-          "better": 28,
-          "par": 0,
-          "worse": 2,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1. Test suite changes: the tests related to each changed file run on the code before and after the patch, and a file no rule maps gets up to 10 nearby tests instead of none. No generated acceptance test",
-          "footnote": ""
+          "id": "run-20261013-011256"
         },
         {
-          "date": "2026-10-09",
-          "id": "run-20261009-153657",
-          "source_runs": [
-            "run-20261009-025748",
-            "run-20261009-153657"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 3,
-          "error": 0,
-          "notes": "Tests now run only the tests related to each change, on the code before and after the patch, plus a generated acceptance test. Ticket 15174 was rerun after a harness fix.",
-          "footnote": ""
+          "id": "run-20261009-153657"
         },
         {
-          "date": "2026-10-07",
-          "id": "run-20261007-020926",
-          "source_runs": [
-            "run-20261007-020926"
-          ],
-          "tickets": 30,
-          "better": 28,
-          "par": 0,
-          "worse": 2,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1 random new sample of tickets",
-          "footnote": ""
+          "id": "run-20261007-020926"
         },
         {
-          "date": "2026-10-05",
-          "id": "run-20261005-133023",
-          "source_runs": [
-            "run-20261004-004627",
-            "run-20261004-144857",
-            "run-20261005-133023"
-          ],
-          "tickets": 30,
-          "better": 26,
-          "par": 0,
-          "worse": 3,
-          "error": 1,
-          "notes": "sudo-solver 0.4.0; one sample split across three harness runs after two Docker engine outages",
-          "footnote": ""
+          "id": "run-20261005-133023"
         },
         {
-          "date": "2026-10-02",
-          "id": "run-20261002-200313",
-          "source_runs": [
-            "run-20261002-200313"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 4,
-          "error": 1,
-          "notes": "Foreman lane (the factory solver) on the same sample as the 2026-09-30 solver-only run",
-          "footnote": ""
+          "id": "run-20261002-200313"
         },
         {
-          "date": "2026-09-30",
-          "id": "run-20260930-140149",
-          "source_runs": [
-            "run-20260930-140149"
-          ],
-          "tickets": 30,
-          "better": 20,
-          "par": 2,
-          "worse": 6,
-          "error": 2,
-          "notes": "Opus 5.5 in the box, solver only; 1 error from a mid-run login exchange (since fixed)",
-          "footnote": ""
+          "id": "run-20260930-140149"
         },
         {
-          "date": "2026-09-22",
-          "id": "run-20260922-141813",
-          "source_runs": [
-            "run-20260922-141813"
-          ],
-          "tickets": 30,
-          "better": 13,
-          "par": 1,
-          "worse": 14,
-          "error": 2,
-          "notes": "First Hugo run to reach 30/30 with zero attrition",
-          "footnote": ""
+          "id": "run-20260922-141813"
         },
         {
-          "date": "2026-09-17",
-          "id": "run-20260917-015623",
-          "source_runs": [
-            "run-20260917-015623"
-          ],
-          "tickets": 30,
-          "better": 9,
-          "par": 3,
-          "worse": 16,
-          "error": 2,
-          "notes": "First Hugo run",
-          "footnote": ""
+          "id": "run-20260917-015623"
         }
       ]
     },
@@ -417,151 +122,35 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-06",
           "id": "run-20261106-192752",
-          "source_runs": [
-            "run-20261106-192752"
-          ],
-          "tickets": 10,
-          "better": 2,
-          "par": 0,
-          "worse": 8,
-          "tie": 0,
-          "error": 0,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-10-21",
-          "id": "run-20261021-133314",
-          "source_runs": [
-            "run-20261021-133314"
-          ],
-          "tickets": 30,
-          "better": 24,
-          "par": 0,
-          "worse": 4,
-          "tie": 2,
-          "error": 0,
-          "notes": "Added a test-writing agent to test that the fix fixes the bug; added 4 parallelized judges; cut the setup agent's prompt from 200+ lines to 94",
-          "judge": "panel",
-          "footnote": ""
+          "id": "run-20261021-133314"
         },
         {
-          "date": "2026-10-13",
-          "id": "run-20261013-093701",
-          "source_runs": [
-            "run-20261013-093701"
-          ],
-          "tickets": 30,
-          "better": 24,
-          "par": 0,
-          "worse": 6,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1. Test suite changes: the tests related to each changed file run on the code before and after the patch, and a file no rule maps gets up to 10 nearby tests instead of none. No generated acceptance test",
-          "footnote": ""
+          "id": "run-20261013-093701"
         },
         {
-          "date": "2026-10-09",
-          "id": "run-20261009-161443",
-          "source_runs": [
-            "run-20261009-124156",
-            "run-20261009-161443"
-          ],
-          "tickets": 30,
-          "better": 24,
-          "par": 0,
-          "worse": 5,
-          "error": 1,
-          "notes": "Tests now run only the tests related to each change, on the code before and after the patch, plus a generated acceptance test. Ticket 15217 was rerun after a harness fix.",
-          "footnote": ""
+          "id": "run-20261009-161443"
         },
         {
-          "date": "2026-10-07",
-          "id": "run-20261007-145226",
-          "source_runs": [
-            "run-20261007-145226"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 5,
-          "error": 0,
-          "notes": "",
-          "footnote": ""
+          "id": "run-20261007-145226"
         },
         {
-          "date": "2026-10-05",
-          "id": "run-20261005-155915",
-          "source_runs": [
-            "run-20261005-155915"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 5,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1",
-          "footnote": ""
+          "id": "run-20261005-155915"
         },
         {
-          "date": "2026-10-05",
-          "id": "run-20261005-124535",
-          "source_runs": [
-            "run-20261005-124535"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 4,
-          "error": 1,
-          "notes": "sudo-solver 0.4.1",
-          "footnote": ""
+          "id": "run-20261005-124535"
         },
         {
-          "date": "2026-10-03",
-          "id": "run-20261003-231210",
-          "source_runs": [
-            "run-20261003-231210"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 2,
-          "error": 1,
-          "notes": "Foreman lane on sudo-solver 0.4.0, same sample as the first vuejs/core run",
-          "footnote": ""
+          "id": "run-20261003-231210"
         },
         {
-          "date": "2026-10-02",
-          "id": "run-20261002-115633",
-          "source_runs": [
-            "run-20261002-115633"
-          ],
-          "tickets": 30,
-          "better": 18,
-          "par": 0,
-          "worse": 10,
-          "error": 2,
-          "notes": "used the foreman lane (software factory)",
-          "footnote": ""
+          "id": "run-20261002-115633"
         },
         {
-          "date": "2026-09-30",
-          "id": "run-20261001-022054",
-          "source_runs": [
-            "run-20261001-022054"
-          ],
-          "tickets": 30,
-          "better": 13,
-          "par": 0,
-          "worse": 15,
-          "error": 2,
-          "notes": "First vuejs/core run",
-          "footnote": "The two errors are tickets lost before the agent ran: their base commits pinned a pnpm release that refuses to install, and setting up a working environment for them timed out. Every judged ticket passed verification and audited clean."
+          "id": "run-20261001-022054"
         }
       ]
     },
@@ -575,19 +164,7 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-10-06",
-          "id": "run-20261006-181938",
-          "source_runs": [
-            "run-20261006-163442",
-            "run-20261006-181938"
-          ],
-          "tickets": 30,
-          "better": 22,
-          "par": 0,
-          "worse": 8,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1; first Java repo; 9 tickets re-run after a GitHub API rate limit",
-          "footnote": ""
+          "id": "run-20261006-181938"
         }
       ]
     },
@@ -601,19 +178,7 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-10-25",
-          "id": "run-20261025-211112",
-          "source_runs": [
-            "run-20261025-211112"
-          ],
-          "tickets": 30,
-          "better": 29,
-          "par": 0,
-          "worse": 1,
-          "error": 0,
-          "notes": "First run on GitHub Actions: 5 tickets in parallel, each change checked against its related tests; judged by the four-judge panel",
-          "footnote": "Ticket 5046 (HTTP/2) has a verdict from the judges but no test evidence: every test it selected was skipped because the build had HTTP/2 support turned off. The other 29 tickets passed verification.",
-          "judge": "panel"
+          "id": "run-20261025-211112"
         }
       ]
     },
@@ -627,38 +192,11 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-25",
           "id": "run-20261125-025211",
-          "source_runs": [
-            "run-20261125-025211"
-          ],
-          "tickets": 10,
-          "better": 6,
-          "par": 1,
-          "worse": 2,
-          "tie": 1,
-          "error": 0,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-10-24",
-          "id": "run-20261024-184640",
-          "source_runs": [
-            "run-20261024-184640"
-          ],
-          "tickets": 30,
-          "better": 22,
-          "par": 0,
-          "worse": 6,
-          "tie": 2,
-          "error": 0,
-          "notes": "Run on GitHub Actions: 5 tickets in parallel, each change checked against its related tests; judged by the four-judge panel",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261024-184640"
         }
       ]
     },
@@ -672,39 +210,11 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-07",
           "id": "run-20261107-005830",
-          "source_runs": [
-            "run-20261107-005830"
-          ],
-          "tickets": 10,
-          "better": 8,
-          "par": 0,
-          "worse": 1,
-          "tie": 0,
-          "error": 1,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-11-06",
-          "id": "run-20261106-234554",
-          "source_runs": [
-            "run-20261106-214456",
-            "run-20261106-234554"
-          ],
-          "tickets": 30,
-          "better": 25,
-          "par": 0,
-          "worse": 4,
-          "tie": 0,
-          "error": 1,
-          "notes": "First pytest run; one sample split across two harness runs after a lane setup failure",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261106-234554"
         }
       ]
     },
@@ -718,52 +228,13 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-11",
-          "id": "run-20261111-220245",
-          "source_runs": [
-            "run-20261111-220245"
-          ],
-          "tickets": 30,
-          "better": 26,
-          "par": 0,
-          "worse": 2,
-          "tie": 2,
-          "error": 0,
-          "notes": "",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261111-220245"
         },
         {
-          "date": "2026-10-19",
-          "id": "run-20261019-033420",
-          "source_runs": [
-            "run-20261019-033420"
-          ],
-          "tickets": 30,
-          "better": 24,
-          "par": 0,
-          "worse": 5,
-          "tie": 1,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1 on the foreman lane; judge panel v3: four Fable 5.1 judges, with tests drafted by a test-writing agent, which now skips fixes that change only data or config",
-          "footnote": "Ticket 40477 counts as worse because of a harness fault, not the fix: the agent ran mypy, its patch picked up a binary .mypy_cache file, and the tests could not apply it. Its code change matches the human fix in approach and files. The fault is fixed for later runs.",
-          "judge": "panel"
+          "id": "run-20261019-033420"
         },
         {
-          "date": "2026-10-18",
-          "id": "run-20261018-182052",
-          "source_runs": [
-            "run-20261018-182052"
-          ],
-          "tickets": 30,
-          "better": 26,
-          "par": 0,
-          "worse": 4,
-          "tie": 0,
-          "error": 0,
-          "notes": "sudo-solver 0.5.1 on the foreman lane; judge panel v2: four Fable 5.1 judges, with tests drafted by a test-writing agent",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261018-182052"
         }
       ]
     },
@@ -777,41 +248,11 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-23",
           "id": "run-20261123-023747",
-          "source_runs": [
-            "run-20261123-023747"
-          ],
-          "tickets": 10,
-          "better": 6,
-          "par": 0,
-          "worse": 4,
-          "tie": 0,
-          "error": 0,
-          "notes": "Issues fixed by one maintainer, shared by link",
-          "footnote": "",
-          "judge": "panel",
-          "unlisted": true,
-          "selection": "10 issues fixed by one maintainer, picked to share the results with them rather than at random"
+          "unlisted": true
         },
         {
-          "date": "2026-11-21",
-          "id": "run-20261121-184931",
-          "source_runs": [
-            "run-20261121-131714",
-            "run-20261121-142212",
-            "run-20261121-184931"
-          ],
-          "tickets": 30,
-          "better": 27,
-          "par": 0,
-          "worse": 2,
-          "tie": 1,
-          "error": 0,
-          "notes": "First opencode run; one sample split across three harness runs (two tickets re-run separately); judged by the four-judge panel",
-          "footnote": "",
-          "judge": "panel",
-          "selection": "drawn as one sample from closed issues whose merged fix links back to the issue"
+          "id": "run-20261121-184931"
         }
       ]
     },
@@ -825,20 +266,7 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-11-23",
-          "id": "run-20261123-070205",
-          "source_runs": [
-            "run-20261123-070205"
-          ],
-          "tickets": 30,
-          "better": 22,
-          "par": 0,
-          "worse": 6,
-          "tie": 1,
-          "error": 1,
-          "notes": "First n8n run; judged by the four-judge panel",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261123-070205"
         }
       ]
     },
@@ -852,22 +280,7 @@
       "status": "active",
       "runs": [
         {
-          "date": "2026-12-05",
-          "id": "run-20261205-175416",
-          "selection": "issues the team closed in the last 90 days",
-          "source_runs": [
-            "run-20261205-023147",
-            "run-20261205-175416"
-          ],
-          "tickets": 30,
-          "better": 22,
-          "par": 0,
-          "worse": 5,
-          "tie": 3,
-          "error": 0,
-          "notes": "Issues the team closed in the last 90 days; judged by the four-judge panel",
-          "footnote": "",
-          "judge": "panel"
+          "id": "run-20261205-175416"
         }
       ]
     }
