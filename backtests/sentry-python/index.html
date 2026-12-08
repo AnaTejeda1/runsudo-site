@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 real sentry-python bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed getsentry/sentry-python issues. Blind judging preferred our patch 29 times, the maintainers’ 1, neither 0. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/sentry-python/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/getsentry/sentry-python" rel="noopener" target="_blank">getsentry/sentry-python</a> · Python · 8 Dec 2026</p>
+  <h1>We replayed 30 closed sentry-python issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>29</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="29 preferred Sudo, 0 no preference, 1 preferred the maintainers"><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#4764" title="#4764 · Requests to fastapi-mcp hangs if Sentry is enabled · Preferred ours" aria-label="#4764 · Requests to fastapi-mcp hangs if Sentry is enabled · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#5028" title="#5028 · Clean up experimental (P)OTel stuff · Preferred ours" aria-label="#5028 · Clean up experimental (P)OTel stuff · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#6539" title="#6539 · Migrate aiomysql to span first · Preferred ours" aria-label="#6539 · Migrate aiomysql to span first · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#6568" title="#6568 · FastApiIntegration causes RecursionError on sync endpoints after ~987 requests with FastAPI &gt;= 0.137 · Preferred ours" aria-label="#6568 · FastApiIntegration causes RecursionError on sync endpoints after ~987 requests with FastAPI &gt;= 0.137 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#6653" title="#6653 · wsgi missing `url.path` attribute · Preferred ours" aria-label="#6653 · wsgi missing `url.path` attribute · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#6746" title="#6746 · Support redacting/removing user data based on the data collection configuration · Preferred ours" aria-label="#6746 · Support redacting/removing user data based on the data collection configuration · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#6768" title="#6768 · rq: Set `messaging.destination.name` attribute · Preferred ours" aria-label="#6768 · rq: Set `messaging.destination.name` attribute · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7084" title="#7084 · Remove transaction-based tracing from cohere · Preferred ours" aria-label="#7084 · Remove transaction-based tracing from cohere · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7096" title="#7096 · Remove transaction-based tracing from huggingface_hub · Preferred ours" aria-label="#7096 · Remove transaction-based tracing from huggingface_hub · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7100" title="#7100 · Remove transaction-based tracing from litellm · Preferred ours" aria-label="#7100 · Remove transaction-based tracing from litellm · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7101" title="#7101 · Remove transaction-based tracing from mcp · Preferred ours" aria-label="#7101 · Remove transaction-based tracing from mcp · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7111" title="#7111 · Remove transaction-based tracing from rq · Preferred ours" aria-label="#7111 · Remove transaction-based tracing from rq · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7112" title="#7112 · Remove transaction-based tracing from rust_tracing · Preferred ours" aria-label="#7112 · Remove transaction-based tracing from rust_tracing · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7119" title="#7119 · Remove transaction-based tracing from tornado · Preferred ours" aria-label="#7119 · Remove transaction-based tracing from tornado · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7198" title="#7198 · Remove transaction-based tracing from sqlalchemy · Preferred ours" aria-label="#7198 · Remove transaction-based tracing from sqlalchemy · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7222" title="#7222 · OpenAI integration raises `TypeError: 'NoneType' object is not iterable` into user code when `response.output` is `None` · Preferred ours" aria-label="#7222 · OpenAI integration raises `TypeError: 'NoneType' object is not iterable` into user code when `response.output` is `None` · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7247" title="#7247 · Update Loguru integration · Preferred ours" aria-label="#7247 · Update Loguru integration · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7478" title="#7478 · feat(boto3): Add Step Functions service extension · Preferred ours" aria-label="#7478 · feat(boto3): Add Step Functions service extension · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7591" title="#7591 · Remove send_default_pii from gcp · Preferred ours" aria-label="#7591 · Remove send_default_pii from gcp · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7599" title="#7599 · Remove send_default_pii from litestar · Preferred ours" aria-label="#7599 · Remove send_default_pii from litestar · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7603" title="#7603 · Remove send_default_pii from openai_agents · Preferred ours" aria-label="#7603 · Remove send_default_pii from openai_agents · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7605" title="#7605 · Remove send_default_pii from pymongo · Preferred ours" aria-label="#7605 · Remove send_default_pii from pymongo · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7607" title="#7607 · Remove send_default_pii from quart · Preferred ours" aria-label="#7607 · Remove send_default_pii from quart · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7613" title="#7613 · Remove send_default_pii from starlite · Preferred ours" aria-label="#7613 · Remove send_default_pii from starlite · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7752" title="#7752 · Remove send_default_pii from typesafe · Preferred ours" aria-label="#7752 · Remove send_default_pii from typesafe · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7758" title="#7758 · Remove `transaction_style` parameter from Bottle · Preferred ours" aria-label="#7758 · Remove `transaction_style` parameter from Bottle · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7763" title="#7763 · Remove `transaction_style` parameter from Django · Preferred ours" aria-label="#7763 · Remove `transaction_style` parameter from Django · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7784" title="#7784 · Raise minimum `huggingface_hub` version in the major · Preferred ours" aria-label="#7784 · Raise minimum `huggingface_hub` version in the major · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/sentry-python/run-20261208-210526/#7923" title="#7923 · Remove deprecation warning from `tests/integrations/asyncio/test_asyncio.py::test_span_origin` · Preferred ours" aria-label="#7923 · Remove deprecation warning from `tests/integrations/asyncio/test_asyncio.py::test_span_origin` · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/sentry-python/run-20261208-210526/#7650" title="#7650 · Remove send_default_pii from falcon · Preferred theirs" aria-label="#7650 · Remove send_default_pii from falcon · Preferred theirs"><span aria-hidden="true">×</span></a></div>
+    <div class="cp-nums"><span><b class="g">29</b> Sudo preferred</span><span><b class="p">0</b> no preference</span><span><b class="r">1</b> maintainers preferred</span><span class="cp-nsep"></span><span><b>0</b> new test failures</span><span><b>1</b> with no related tests</span><span><b>4 min</b> median per issue</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>30 issues</b><span>Issues the team closed in the last 90 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>30 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 1 it lost</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/sentry-python/run-20261208-210526/#7650"><span class="pill bad">Lost</span><span class="cp-lt">Remove send_default_pii from falcon</span></a></li></ul>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 29 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 29</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/sentry-python/run-20261208-210526/#4764"><span class="pill good">Won</span><span class="cp-lt">Requests to fastapi-mcp hangs if Sentry is enabled</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#5028"><span class="pill good">Won</span><span class="cp-lt">Clean up experimental (P)OTel stuff</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#6539"><span class="pill good">Won</span><span class="cp-lt">Migrate aiomysql to span first</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#6568"><span class="pill good">Won</span><span class="cp-lt">FastApiIntegration causes RecursionError on sync endpoints after ~987 requests with FastAPI &gt;= 0.137</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#6653"><span class="pill good">Won</span><span class="cp-lt">wsgi missing <code>url.path</code> attribute</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#6746"><span class="pill good">Won</span><span class="cp-lt">Support redacting/removing user data based on the data collection configuration</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#6768"><span class="pill good">Won</span><span class="cp-lt">rq: Set <code>messaging.destination.name</code> attribute</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7084"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from cohere</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7096"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from huggingface_hub</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7100"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from litellm</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7101"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from mcp</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7111"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from rq</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7112"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from rust_tracing</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7119"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from tornado</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7198"><span class="pill good">Won</span><span class="cp-lt">Remove transaction-based tracing from sqlalchemy</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7222"><span class="pill good">Won</span><span class="cp-lt">OpenAI integration raises <code>TypeError: 'NoneType' object is not iterable</code> into user code when <code>response.output</code> is <code>None</code></span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7247"><span class="pill good">Won</span><span class="cp-lt">Update Loguru integration</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7478"><span class="pill good">Won</span><span class="cp-lt">feat(boto3): Add Step Functions service extension</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7591"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from gcp</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7599"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from litestar</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7603"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from openai_agents</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7605"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from pymongo</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7607"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from quart</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7613"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from starlite</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7752"><span class="pill good">Won</span><span class="cp-lt">Remove send_default_pii from typesafe</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7758"><span class="pill good">Won</span><span class="cp-lt">Remove <code>transaction_style</code> parameter from Bottle</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7763"><span class="pill good">Won</span><span class="cp-lt">Remove <code>transaction_style</code> parameter from Django</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7784"><span class="pill good">Won</span><span class="cp-lt">Raise minimum <code>huggingface_hub</code> version in the major</span></a></li><li><a href="/backtests/sentry-python/run-20261208-210526/#7923"><span class="pill good">Won</span><span class="cp-lt">Remove deprecation warning from <code>tests/integrations/asyncio/test_asyncio.py::test_span_origin</code></span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/sentry-python/run-20261208-210526/">8 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="29 better, 0 par, 1 worse, 0 error"><span class="b-better" style="width:96.66666666666667%"></span><span class="b-worse" style="width:3.3333333333333335%"></span></div><div class="counts"><span class="better"><i></i>29 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>1 worse</span></div></td><td class="num">97%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

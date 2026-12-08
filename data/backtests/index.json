@@ -339,6 +339,20 @@
           "id": "run-20261205-072426"
         }
       ]
+    },
+    {
+      "slug": "sentry-python",
+      "name": "getsentry/sentry-python",
+      "description": "The official Python SDK for Sentry.io",
+      "languages": [
+        "Python"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261208-210526"
+        }
+      ]
     }
   ],
   "events": []
