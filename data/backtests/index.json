@@ -325,6 +325,20 @@
           "id": "run-20261202-225651"
         }
       ]
+    },
+    {
+      "slug": "celestia-app",
+      "name": "celestiaorg/celestia-app",
+      "description": "Celestia consensus node",
+      "languages": [
+        "Go"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261205-072426"
+        }
+      ]
     }
   ],
   "events": []
