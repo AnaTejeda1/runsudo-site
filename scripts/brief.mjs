@@ -1,7 +1,7 @@
 // The repo page of /backtests/<repo>/: a lean brief for a cold reader (a CTO or an investor).
 // Five parts: the headline with one square per issue (wins first) and the counts under it,
-// a flow chart of how the backtest worked, the issues it didn't win and some it did (each
-// with the judge's reason in one line), then a table of every run. Rendered by scripts/build-backtests.mjs.
+// a flow chart of how the backtest worked, the issues it lost (ties collapsed) and some it won
+// (the rest collapsed), each with the judge's reason in one line, then a table of every run. Rendered by scripts/build-backtests.mjs.
 //
 // It shows the repo's latest listed run only, then a table of every listed run (date,
 // better · par · worse, % better). Earlier runs were older versions of the agent and are
@@ -136,25 +136,27 @@ export function renderBrief({ repo, run, reasons = {}, url, runsTable = '' }) {
     const r = reasonFor(t);
     return `<li><a href="${esc(t.href)}"><span class="pill ${PILL[t.outcome][0]}">${PILL[t.outcome][1]}</span><span class="cp-lt">${md(t.title)}</span>${r ? `<span class="cp-lr"><span class="cp-why">${r.label}</span> ${esc(r.text)}</span>` : ''}</a></li>`;
   };
-  const order = { theirs: 0, even: 1, dnf: 2 };
-  const notWon = tickets.filter((t) => t.outcome !== 'ours').sort((a, b) => order[a.outcome] - order[b.outcome]);
-  const judgeLines = notWon.filter((t) => t.judge?.reasoning && reasons[String(t.number)]).length;
-  const lossIntro = !judgeLines ? '' : judgeLines === notWon.length
-    ? 'Under each issue, the blind judge’s written reasoning in one line. '
-    : 'Under each issue, one line on why: the blind judge’s written reasoning in brief, or what happened where there was no judgment. ';
-  const losses = notWon.length ? `
+  // Lost issues (and ones with no result) are listed; ties and the full win list sit behind
+  // an expansion. Headings carry totals only, so a sample size never reads as a count.
+  const more = (label, list) => `
+  <details class="cp-more"><summary>${label}</summary>
+  <ul class="cp-losslist">${list.map(item).join('')}</ul>
+  </details>`;
+  const lost = tickets.filter((t) => t.outcome === 'theirs' || t.outcome === 'dnf').sort((a, b) => (a.outcome === 'dnf') - (b.outcome === 'dnf'));
+  const ties = tickets.filter((t) => t.outcome === 'even');
+  const losses = lost.length || ties.length ? `
 <section class="cp-sec" id="losses">
-  <h2>The ${notWon.length} it didn’t win</h2>
-  <p class="cp-sub">${lossIntro}Open an issue for the full reasoning and both patches.</p>
-  <ul class="cp-losslist">${notWon.map(item).join('')}</ul>
+  <h2>${C.theirs ? `The ${C.theirs} it lost` : 'It lost none'}${C.dnf ? `, ${C.dnf} with no result` : ''}</h2>
+  ${lost.length ? `<ul class="cp-losslist">${lost.map(item).join('')}</ul>` : ''}${ties.length ? more(`${ties.length} ${ties.length === 1 ? 'tie' : 'ties'}`, ties) : ''}
 </section>` : '';
 
-  const shownWins = tickets.filter((t) => t.outcome === 'ours' && reasons[String(t.number)]).slice(0, MAX_WINS);
-  const wins = shownWins.length ? `
+  const allWins = tickets.filter((t) => t.outcome === 'ours');
+  const shownWins = allWins.filter((t) => reasons[String(t.number)]).slice(0, MAX_WINS);
+  const restWins = allWins.filter((t) => !shownWins.includes(t));
+  const wins = allWins.length ? `
 <section class="cp-sec" id="wins">
-  <h2>${shownWins.length === C.ours ? `The ${C.ours} it won, and why` : `${shownWins.length} of the ${C.ours} it won, and why`}</h2>
-  <p class="cp-sub">${shownWins.length < C.ours ? 'Picked to show the range of reasons; every win is a green square above. ' : ''}Each line is the blind judge’s reasoning in brief.</p>
-  <ul class="cp-losslist">${shownWins.map(item).join('')}</ul>
+  <h2>The ${C.ours} it won</h2>
+  ${shownWins.length ? `<ul class="cp-losslist">${shownWins.map(item).join('')}</ul>` : ''}${restWins.length ? more(`Show all ${C.ours}`, restWins) : ''}
 </section>` : '';
 
   // ---- every run on this repo, newest first (table rendered by build-backtests.mjs)
@@ -216,6 +218,12 @@ a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
 .cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
 .cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
 .pill.warn{background:var(--warn-bg);color:var(--warn)}
 .cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
 @media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}

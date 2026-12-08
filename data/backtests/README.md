@@ -13,7 +13,8 @@ generated pages.
 - `<repo>/<run-id>/reasons.json` (optional): `{ "<ticket number>": "one line" }`. A plain-language
   summary of why the judge preferred one patch, written by hand from that ticket's
   `judge.reasoning` and claiming nothing the reasoning doesn't. The repo page shows it under
-  every issue the run didn't win, and shows the wins that have one (up to six) as examples.
+  every issue the run lost (ties sit behind an expansion), and shows the wins that have one (up to six)
+  as examples, with every other win behind a "Show all" expansion.
   A ticket without a line gets none; the verbatim reasoning is always in the ticket's side panel on the run page.
 
 - `<repo>/<run-id>/votes.json` (optional, panel runs): every judge seat's vote (`ours`, `theirs`
@@ -36,8 +37,8 @@ and closes, so the address bar can always be copied.
 ## The repo page
 
 `/backtests/<repo>/` is a short brief on the repo's latest listed run (`scripts/brief.mjs`):
-headline and one square per issue, three numbers, how the test works, the issues it didn't win
-and some it did with their one-line reasons, then a table of every listed run (date,
+headline and one square per issue, three numbers, how the test works, the issues it lost
+(ties collapsed) and some it won with their one-line reasons (the rest collapsed), then a table of every listed run (date,
 better · par · worse, % better), each linking to its run page. Unlisted runs are not shown. A run's optional `"selection"` in `index.json` says how its issues
 were picked: on a listed run it completes "These 30: …" (e.g. "a random sample of closed
 issues"); on an unlisted run it is a whole phrase (e.g. "10 issues fixed by one maintainer,
