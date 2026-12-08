@@ -297,6 +297,20 @@
           "id": "run-20261205-204258"
         }
       ]
+    },
+    {
+      "slug": "py-shiny",
+      "name": "posit-dev/py-shiny",
+      "description": "Shiny for Python",
+      "languages": [
+        "Python"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261205-010252"
+        }
+      ]
     }
   ],
   "events": []
