@@ -283,6 +283,20 @@
           "id": "run-20261205-175416"
         }
       ]
+    },
+    {
+      "slug": "immich",
+      "name": "immich-app/immich",
+      "description": "High performance self-hosted photo and video management solution.",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261205-204258"
+        }
+      ]
     }
   ],
   "events": []

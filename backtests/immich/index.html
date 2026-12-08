@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 real immich bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed immich-app/immich issues. Blind judging preferred our patch 25 times, the maintainers’ 4, neither 1. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/immich/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/immich-app/immich" rel="noopener" target="_blank">immich-app/immich</a> · TypeScript · 5 Dec 2026</p>
+  <h1>We replayed 30 closed immich issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>25</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="25 preferred Sudo, 1 no preference, 4 preferred the maintainers"><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#13029" title="#13029 · Certain DNG files cannot be processed · Preferred ours" aria-label="#13029 · Certain DNG files cannot be processed · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#24545" title="#24545 · sync is not re-attempted if connectivity is lost then restored · Preferred ours" aria-label="#24545 · sync is not re-attempted if connectivity is lost then restored · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#28060" title="#28060 · [Android]: users auth http on https server = sync errors · Preferred ours" aria-label="#28060 · [Android]: users auth http on https server = sync errors · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#28535" title="#28535 · Immich Android crash if 302 redirect does not contains http or https during server URL switch · Preferred ours" aria-label="#28535 · Immich Android crash if 302 redirect does not contains http or https during server URL switch · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#30507" title="#30507 · Web: Text near the top of a photo is not clickable due to overlapping UI · Preferred ours" aria-label="#30507 · Web: Text near the top of a photo is not clickable due to overlapping UI · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#30857" title="#30857 · [iOS] Auto URL switching: a stale token from a deleted session can overwrite the live one across all configured endpoints · Preferred ours" aria-label="#30857 · [iOS] Auto URL switching: a stale token from a deleted session can overwrite the live one across all configured endpoints · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#30879" title="#30879 · Preview and thumbnail are not gamma-aware · Preferred ours" aria-label="#30879 · Preview and thumbnail are not gamma-aware · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#30949" title="#30949 · Archived photo remains in timeline and reappears when navigating back in Photo Viewer · Preferred ours" aria-label="#30949 · Archived photo remains in timeline and reappears when navigating back in Photo Viewer · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#30991" title="#30991 · Opening an asset via deeplink does not show &quot;edit&quot; button · Preferred ours" aria-label="#30991 · Opening an asset via deeplink does not show &quot;edit&quot; button · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31021" title="#31021 · Manual face tagging fails on HLS videos with real-time transcoding · Preferred ours" aria-label="#31021 · Manual face tagging fails on HLS videos with real-time transcoding · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31369" title="#31369 · Change “View asset owners” to “Hide asset owners” when enabled · Preferred ours" aria-label="#31369 · Change “View asset owners” to “Hide asset owners” when enabled · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31475" title="#31475 · iPhone Live Photo HEVC MOV files fail thumbnail generation despite valid HEIC/MOV pairing · Preferred ours" aria-label="#31475 · iPhone Live Photo HEVC MOV files fail thumbnail generation despite valid HEIC/MOV pairing · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31596" title="#31596 · .HIF assets never serve the original — renaming to .heic fixes it · Preferred ours" aria-label="#31596 · .HIF assets never serve the original — renaming to .heic fixes it · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31789" title="#31789 · &quot;Shared links&quot; loads much slower than any other page. · Preferred ours" aria-label="#31789 · &quot;Shared links&quot; loads much slower than any other page. · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#31829" title="#31829 · Samsung DNG 1.7 (JPEG XL) RAW previews render dark/green — PreviewJXL read as the finished preview · Preferred ours" aria-label="#31829 · Samsung DNG 1.7 (JPEG XL) RAW previews render dark/green — PreviewJXL read as the finished preview · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#32024" title="#32024 · [v3.3.0-rc.1] People with no shared assets are shown to other users in 'People cluster group' · Preferred ours" aria-label="#32024 · [v3.3.0-rc.1] People with no shared assets are shown to other users in 'People cluster group' · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#32037" title="#32037 · [web] &quot;View album&quot; button in success toast does not navigate to destination album · Preferred ours" aria-label="#32037 · [web] &quot;View album&quot; button in success toast does not navigate to destination album · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#32337" title="#32337 · OCR caching bug in mobile app · Preferred ours" aria-label="#32337 · OCR caching bug in mobile app · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#32476" title="#32476 · Ui inconsistency in mobile app Library Tab · Preferred ours" aria-label="#32476 · Ui inconsistency in mobile app Library Tab · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#32789" title="#32789 · Web: preloaded server configuration is garbage-collected after five minutes · Preferred ours" aria-label="#32789 · Web: preloaded server configuration is garbage-collected after five minutes · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#33096" title="#33096 · [web] info button disappears when filename is long · Preferred ours" aria-label="#33096 · [web] info button disappears when filename is long · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#33170" title="#33170 · Filenames in all caps show whitespace in web · Preferred ours" aria-label="#33170 · Filenames in all caps show whitespace in web · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#33354" title="#33354 · Prometheus metrics no longer available over IPv6 · Preferred ours" aria-label="#33354 · Prometheus metrics no longer available over IPv6 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#33466" title="#33466 · [v3.4.2] Prometheus metrics endpoints return 400 Bad Request when IMMICH_HOST is unset (default `::`) · Preferred ours" aria-label="#33466 · [v3.4.2] Prometheus metrics endpoints return 400 Bad Request when IMMICH_HOST is unset (default `::`) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/immich/run-20261205-204258/#33844" title="#33844 · Database backups fail with PostgreSQL 19: &quot;Unsupported PostgreSQL version&quot; · Preferred ours" aria-label="#33844 · Database backups fail with PostgreSQL 19: &quot;Unsupported PostgreSQL version&quot; · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-even" href="/backtests/immich/run-20261205-204258/#27791" title="#27791 · Default helmet config breaks storage template settings · No preference" aria-label="#27791 · Default helmet config breaks storage template settings · No preference"><span aria-hidden="true">=</span></a><a class="sq sq-theirs" href="/backtests/immich/run-20261205-204258/#29600" title="#29600 · &quot;Error loading image&quot; displayed for a file and metadata extraction fails · Preferred theirs" aria-label="#29600 · &quot;Error loading image&quot; displayed for a file and metadata extraction fails · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/immich/run-20261205-204258/#29727" title="#29727 · Low resolution photos in memories and when first viewing an image on Android · Preferred theirs" aria-label="#29727 · Low resolution photos in memories and when first viewing an image on Android · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/immich/run-20261205-204258/#31574" title="#31574 · Local album does not update after delete · Preferred theirs" aria-label="#31574 · Local album does not update after delete · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/immich/run-20261205-204258/#32035" title="#32035 · [v3.3.0-rc.2] Failing to preload/prepare visual clip model (openvino) · Preferred theirs" aria-label="#32035 · [v3.3.0-rc.2] Failing to preload/prepare visual clip model (openvino) · Preferred theirs"><span aria-hidden="true">×</span></a></div>
+    <div class="cp-nums"><span><b class="g">25</b> Sudo preferred</span><span><b class="p">1</b> no preference</span><span><b class="r">4</b> maintainers preferred</span><span class="cp-nsep"></span><span><b>0</b> new test failures</span><span><b>8</b> with no related tests</span><span><b>9 min</b> median per issue</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>30 issues</b><span>Issues the team closed in the last 90 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>30 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 4 it lost</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/immich/run-20261205-204258/#29600"><span class="pill bad">Lost</span><span class="cp-lt">&quot;Error loading image&quot; displayed for a file and metadata extraction fails</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#29727"><span class="pill bad">Lost</span><span class="cp-lt">Low resolution photos in memories and when first viewing an image on Android</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31574"><span class="pill bad">Lost</span><span class="cp-lt">Local album does not update after delete</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32035"><span class="pill bad">Lost</span><span class="cp-lt">[v3.3.0-rc.2] Failing to preload/prepare visual clip model (openvino)</span></a></li></ul>
+  <details class="cp-more"><summary>1 tie</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/immich/run-20261205-204258/#27791"><span class="pill par">Even</span><span class="cp-lt">Default helmet config breaks storage template settings</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 25 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 25</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/immich/run-20261205-204258/#13029"><span class="pill good">Won</span><span class="cp-lt">Certain DNG files cannot be processed</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#24545"><span class="pill good">Won</span><span class="cp-lt">sync is not re-attempted if connectivity is lost then restored</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#28060"><span class="pill good">Won</span><span class="cp-lt">[Android]: users auth http on https server = sync errors</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#28535"><span class="pill good">Won</span><span class="cp-lt">Immich Android crash if 302 redirect does not contains http or https during server URL switch</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#30507"><span class="pill good">Won</span><span class="cp-lt">Web: Text near the top of a photo is not clickable due to overlapping UI</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#30857"><span class="pill good">Won</span><span class="cp-lt">[iOS] Auto URL switching: a stale token from a deleted session can overwrite the live one across all configured endpoints</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#30879"><span class="pill good">Won</span><span class="cp-lt">Preview and thumbnail are not gamma-aware</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#30949"><span class="pill good">Won</span><span class="cp-lt">Archived photo remains in timeline and reappears when navigating back in Photo Viewer</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#30991"><span class="pill good">Won</span><span class="cp-lt">Opening an asset via deeplink does not show &quot;edit&quot; button</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31021"><span class="pill good">Won</span><span class="cp-lt">Manual face tagging fails on HLS videos with real-time transcoding</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31369"><span class="pill good">Won</span><span class="cp-lt">Change “View asset owners” to “Hide asset owners” when enabled</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31475"><span class="pill good">Won</span><span class="cp-lt">iPhone Live Photo HEVC MOV files fail thumbnail generation despite valid HEIC/MOV pairing</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31596"><span class="pill good">Won</span><span class="cp-lt">.HIF assets never serve the original — renaming to .heic fixes it</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31789"><span class="pill good">Won</span><span class="cp-lt">&quot;Shared links&quot; loads much slower than any other page.</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#31829"><span class="pill good">Won</span><span class="cp-lt">Samsung DNG 1.7 (JPEG XL) RAW previews render dark/green — PreviewJXL read as the finished preview</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32024"><span class="pill good">Won</span><span class="cp-lt">[v3.3.0-rc.1] People with no shared assets are shown to other users in 'People cluster group'</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32037"><span class="pill good">Won</span><span class="cp-lt">[web] &quot;View album&quot; button in success toast does not navigate to destination album</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32337"><span class="pill good">Won</span><span class="cp-lt">OCR caching bug in mobile app</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32476"><span class="pill good">Won</span><span class="cp-lt">Ui inconsistency in mobile app Library Tab</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#32789"><span class="pill good">Won</span><span class="cp-lt">Web: preloaded server configuration is garbage-collected after five minutes</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#33096"><span class="pill good">Won</span><span class="cp-lt">[web] info button disappears when filename is long</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#33170"><span class="pill good">Won</span><span class="cp-lt">Filenames in all caps show whitespace in web</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#33354"><span class="pill good">Won</span><span class="cp-lt">Prometheus metrics no longer available over IPv6</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#33466"><span class="pill good">Won</span><span class="cp-lt">[v3.4.2] Prometheus metrics endpoints return 400 Bad Request when IMMICH_HOST is unset (default <code>::</code>)</span></a></li><li><a href="/backtests/immich/run-20261205-204258/#33844"><span class="pill good">Won</span><span class="cp-lt">Database backups fail with PostgreSQL 19: &quot;Unsupported PostgreSQL version&quot;</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/immich/run-20261205-204258/">5 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="25 better, 0 par, 1 tie, 4 worse, 0 error"><span class="b-better" style="width:83.33333333333334%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:13.333333333333334%"></span></div><div class="counts"><span class="better"><i></i>25 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>4 worse</span></div></td><td class="num">83%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
