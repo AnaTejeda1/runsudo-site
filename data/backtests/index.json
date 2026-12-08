@@ -311,6 +311,20 @@
           "id": "run-20261205-010252"
         }
       ]
+    },
+    {
+      "slug": "orca",
+      "name": "stablyai/orca",
+      "description": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261202-225651"
+        }
+      ]
     }
   ],
   "events": []
