@@ -353,6 +353,20 @@
           "id": "run-20261208-210526"
         }
       ]
+    },
+    {
+      "slug": "client-sdk-js",
+      "name": "livekit/client-sdk-js",
+      "description": "LiveKit browser client SDK (javascript)",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261208-223259"
+        }
+      ]
     }
   ],
   "events": []
