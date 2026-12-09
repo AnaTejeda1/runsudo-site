@@ -381,6 +381,20 @@
           "id": "run-20261209-045218"
         }
       ]
+    },
+    {
+      "slug": "renovate",
+      "name": "renovatebot/renovate",
+      "description": "Home of the Mend Renovate CLI: Cross-platform Dependency Automation by Mend.io",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261209-055135"
+        }
+      ]
     }
   ],
   "events": []
