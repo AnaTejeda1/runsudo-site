@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 real kargo bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed akuity/kargo issues. Blind judging preferred our patch 26 times, the maintainers’ 3, neither 1. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/kargo/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/akuity/kargo" rel="noopener" target="_blank">akuity/kargo</a> · Go · 9 Dec 2026</p>
+  <h1>We replayed 30 closed kargo issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>26</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="26 preferred Sudo, 1 no preference, 3 preferred the maintainers"><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#6349" title="#6349 · [UI] Freight timeline: option to highlight artifact versions changed from previous freight · Preferred ours" aria-label="#6349 · [UI] Freight timeline: option to highlight artifact versions changed from previous freight · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#6482" title="#6482 · UI: Show image name alongside tag in freight timeline card (vertical mode) · Preferred ours" aria-label="#6482 · UI: Show image name alongside tag in freight timeline card (vertical mode) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#6488" title="#6488 · chore: remove deprecated Allow/Ignore Tags fields for 2.0 · Preferred ours" aria-label="#6488 · chore: remove deprecated Allow/Ignore Tags fields for 2.0 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#6866" title="#6866 · Dex TLS certificate rotation is not detected by kargo-api, breaking OIDC login until manual restart · Preferred ours" aria-label="#6866 · Dex TLS certificate rotation is not detected by kargo-api, breaking OIDC login until manual restart · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#6883" title="#6883 · Surface subscription names on the freight timeline · Preferred ours" aria-label="#6883 · Surface subscription names on the freight timeline · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7137" title="#7137 · UI defaults multi-origin Stage card to wrong freight · Preferred ours" aria-label="#7137 · UI defaults multi-origin Stage card to wrong freight · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7189" title="#7189 · UI: after a silent OIDC login the page stays on /login?code=… showing “SSO Login”; a reload replays the code · Preferred ours" aria-label="#7189 · UI: after a silent OIDC login the page stays on /login?code=… showing “SSO Login”; a reload replays the code · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7191" title="#7191 · Chart version in pod labels restarts all Kargo pods on every chart upgrade · Preferred ours" aria-label="#7191 · Chart version in pod labels restarts all Kargo pods on every chart upgrade · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7222" title="#7222 · Expose garbage collector CronJob execution controls · Preferred ours" aria-label="#7222 · Expose garbage collector CronJob execution controls · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7366" title="#7366 · make hack-tilt-up (and other targets) fail on WSL because PATH is expanded unquoted · Preferred ours" aria-label="#7366 · make hack-tilt-up (and other targets) fail on WSL because PATH is expanded unquoted · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7532" title="#7532 · tar step: add an option for reproducible archives · Preferred ours" aria-label="#7532 · tar step: add an option for reproducible archives · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7590" title="#7590 · Apply HardenTransport to oci-download/oci-push steps for consistency with http-download/http-request · Preferred ours" aria-label="#7590 · Apply HardenTransport to oci-download/oci-push steps for consistency with http-download/http-request · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7622" title="#7622 · API server permanently fails OIDC token verification if the IdP returns an error during startup discovery · Preferred ours" aria-label="#7622 · API server permanently fails OIDC token verification if the IdP returns an error during startup discovery · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7642" title="#7642 · Use a PBKDF2 admin password hash in the quickstart scripts · Preferred ours" aria-label="#7642 · Use a PBKDF2 admin password hash in the quickstart scripts · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7665" title="#7665 · Promotion webhook refuses valid auto-promotions when its cache lags (&quot;Freight is not available to this Stage&quot;) · Preferred ours" aria-label="#7665 · Promotion webhook refuses valid auto-promotions when its cache lags (&quot;Freight is not available to this Stage&quot;) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7740" title="#7740 · Project controller reconciles on its own status writes, recomputing stats each time · Preferred ours" aria-label="#7740 · Project controller reconciles on its own status writes, recomputing stats each time · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7742" title="#7742 · coalesce regular Stage status patches per reconcile pass · Preferred ours" aria-label="#7742 · coalesce regular Stage status patches per reconcile pass · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7783" title="#7783 · `ConfigureQPSBurst` never disables client QPS limits when PriorityAndFairness is enabled · Preferred ours" aria-label="#7783 · `ConfigureQPSBurst` never disables client QPS limits when PriorityAndFairness is enabled · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7812" title="#7812 · Leftover `kargo.akuity.io/reverify` annotation lets one Promotion create two verification AnalysisRuns (duplicate AnalysisRun) · Preferred ours" aria-label="#7812 · Leftover `kargo.akuity.io/reverify` annotation lets one Promotion create two verification AnalysisRuns (duplicate AnalysisRun) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7844" title="#7844 · feat: enable client-go REST client metrics · Preferred ours" aria-label="#7844 · feat: enable client-go REST client metrics · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7856" title="#7856 · PatchStatus marshals and diffs statuses that didn't change · Preferred ours" aria-label="#7856 · PatchStatus marshals and diffs statuses that didn't change · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7903" title="#7903 · Racing Freight status writes from Stage reconcilers burn datastore sequence ids · Preferred ours" aria-label="#7903 · Racing Freight status writes from Stage reconcilers burn datastore sequence ids · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7936" title="#7936 · Stage and Promotion status copy artifact metadata into every FreightReference · Preferred ours" aria-label="#7936 · Stage and Promotion status copy artifact metadata into every FreightReference · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#7969" title="#7969 · Git `includePaths`/`excludePaths` don't match paths with non-ASCII characters · Preferred ours" aria-label="#7969 · Git `includePaths`/`excludePaths` don't match paths with non-ASCII characters · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#8051" title="#8051 · Count failed Warehouse artifact discoveries · Preferred ours" aria-label="#8051 · Count failed Warehouse artifact discoveries · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/kargo/run-20261209-045218/#8113" title="#8113 · Chart: add automountServiceAccountToken settings, off for dex, postgres and migrations · Preferred ours" aria-label="#8113 · Chart: add automountServiceAccountToken settings, off for dex, postgres and migrations · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-even" href="/backtests/kargo/run-20261209-045218/#7348" title="#7348 · Minor Grammar Issue · No preference" aria-label="#7348 · Minor Grammar Issue · No preference"><span aria-hidden="true">=</span></a><a class="sq sq-theirs" href="/backtests/kargo/run-20261209-045218/#7675" title="#7675 · Stage shows as failed when PromotionRequest is in progress · Preferred theirs" aria-label="#7675 · Stage shows as failed when PromotionRequest is in progress · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/kargo/run-20261209-045218/#7769" title="#7769 · tar: add fileMode and dirMode options · Preferred theirs" aria-label="#7769 · tar: add fileMode and dirMode options · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/kargo/run-20261209-045218/#7995" title="#7995 · Warehouse admission does not validate `expressionFilter` · Preferred theirs" aria-label="#7995 · Warehouse admission does not validate `expressionFilter` · Preferred theirs"><span aria-hidden="true">×</span></a></div>
+    <div class="cp-nums"><span><b class="g">26</b> Sudo preferred</span><span><b class="p">1</b> no preference</span><span><b class="r">3</b> maintainers preferred</span><span class="cp-nsep"></span><span><b>0</b> new test failures</span><span><b>20</b> with no related tests</span><span><b>8 min</b> median per issue</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>30 issues</b><span>Issues the team closed in the last 90 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>30 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 3 it lost</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/kargo/run-20261209-045218/#7675"><span class="pill bad">Lost</span><span class="cp-lt">Stage shows as failed when PromotionRequest is in progress</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7769"><span class="pill bad">Lost</span><span class="cp-lt">tar: add fileMode and dirMode options</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7995"><span class="pill bad">Lost</span><span class="cp-lt">Warehouse admission does not validate <code>expressionFilter</code></span></a></li></ul>
+  <details class="cp-more"><summary>1 tie</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/kargo/run-20261209-045218/#7348"><span class="pill par">Even</span><span class="cp-lt">Minor Grammar Issue</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 26 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 26</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/kargo/run-20261209-045218/#6349"><span class="pill good">Won</span><span class="cp-lt">[UI] Freight timeline: option to highlight artifact versions changed from previous freight</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#6482"><span class="pill good">Won</span><span class="cp-lt">UI: Show image name alongside tag in freight timeline card (vertical mode)</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#6488"><span class="pill good">Won</span><span class="cp-lt">chore: remove deprecated Allow/Ignore Tags fields for 2.0</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#6866"><span class="pill good">Won</span><span class="cp-lt">Dex TLS certificate rotation is not detected by kargo-api, breaking OIDC login until manual restart</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#6883"><span class="pill good">Won</span><span class="cp-lt">Surface subscription names on the freight timeline</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7137"><span class="pill good">Won</span><span class="cp-lt">UI defaults multi-origin Stage card to wrong freight</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7189"><span class="pill good">Won</span><span class="cp-lt">UI: after a silent OIDC login the page stays on /login?code=… showing “SSO Login”; a reload replays the code</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7191"><span class="pill good">Won</span><span class="cp-lt">Chart version in pod labels restarts all Kargo pods on every chart upgrade</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7222"><span class="pill good">Won</span><span class="cp-lt">Expose garbage collector CronJob execution controls</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7366"><span class="pill good">Won</span><span class="cp-lt">make hack-tilt-up (and other targets) fail on WSL because PATH is expanded unquoted</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7532"><span class="pill good">Won</span><span class="cp-lt">tar step: add an option for reproducible archives</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7590"><span class="pill good">Won</span><span class="cp-lt">Apply HardenTransport to oci-download/oci-push steps for consistency with http-download/http-request</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7622"><span class="pill good">Won</span><span class="cp-lt">API server permanently fails OIDC token verification if the IdP returns an error during startup discovery</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7642"><span class="pill good">Won</span><span class="cp-lt">Use a PBKDF2 admin password hash in the quickstart scripts</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7665"><span class="pill good">Won</span><span class="cp-lt">Promotion webhook refuses valid auto-promotions when its cache lags (&quot;Freight is not available to this Stage&quot;)</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7740"><span class="pill good">Won</span><span class="cp-lt">Project controller reconciles on its own status writes, recomputing stats each time</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7742"><span class="pill good">Won</span><span class="cp-lt">coalesce regular Stage status patches per reconcile pass</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7783"><span class="pill good">Won</span><span class="cp-lt"><code>ConfigureQPSBurst</code> never disables client QPS limits when PriorityAndFairness is enabled</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7812"><span class="pill good">Won</span><span class="cp-lt">Leftover <code>kargo.akuity.io/reverify</code> annotation lets one Promotion create two verification AnalysisRuns (duplicate AnalysisRun)</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7844"><span class="pill good">Won</span><span class="cp-lt">feat: enable client-go REST client metrics</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7856"><span class="pill good">Won</span><span class="cp-lt">PatchStatus marshals and diffs statuses that didn't change</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7903"><span class="pill good">Won</span><span class="cp-lt">Racing Freight status writes from Stage reconcilers burn datastore sequence ids</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7936"><span class="pill good">Won</span><span class="cp-lt">Stage and Promotion status copy artifact metadata into every FreightReference</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#7969"><span class="pill good">Won</span><span class="cp-lt">Git <code>includePaths</code>/<code>excludePaths</code> don't match paths with non-ASCII characters</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#8051"><span class="pill good">Won</span><span class="cp-lt">Count failed Warehouse artifact discoveries</span></a></li><li><a href="/backtests/kargo/run-20261209-045218/#8113"><span class="pill good">Won</span><span class="cp-lt">Chart: add automountServiceAccountToken settings, off for dex, postgres and migrations</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/kargo/run-20261209-045218/">9 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="26 better, 0 par, 1 tie, 3 worse, 0 error"><span class="b-better" style="width:86.66666666666667%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:10%"></span></div><div class="counts"><span class="better"><i></i>26 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>3 worse</span></div></td><td class="num">87%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

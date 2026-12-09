@@ -367,6 +367,20 @@
           "id": "run-20261208-223259"
         }
       ]
+    },
+    {
+      "slug": "kargo",
+      "name": "akuity/kargo",
+      "description": "Application lifecycle orchestration",
+      "languages": [
+        "Go"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261209-045218"
+        }
+      ]
     }
   ],
   "events": []
