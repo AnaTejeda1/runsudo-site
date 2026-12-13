@@ -395,6 +395,20 @@
           "id": "run-20261209-055135"
         }
       ]
+    },
+    {
+      "slug": "phoenix",
+      "name": "Arize-ai/phoenix",
+      "description": "AI Observability & Evaluation",
+      "languages": [
+        "Python"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261209-111401"
+        }
+      ]
     }
   ],
   "events": []
