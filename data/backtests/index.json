@@ -409,6 +409,20 @@
           "id": "run-20261209-111401"
         }
       ]
+    },
+    {
+      "slug": "cli",
+      "name": "supabase/cli",
+      "description": "Supabase CLI. Manage postgres migrations, run Supabase locally, deploy edge functions. Postgres backups. Generating types from your database schema.",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261216-064118"
+        }
+      ]
     }
   ],
   "events": []
