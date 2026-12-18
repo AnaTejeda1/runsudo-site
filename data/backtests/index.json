@@ -443,6 +443,20 @@
           "id": "run-20261218-085545"
         }
       ]
+    },
+    {
+      "slug": "excalidraw",
+      "name": "excalidraw/excalidraw",
+      "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+      "languages": [
+        "TypeScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261218-093544"
+        }
+      ]
     }
   ],
   "events": []
