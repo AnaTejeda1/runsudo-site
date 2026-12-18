@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 real next.js bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 10 already-fixed vercel/next.js issues. Blind judging preferred our patch 7 times, the maintainers’ 3, neither 0. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/next.js/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/vercel/next.js" rel="noopener" target="_blank">vercel/next.js</a> · JavaScript · 18 Dec 2026</p>
+  <h1>We replayed 10 closed next.js issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>7</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="7 preferred Sudo, 0 no preference, 3 preferred the maintainers"><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#62046" title="#62046 · Custom error.tsx page is not rendered for dynamic routes using generateStaticParams / ISR in app router. Pages router 500.tsx is rendered instead · Preferred ours" aria-label="#62046 · Custom error.tsx page is not rendered for dynamic routes using generateStaticParams / ISR in app router. Pages router 500.tsx is rendered instead · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#81964" title="#81964 · Importing static image from npm package fails under Turbopack · Preferred ours" aria-label="#81964 · Importing static image from npm package fails under Turbopack · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#92154" title="#92154 · `generateBuildId` in `next.config.ts` not respected in v16.2.0+ · Preferred ours" aria-label="#92154 · `generateBuildId` in `next.config.ts` not respected in v16.2.0+ · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#92296" title="#92296 · `GET /index` with `[slug]` dynamic route poisons ISR cache for `/`, causing permanent 404 · Preferred ours" aria-label="#92296 · `GET /index` with `[slug]` dynamic route poisons ISR cache for `/`, causing permanent 404 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#97399" title="#97399 · Turbopack: next build deadlocks at 0% CPU — content-hashed chunk paths + mutually-referencing async chunks form an await cycle · Preferred ours" aria-label="#97399 · Turbopack: next build deadlocks at 0% CPU — content-hashed chunk paths + mutually-referencing async chunks form an await cycle · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#99157" title="#99157 · `turbopackAdditionalRoots` can't handle CSS · Preferred ours" aria-label="#99157 · `turbopackAdditionalRoots` can't handle CSS · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/next.js/run-20261218-085545/#101989" title="#101989 · `next upgrade --agent` started from `next dev` leaks NODE_ENV=development into the agent, so its `next build` fails · Preferred ours" aria-label="#101989 · `next upgrade --agent` started from `next dev` leaks NODE_ENV=development into the agent, so its `next build` fails · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-theirs" href="/backtests/next.js/run-20261218-085545/#74134" title="#74134 · adjustFontFallback is not working with Google Fonts in Next.js 15 · Preferred theirs" aria-label="#74134 · adjustFontFallback is not working with Google Fonts in Next.js 15 · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/next.js/run-20261218-085545/#91265" title="#91265 · [Bug] Interception routes break on every HMR save in Next.js 16 — &quot;Invalid interception route&quot; error · Preferred theirs" aria-label="#91265 · [Bug] Interception routes break on every HMR save in Next.js 16 — &quot;Invalid interception route&quot; error · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/next.js/run-20261218-085545/#100666" title="#100666 · HTML response never finishes when a failing `'use cache'` function is also read by `generateMetadata` (Partial Prefetching) · Preferred theirs" aria-label="#100666 · HTML response never finishes when a failing `'use cache'` function is also read by `generateMetadata` (Partial Prefetching) · Preferred theirs"><span aria-hidden="true">×</span></a></div>
+    <div class="cp-nums"><span><b class="g">7</b> Sudo preferred</span><span><b class="p">0</b> no preference</span><span><b class="r">3</b> maintainers preferred</span><span class="cp-nsep"></span><span><b>0</b> new test failures</span><span><b>10 min</b> median per issue</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>10 issues</b><span>Issues the team closed in the last 90 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>10 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 3 it lost</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/next.js/run-20261218-085545/#74134"><span class="pill bad">Lost</span><span class="cp-lt">adjustFontFallback is not working with Google Fonts in Next.js 15</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#91265"><span class="pill bad">Lost</span><span class="cp-lt">[Bug] Interception routes break on every HMR save in Next.js 16 — &quot;Invalid interception route&quot; error</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#100666"><span class="pill bad">Lost</span><span class="cp-lt">HTML response never finishes when a failing <code>'use cache'</code> function is also read by <code>generateMetadata</code> (Partial Prefetching)</span></a></li></ul>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 7 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 7</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/next.js/run-20261218-085545/#62046"><span class="pill good">Won</span><span class="cp-lt">Custom error.tsx page is not rendered for dynamic routes using generateStaticParams / ISR in app router. Pages router 500.tsx is rendered instead</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#81964"><span class="pill good">Won</span><span class="cp-lt">Importing static image from npm package fails under Turbopack</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#92154"><span class="pill good">Won</span><span class="cp-lt"><code>generateBuildId</code> in <code>next.config.ts</code> not respected in v16.2.0+</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#92296"><span class="pill good">Won</span><span class="cp-lt"><code>GET /index</code> with <code>[slug]</code> dynamic route poisons ISR cache for <code>/</code>, causing permanent 404</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#97399"><span class="pill good">Won</span><span class="cp-lt">Turbopack: next build deadlocks at 0% CPU — content-hashed chunk paths + mutually-referencing async chunks form an await cycle</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#99157"><span class="pill good">Won</span><span class="cp-lt"><code>turbopackAdditionalRoots</code> can't handle CSS</span></a></li><li><a href="/backtests/next.js/run-20261218-085545/#101989"><span class="pill good">Won</span><span class="cp-lt"><code>next upgrade --agent</code> started from <code>next dev</code> leaks NODE_ENV=development into the agent, so its <code>next build</code> fails</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/next.js/run-20261218-085545/">18 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="7 better, 0 par, 3 worse, 0 error"><span class="b-better" style="width:70%"></span><span class="b-worse" style="width:30%"></span></div><div class="counts"><span class="better"><i></i>7 better</span><span class="par"><i></i>0 par</span><span class="worse"><i></i>3 worse</span></div></td><td class="num">70%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

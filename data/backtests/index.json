@@ -429,6 +429,20 @@
           "id": "run-20261216-064118"
         }
       ]
+    },
+    {
+      "slug": "next.js",
+      "name": "vercel/next.js",
+      "description": "The React Framework",
+      "languages": [
+        "JavaScript"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261218-085545"
+        }
+      ]
     }
   ],
   "events": []
