@@ -583,7 +583,7 @@
     {
       "number": 17015,
       "title": "Route structured logging through the root logger",
-      "verdict": "worse",
+      "verdict": "better",
       "error": null,
       "issue_url": "https://github.com/Arize-ai/phoenix/issues/17015",
       "pr": 17016,
