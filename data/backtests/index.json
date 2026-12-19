@@ -457,6 +457,20 @@
           "id": "run-20261218-093544"
         }
       ]
+    },
+    {
+      "slug": "ComfyUI",
+      "name": "Comfy-Org/ComfyUI",
+      "description": "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+      "languages": [
+        "Python"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261219-024210"
+        }
+      ]
     }
   ],
   "events": []
