@@ -468,6 +468,20 @@
           "id": "run-20261219-024210"
         }
       ]
+    },
+    {
+      "slug": "Lychee",
+      "name": "LycheeOrg/Lychee",
+      "description": "A great looking and easy-to-use photo-management-system you can run on your server, to manage and share photos.",
+      "languages": [
+        "PHP"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261220-112514"
+        }
+      ]
     }
   ],
   "events": []

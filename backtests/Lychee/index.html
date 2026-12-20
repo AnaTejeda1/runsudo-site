@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 real Lychee bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed LycheeOrg/Lychee issues. Blind judging preferred our patch 24 times, the maintainers’ 5, neither 1. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/Lychee/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/LycheeOrg/Lychee" rel="noopener" target="_blank">LycheeOrg/Lychee</a> · PHP · 20 Dec 2026</p>
+  <h1>We replayed 30 closed Lychee issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>24</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="24 preferred Sudo, 1 no preference, 5 preferred the maintainers"><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#42" title="#42 · Add tags for Albums · Preferred ours" aria-label="#42 · Add tags for Albums · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#324" title="#324 · [Enhancement] LDAP authentication · Preferred ours" aria-label="#324 · [Enhancement] LDAP authentication · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#330" title="#330 · Friendly URLs instead of IDs · Preferred ours" aria-label="#330 · Friendly URLs instead of IDs · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#545" title="#545 · images IPTC tags (photo metadata) are not updated when tags are [added/removed] · Preferred ours" aria-label="#545 · images IPTC tags (photo metadata) are not updated when tags are [added/removed] · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#715" title="#715 · Smart albums inconsistencies · Preferred ours" aria-label="#715 · Smart albums inconsistencies · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#753" title="#753 · [Enhancement] Support new Google motion photos Android 11 · Preferred ours" aria-label="#753 · [Enhancement] Support new Google motion photos Android 11 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#968" title="#968 · [Enhancement] Reworking the location_show_public option · Preferred ours" aria-label="#968 · [Enhancement] Reworking the location_show_public option · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#1554" title="#1554 · RAW images support · Preferred ours" aria-label="#1554 · RAW images support · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#1790" title="#1790 · [Enhancement] Support to the AVIF format · Preferred ours" aria-label="#1790 · [Enhancement] Support to the AVIF format · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#2082" title="#2082 · [Enhancement] SEO optimization 1/3 - Setting `&lt;title&gt;` and `&lt;meta&gt;` · Preferred ours" aria-label="#2082 · [Enhancement] SEO optimization 1/3 - Setting `&lt;title&gt;` and `&lt;meta&gt;` · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#3714" title="#3714 · Default aspect ratio for album thumbs is not used · Preferred ours" aria-label="#3714 · Default aspect ratio for album thumbs is not used · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#3824" title="#3824 · Uploading a specific image caused an InvalidArgumentException error in the photo album. · Preferred ours" aria-label="#3824 · Uploading a specific image caused an InvalidArgumentException error in the photo album. · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#3890" title="#3890 · Right-click on album is misaligned · Preferred ours" aria-label="#3890 · Right-click on album is misaligned · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4037" title="#4037 · Advanced album and tag filter · Preferred ours" aria-label="#4037 · Advanced album and tag filter · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4051" title="#4051 · Apply renaming on a selected set of pictures · Preferred ours" aria-label="#4051 · Apply renaming on a selected set of pictures · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4053" title="#4053 · Add option to enable/disable watermarking at upload · Preferred ours" aria-label="#4053 · Add option to enable/disable watermarking at upload · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4062" title="#4062 · View Original button · Preferred ours" aria-label="#4062 · View Original button · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4063" title="#4063 · Direct links to photos don't (always) work · Preferred ours" aria-label="#4063 · Direct links to photos don't (always) work · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4096" title="#4096 · &quot;Documentation API&quot; link is wrong when Lychee is instaled in a sub-directory · Preferred ours" aria-label="#4096 · &quot;Documentation API&quot; link is wrong when Lychee is instaled in a sub-directory · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4104" title="#4104 · Rename starred to highlight + migration of stars to 5 star rating. · Preferred ours" aria-label="#4104 · Rename starred to highlight + migration of stars to 5 star rating. · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4117" title="#4117 · Back button takes you to incorrect page · Preferred ours" aria-label="#4117 · Back button takes you to incorrect page · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4183" title="#4183 · Masonry as default ignored · Preferred ours" aria-label="#4183 · Masonry as default ignored · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4233" title="#4233 · Back Home button only displays on desktop / landscape devices · Preferred ours" aria-label="#4233 · Back Home button only displays on desktop / landscape devices · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/Lychee/run-20261220-112514/#4666" title="#4666 · S3 credentials without AWS_URL make config loading fatal in config/secure-headers.php · Preferred ours" aria-label="#4666 · S3 credentials without AWS_URL make config loading fatal in config/secure-headers.php · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-even" href="/backtests/Lychee/run-20261220-112514/#2084" title="#2084 · [Enhancement] show thumbnails/previews while uploading · No preference" aria-label="#2084 · [Enhancement] show thumbnails/previews while uploading · No preference"><span aria-hidden="true">=</span></a><a class="sq sq-theirs" href="/backtests/Lychee/run-20261220-112514/#544" title="#544 · Add logo to welcome page / albums headers · Preferred theirs" aria-label="#544 · Add logo to welcome page / albums headers · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/Lychee/run-20261220-112514/#754" title="#754 · [Enhancement] Pan and zoom feature · Preferred theirs" aria-label="#754 · [Enhancement] Pan and zoom feature · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/Lychee/run-20261220-112514/#850" title="#850 · Possibility to view 360 degree photos · Preferred theirs" aria-label="#850 · Possibility to view 360 degree photos · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/Lychee/run-20261220-112514/#1484" title="#1484 · auto resize all original pictures bigger than specified size · Preferred theirs" aria-label="#1484 · auto resize all original pictures bigger than specified size · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/Lychee/run-20261220-112514/#4803" title="#4803 · Drag &amp; drop - Album covers not created properly when dropping multiple folders · Preferred theirs" aria-label="#4803 · Drag &amp; drop - Album covers not created properly when dropping multiple folders · Preferred theirs"><span aria-hidden="true">×</span></a></div>
+    <div class="cp-nums"><span><b class="g">24</b> Sudo preferred</span><span><b class="p">1</b> no preference</span><span><b class="r">5</b> maintainers preferred</span><span class="cp-nsep"></span><span><b>1</b> new test failures</span><span><b>7</b> with no related tests</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>30 issues</b><span>Issues the team closed in the last 90 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>30 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 5 it lost</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/Lychee/run-20261220-112514/#544"><span class="pill bad">Lost</span><span class="cp-lt">Add logo to welcome page / albums headers</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#754"><span class="pill bad">Lost</span><span class="cp-lt">[Enhancement] Pan and zoom feature</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#850"><span class="pill bad">Lost</span><span class="cp-lt">Possibility to view 360 degree photos</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#1484"><span class="pill bad">Lost</span><span class="cp-lt">auto resize all original pictures bigger than specified size</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4803"><span class="pill bad">Lost</span><span class="cp-lt">Drag &amp; drop - Album covers not created properly when dropping multiple folders</span></a></li></ul>
+  <details class="cp-more"><summary>1 tie</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/Lychee/run-20261220-112514/#2084"><span class="pill par">Even</span><span class="cp-lt">[Enhancement] show thumbnails/previews while uploading</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 24 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 24</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/Lychee/run-20261220-112514/#42"><span class="pill good">Won</span><span class="cp-lt">Add tags for Albums</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#324"><span class="pill good">Won</span><span class="cp-lt">[Enhancement] LDAP authentication</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#330"><span class="pill good">Won</span><span class="cp-lt">Friendly URLs instead of IDs</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#545"><span class="pill good">Won</span><span class="cp-lt">images IPTC tags (photo metadata) are not updated when tags are [added/removed]</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#715"><span class="pill good">Won</span><span class="cp-lt">Smart albums inconsistencies</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#753"><span class="pill good">Won</span><span class="cp-lt">[Enhancement] Support new Google motion photos Android 11</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#968"><span class="pill good">Won</span><span class="cp-lt">[Enhancement] Reworking the location_show_public option</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#1554"><span class="pill good">Won</span><span class="cp-lt">RAW images support</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#1790"><span class="pill good">Won</span><span class="cp-lt">[Enhancement] Support to the AVIF format</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#2082"><span class="pill good">Won</span><span class="cp-lt">[Enhancement] SEO optimization 1/3 - Setting <code>&lt;title&gt;</code> and <code>&lt;meta&gt;</code></span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#3714"><span class="pill good">Won</span><span class="cp-lt">Default aspect ratio for album thumbs is not used</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#3824"><span class="pill good">Won</span><span class="cp-lt">Uploading a specific image caused an InvalidArgumentException error in the photo album.</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#3890"><span class="pill good">Won</span><span class="cp-lt">Right-click on album is misaligned</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4037"><span class="pill good">Won</span><span class="cp-lt">Advanced album and tag filter</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4051"><span class="pill good">Won</span><span class="cp-lt">Apply renaming on a selected set of pictures</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4053"><span class="pill good">Won</span><span class="cp-lt">Add option to enable/disable watermarking at upload</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4062"><span class="pill good">Won</span><span class="cp-lt">View Original button</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4063"><span class="pill good">Won</span><span class="cp-lt">Direct links to photos don't (always) work</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4096"><span class="pill good">Won</span><span class="cp-lt">&quot;Documentation API&quot; link is wrong when Lychee is instaled in a sub-directory</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4104"><span class="pill good">Won</span><span class="cp-lt">Rename starred to highlight + migration of stars to 5 star rating.</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4117"><span class="pill good">Won</span><span class="cp-lt">Back button takes you to incorrect page</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4183"><span class="pill good">Won</span><span class="cp-lt">Masonry as default ignored</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4233"><span class="pill good">Won</span><span class="cp-lt">Back Home button only displays on desktop / landscape devices</span></a></li><li><a href="/backtests/Lychee/run-20261220-112514/#4666"><span class="pill good">Won</span><span class="cp-lt">S3 credentials without AWS_URL make config loading fatal in config/secure-headers.php</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/Lychee/run-20261220-112514/">20 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="24 better, 0 par, 1 tie, 5 worse, 0 error"><span class="b-better" style="width:80%"></span><span class="b-tie" style="width:3.3333333333333335%"></span><span class="b-worse" style="width:16.666666666666664%"></span></div><div class="counts"><span class="better"><i></i>24 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>1 tie</span><span class="worse"><i></i>5 worse</span></div></td><td class="num">80%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
