@@ -482,6 +482,20 @@
           "id": "run-20261220-112514"
         }
       ]
+    },
+    {
+      "slug": "PhpSpreadsheet",
+      "name": "PHPOffice/PhpSpreadsheet",
+      "description": "A pure PHP library for reading and writing spreadsheet files",
+      "languages": [
+        "PHP"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261223-151809"
+        }
+      ]
     }
   ],
   "events": []

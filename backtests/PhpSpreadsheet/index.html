@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 real PhpSpreadsheet bugs, replayed blind — sudo backtests</title>
+<meta name="description" content="We replayed 30 already-fixed PHPOffice/PhpSpreadsheet issues. Blind judging preferred our patch 22 times, the maintainers’ 3, neither 2, with 3 unscored. Every result and diff is public.">
+<link rel="canonical" href="https://runsudo.dev/backtests/PhpSpreadsheet/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+body.bt{animation:none}
+.wrap.cp{--muted:#b4b4b4}
+.cp main{padding-bottom:40px}
+.cp h1{overflow-wrap:break-word;font-size:clamp(28px,3.3vw,46px);line-height:1.1;margin:0 0 18px}
+.cp h2{font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.cp code{font-family:var(--mono);font-size:.9em}
+.cp-muted{color:var(--muted)}
+.cp-eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.cp-eyebrow a{color:var(--muted);text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.cp-sub{color:#cdcdcd;font-size:17px;max-width:72ch;margin:0 0 22px}
+.cp-sub a,.cp-ev a{color:var(--fg)}
+.cp-hero{padding:48px 0 0}
+.cp h1 em{font-style:normal;color:var(--good)}
+.cp-hero h1{max-width:26ch}
+.cp-score{border:1px solid var(--line);border-radius:14px;background:#0e0e0e;padding:18px 20px;display:grid;gap:14px}
+.cp-sqs{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:5px}
+.sq{display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border-radius:4px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.sq-ours{background:var(--good)}
+.sq-even{background:var(--tie);color:#14102a}
+.sq-theirs{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.sq-dnf{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+a.sq:hover,a.sq:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cp-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);align-items:baseline}
+.cp-nums b{color:var(--fg);font-size:20px;font-weight:600;margin-right:6px;letter-spacing:-.01em}
+.cp-nums b.g{color:var(--good)} .cp-nums b.p{color:var(--tie)} .cp-nums b.r{color:var(--bad)} .cp-nums b.w{color:var(--warn)}
+.cp-nsep{flex:0 0 1px;align-self:center;height:18px;background:#2c2c2c}
+.cp-flow{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.cp-flow li{position:relative;border:1px solid #2c2c2c;border-radius:10px;padding:14px;background:#0e0e0e}
+.cp-flow li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:14px;height:14px;border-top:2px solid #555;border-right:2px solid #555;transform:translateY(-50%) rotate(45deg) scale(.7)}
+.cp-flow b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.cp-flow span{display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}
+.cp-flow li.end{border-color:var(--good);background:var(--good-bg)}
+.cp-flow li.end b{color:var(--good)}
+.cp-sec{padding:64px 0 0}
+.cp-losslist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.bt .cp-losslist li a{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.cp-losslist li a:hover .cp-lt{text-decoration:underline}
+.cp-lt{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cp-lr{grid-column:2;min-width:0;overflow-wrap:anywhere;color:#e2e2e2;font-size:15px}
+.cp-why{color:var(--muted);font-size:13.5px}
+.cp-more{margin-top:14px}
+.cp-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0}
+.cp-more summary::-webkit-details-marker{display:none}
+.cp-more summary::before{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+.cp-more[open] summary::before{transform:rotate(45deg)}
+.cp-more summary:hover{color:var(--fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.cp-ev{color:var(--muted);font-size:14px;max-width:80ch;margin:0 0 12px}
+@media (max-width:820px){.cp-flow{grid-template-columns:1fr;gap:22px}.cp-flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg) scale(.7)}}
+@media (max-width:760px){.cp-sqs{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}}
+@media (max-width:560px){.cp-nsep{display:none}}
+@media (max-width:700px){
+  .cp h1{font-size:28px}
+  .cp-hero{padding-top:28px}
+  .cp-score{padding:14px}
+  .cp-sec{padding-top:48px}
+}</style>
+</head>
+<body class="bt">
+<div class="wrap cp">
+  <nav>
+    <a href="/" aria-label="sudo home"><img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752"></a>
+    <div class="links"><a href="/backtests/" class="keep" aria-current="page">Backtests</a><a href="/#replay">How it works</a><a href="/#backtest">Request a backtest</a></div>
+  </nav>
+  <main>
+
+<header class="cp-hero" id="top">
+  <p class="cp-eyebrow"><a href="/backtests/">Backtests</a> · <a href="https://github.com/PHPOffice/PhpSpreadsheet" rel="noopener" target="_blank">PHPOffice/PhpSpreadsheet</a> · PHP · 23 Dec 2026</p>
+  <h1>We replayed 30 closed PhpSpreadsheet issues. Blind judges preferred Sudo’s patch to the one the maintainers merged on <em>22</em>.</h1>
+  <div class="cp-score">
+    <div class="cp-sqs" aria-label="22 preferred Sudo, 2 no preference, 3 preferred the maintainers, 3 no result"><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#274" title="#274 · broken xls writer: lost EMF embed image · Preferred ours" aria-label="#274 · broken xls writer: lost EMF embed image · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#943" title="#943 · getHighestRow not right after removed some rows · Preferred ours" aria-label="#943 · getHighestRow not right after removed some rows · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#3755" title="#3755 · Failure to calculate cell with specific nested IF conditions · Preferred ours" aria-label="#3755 · Failure to calculate cell with specific nested IF conditions · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#3802" title="#3802 · Inconsistent results when using COUNTIF · Preferred ours" aria-label="#3802 · Inconsistent results when using COUNTIF · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#4454" title="#4454 · Ods Writer Adjusts Cell References Even Within Quoted Strings · Preferred ours" aria-label="#4454 · Ods Writer Adjusts Cell References Even Within Quoted Strings · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#4941" title="#4941 · Add Support for Excel Sparklines · Preferred ours" aria-label="#4941 · Add Support for Excel Sparklines · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5019" title="#5019 · Xls Writer overwrites a custom palette color when the same color is added with different letter case · Preferred ours" aria-label="#5019 · Xls Writer overwrites a custom palette color when the same color is added with different letter case · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5032" title="#5032 · Referring to a not existing sheet hangs the script on $writer-&gt;save() · Preferred ours" aria-label="#5032 · Referring to a not existing sheet hangs the script on $writer-&gt;save() · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5036" title="#5036 · Mark an image as decorative (Xlsx and Ods) · Preferred ours" aria-label="#5036 · Mark an image as decorative (Xlsx and Ods) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5038" title="#5038 · Xlsx: a chart has no alternative text (descr of its frame) · Preferred ours" aria-label="#5038 · Xlsx: a chart has no alternative text (descr of its frame) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5040" title="#5040 · Document language (Xlsx and Ods) · Preferred ours" aria-label="#5040 · Document language (Xlsx and Ods) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5056" title="#5056 · Xlsx: the description of a header/footer image is lost · Preferred ours" aria-label="#5056 · Xlsx: the description of a header/footer image is lost · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5065" title="#5065 · XLS Writer: Incorrect custom color allocation in Workbook::addColor() (PhpSpreadsheet 5.10) · Preferred ours" aria-label="#5065 · XLS Writer: Incorrect custom color allocation in Workbook::addColor() (PhpSpreadsheet 5.10) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5069" title="#5069 · getFormattedValue() preserves escape backslashes in text number formats containing @ · Preferred ours" aria-label="#5069 · getFormattedValue() preserves escape backslashes in text number formats containing @ · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5084" title="#5084 · SUM(A1,A2) returns #VALUE! when a referenced cell holds text in array return mode · Preferred ours" aria-label="#5084 · SUM(A1,A2) returns #VALUE! when a referenced cell holds text in array return mode · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5090" title="#5090 · OFFSET with a function-result reference (INDEX/CHOOSE/IF) anchors on the calling sheet · Preferred ours" aria-label="#5090 · OFFSET with a function-result reference (INDEX/CHOOSE/IF) anchors on the calling sheet · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5092" title="#5092 · Csv writer rewrites text cells that begin with a long number, and drops the rest of the text (5.0.0 – 5.10.0) · Preferred ours" aria-label="#5092 · Csv writer rewrites text cells that begin with a long number, and drops the rest of the text (5.0.0 – 5.10.0) · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5104" title="#5104 · LOG10 is adjusted like a cell reference when rows or columns are inserted · Preferred ours" aria-label="#5104 · LOG10 is adjusted like a cell reference when rows or columns are inserted · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5142" title="#5142 · Xlsx Writer: file is corrupt when in-cell images are not on the active sheet · Preferred ours" aria-label="#5142 · Xlsx Writer: file is corrupt when in-cell images are not on the active sheet · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5175" title="#5175 · Align `setReadDataOnly()` parameter name with `IReader` interface · Preferred ours" aria-label="#5175 · Align `setReadDataOnly()` parameter name with `IReader` interface · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5192" title="#5192 · Xls Writer: a lowercase tab color is lost since 5.11.0 · Preferred ours" aria-label="#5192 · Xls Writer: a lowercase tab color is lost since 5.11.0 · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-ours" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5234" title="#5234 · WORKDAY counts a holiday on the start date · Preferred ours" aria-label="#5234 · WORKDAY counts a holiday on the start date · Preferred ours"><span aria-hidden="true"></span></a><a class="sq sq-even" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5042" title="#5042 · Xlsx::listWorksheetInfo() triggers open_basedir warning for root-relative workbook targets · No preference" aria-label="#5042 · Xlsx::listWorksheetInfo() triggers open_basedir warning for root-relative workbook targets · No preference"><span aria-hidden="true">=</span></a><a class="sq sq-even" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5086" title="#5086 · VLOOKUP exact match with an empty lookup value matches blank rows instead of returning #N/A · No preference" aria-label="#5086 · VLOOKUP exact match with an empty lookup value matches blank rows instead of returning #N/A · No preference"><span aria-hidden="true">=</span></a><a class="sq sq-theirs" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5015" title="#5015 · Ods: the direction of a right-to-left sheet is lost · Preferred theirs" aria-label="#5015 · Ods: the direction of a right-to-left sheet is lost · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5045" title="#5045 · Ods Writer : formula text written as the cell value when formulas are not pre-calculated · Preferred theirs" aria-label="#5045 · Ods Writer : formula text written as the cell value when formulas are not pre-calculated · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-theirs" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5165" title="#5165 · HTML reader corrupts UTF-8 characters under certain locales · Preferred theirs" aria-label="#5165 · HTML reader corrupts UTF-8 characters under certain locales · Preferred theirs"><span aria-hidden="true">×</span></a><a class="sq sq-dnf" href="/backtests/PhpSpreadsheet/run-20261223-151809/#4961" title="#4961 · License question · No result" aria-label="#4961 · License question · No result"><span aria-hidden="true">!</span></a><a class="sq sq-dnf" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5013" title="#5013 · Ods: the hyperlink of a number, boolean or formula cell is lost · No result" aria-label="#5013 · Ods: the hyperlink of a number, boolean or formula cell is lost · No result"><span aria-hidden="true">!</span></a><a class="sq sq-dnf" href="/backtests/PhpSpreadsheet/run-20261223-151809/#5063" title="#5063 · Table totals row formula is not saved to Xlsx · No result" aria-label="#5063 · Table totals row formula is not saved to Xlsx · No result"><span aria-hidden="true">!</span></a></div>
+    <div class="cp-nums"><span><b class="g">22</b> Sudo preferred</span><span><b class="p">2</b> no preference</span><span><b class="r">3</b> maintainers preferred</span><span><b class="w">3</b> no result</span><span class="cp-nsep"></span><span><b>0</b> new test failures</span></div>
+  </div>
+</header>
+<section class="cp-sec" id="how">
+  <h2>How this backtest worked</h2>
+  <ol class="cp-flow"><li><b>30 issues</b><span>Issues the team closed in the last 180 days.</span></li><li><b>Sudo fixes blind</b><span>Repo rewound to before the fix. Sudo sees only the issue.</span></li><li><b>Tests written and run</b><span>A test-writer agent writes tests for the issue. Those and the related existing tests run on Sudo’s fix.</span></li><li class="end"><b>27 judged</b><span>4 AI judges compare both fixes without knowing whose is whose.</span></li></ol>
+</section>
+<section class="cp-sec" id="losses">
+  <h2>The 3 it lost, 3 with no result</h2>
+  <ul class="cp-losslist"><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5015"><span class="pill bad">Lost</span><span class="cp-lt">Ods: the direction of a right-to-left sheet is lost</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5045"><span class="pill bad">Lost</span><span class="cp-lt">Ods Writer : formula text written as the cell value when formulas are not pre-calculated</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5165"><span class="pill bad">Lost</span><span class="cp-lt">HTML reader corrupts UTF-8 characters under certain locales</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#4961"><span class="pill warn">No result</span><span class="cp-lt">License question</span><span class="cp-lr"><span class="cp-why">What happened:</span> GitHub's API kept returning server errors while the issue was being fetched, so Sudo never started on it.</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5013"><span class="pill warn">No result</span><span class="cp-lt">Ods: the hyperlink of a number, boolean or formula cell is lost</span><span class="cp-lr"><span class="cp-why">What happened:</span> GitHub's API kept returning server errors while the issue was being fetched, so Sudo never started on it.</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5063"><span class="pill warn">No result</span><span class="cp-lt">Table totals row formula is not saved to Xlsx</span><span class="cp-lr"><span class="cp-why">What happened:</span> GitHub's API kept returning server errors while the issue was being fetched, so Sudo never started on it.</span></a></li></ul>
+  <details class="cp-more"><summary>2 ties</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5042"><span class="pill par">Even</span><span class="cp-lt">Xlsx::listWorksheetInfo() triggers open_basedir warning for root-relative workbook targets</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5086"><span class="pill par">Even</span><span class="cp-lt">VLOOKUP exact match with an empty lookup value matches blank rows instead of returning #N/A</span><span class="cp-lr"><span class="cp-why">Why neither won:</span> The judges split evenly, so neither patch won.</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="wins">
+  <h2>The 22 it won</h2>
+  
+  <details class="cp-more"><summary>Show all 22</summary>
+  <ul class="cp-losslist"><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#274"><span class="pill good">Won</span><span class="cp-lt">broken xls writer: lost EMF embed image</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#943"><span class="pill good">Won</span><span class="cp-lt">getHighestRow not right after removed some rows</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#3755"><span class="pill good">Won</span><span class="cp-lt">Failure to calculate cell with specific nested IF conditions</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#3802"><span class="pill good">Won</span><span class="cp-lt">Inconsistent results when using COUNTIF</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#4454"><span class="pill good">Won</span><span class="cp-lt">Ods Writer Adjusts Cell References Even Within Quoted Strings</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#4941"><span class="pill good">Won</span><span class="cp-lt">Add Support for Excel Sparklines</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5019"><span class="pill good">Won</span><span class="cp-lt">Xls Writer overwrites a custom palette color when the same color is added with different letter case</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5032"><span class="pill good">Won</span><span class="cp-lt">Referring to a not existing sheet hangs the script on $writer-&gt;save()</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5036"><span class="pill good">Won</span><span class="cp-lt">Mark an image as decorative (Xlsx and Ods)</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5038"><span class="pill good">Won</span><span class="cp-lt">Xlsx: a chart has no alternative text (descr of its frame)</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5040"><span class="pill good">Won</span><span class="cp-lt">Document language (Xlsx and Ods)</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5056"><span class="pill good">Won</span><span class="cp-lt">Xlsx: the description of a header/footer image is lost</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5065"><span class="pill good">Won</span><span class="cp-lt">XLS Writer: Incorrect custom color allocation in Workbook::addColor() (PhpSpreadsheet 5.10)</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5069"><span class="pill good">Won</span><span class="cp-lt">getFormattedValue() preserves escape backslashes in text number formats containing @</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5084"><span class="pill good">Won</span><span class="cp-lt">SUM(A1,A2) returns #VALUE! when a referenced cell holds text in array return mode</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5090"><span class="pill good">Won</span><span class="cp-lt">OFFSET with a function-result reference (INDEX/CHOOSE/IF) anchors on the calling sheet</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5092"><span class="pill good">Won</span><span class="cp-lt">Csv writer rewrites text cells that begin with a long number, and drops the rest of the text (5.0.0 – 5.10.0)</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5104"><span class="pill good">Won</span><span class="cp-lt">LOG10 is adjusted like a cell reference when rows or columns are inserted</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5142"><span class="pill good">Won</span><span class="cp-lt">Xlsx Writer: file is corrupt when in-cell images are not on the active sheet</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5175"><span class="pill good">Won</span><span class="cp-lt">Align <code>setReadDataOnly()</code> parameter name with <code>IReader</code> interface</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5192"><span class="pill good">Won</span><span class="cp-lt">Xls Writer: a lowercase tab color is lost since 5.11.0</span></a></li><li><a href="/backtests/PhpSpreadsheet/run-20261223-151809/#5234"><span class="pill good">Won</span><span class="cp-lt">WORKDAY counts a holiday on the start date</span></a></li></ul>
+  </details>
+</section>
+<section class="cp-sec" id="runs">
+  <h2>Runs</h2>
+  <div class="tablewrap"><table class="table">
+    <thead><tr><th>Run</th><th>Better · par · worse</th><th class="num">% better</th></tr></thead>
+    <tbody>
+<tr class="link"><td class="id"><a href="/backtests/PhpSpreadsheet/run-20261223-151809/">23 Dec 2026</a></td><td><div class="bar thin" role="img" aria-label="22 better, 0 par, 2 tie, 3 worse, 3 error"><span class="b-better" style="width:73.33333333333333%"></span><span class="b-tie" style="width:6.666666666666667%"></span><span class="b-worse" style="width:10%"></span><span class="b-error" style="width:10%"></span></div><div class="counts"><span class="better"><i></i>22 better</span><span class="par"><i></i>0 par</span><span class="tie"><i></i>2 tie</span><span class="worse"><i></i>3 worse</span><span class="error"><i></i>3 error</span></div></td><td class="num">73%</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  </main>
+  <footer>
+    <div class="row">
+      <img class="logo" src="/sudo-logo.png" alt="sudo" width="2092" height="752">
+      <div class="meta"><a href="https://runsudo.dev">runsudo.dev</a><a href="mailto:support@runsudo.dev">support@runsudo.dev</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
