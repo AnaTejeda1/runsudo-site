@@ -496,6 +496,20 @@
           "id": "run-20261223-151809"
         }
       ]
+    },
+    {
+      "slug": "composer",
+      "name": "composer/composer",
+      "description": "Dependency Manager for PHP",
+      "languages": [
+        "PHP"
+      ],
+      "status": "active",
+      "runs": [
+        {
+          "id": "run-20261223-040842"
+        }
+      ]
     }
   ],
   "events": []
